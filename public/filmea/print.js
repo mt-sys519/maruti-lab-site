@@ -271,6 +271,32 @@ export function drawFrameShade(ctx, W, L) {
   if (art) ctx.drawImage(art.shade, L.win.x * W, L.win.y * W, L.win.w * W, L.win.h * W);
 }
 
+// Letters pressed into black plastic, lit from the upper left: inside each stroke the upper left wall
+// is in shade and the lower right wall catches the light, the floor between them in the ink. (The
+// white mount's light lip outside the stroke reads as pressed only because it is lighter than its face.)
+function pressedText(ctx, t, x, y, dx, dy, ink) {
+  const W = ctx.canvas.width, H = ctx.canvas.height;
+  const mk = () => {
+    const c = document.createElement('canvas'); c.width = W; c.height = H;
+    const g = c.getContext('2d');
+    g.setTransform(ctx.getTransform());
+    g.font = ctx.font; g.textAlign = ctx.textAlign; g.textBaseline = ctx.textBaseline;
+    if ('letterSpacing' in ctx) g.letterSpacing = ctx.letterSpacing;
+    return g;
+  };
+  // the floor: the stroke where it is neither under the upper left wall nor against the lower right
+  const floor = mk();
+  floor.fillStyle = ink; floor.fillText(t, x + dx, y + dy);
+  floor.globalCompositeOperation = 'destination-in'; floor.fillText(t, x - dx, y - dy);
+  const g = mk();
+  g.fillStyle = 'rgba(12,12,12,0.85)'; g.fillText(t, x, y);
+  g.globalCompositeOperation = 'source-atop';
+  g.fillStyle = 'rgba(226,224,218,0.8)'; g.fillText(t, x + dx, y + dy);
+  g.setTransform(1, 0, 0, 1, 0, 0);
+  g.drawImage(floor.canvas, 0, 0);
+  ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(g.canvas, 0, 0); ctx.restore();
+}
+
 function slideUnder(ctx, W, L, text, strength = 0.6) {
   const mm = L.mm * W, card = L.style === 'slidecard', black = L.style === 'slideblack';
   const x = L.x * W, y = L.y * W, w = L.w * W, h = L.h * W, cx = x + w / 2, cy = y + h / 2;
@@ -310,7 +336,8 @@ function slideUnder(ctx, W, L, text, strength = 0.6) {
     const tr = setFont(ctx, px, track);
     ctx.textAlign = align;
     const xx = align === 'right' ? ax + tr : ax;
-    if (!card && !black) { ctx.fillStyle = 'rgba(255,255,255,0.75)'; ctx.fillText(t, xx + px * 0.05, base + px * 0.07); }
+    if (black) { pressedText(ctx, t, xx, base, px * 0.04, px * 0.055, col); return; }
+    if (!card) { ctx.fillStyle = 'rgba(255,255,255,0.75)'; ctx.fillText(t, xx + px * 0.05, base + px * 0.07); }
     ctx.fillStyle = col; ctx.fillText(t, xx, base);
   };
   const ink = card ? 'rgba(70,54,36,0.75)' : black ? 'rgba(196,194,188,0.7)' : 'rgba(150,146,138,0.8)';
