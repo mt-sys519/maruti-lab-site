@@ -1,6 +1,7 @@
 ---
 title: LoRAのキャプションとトリガーワードはこう付ける
 date: 2026-11-08 10:00
+updated: 2026-12-02
 description: LoRAの学習データは、画像と同じ名前のTXTにキャプションを書き、先頭にトリガーワードを置くのが基本です。決め方のコツと、無料のブラウザツール「SwiftCrop」で画像とTXTをまとめて作る手順をまとめました。
 tags: [使い方, 画像, SwiftCrop]
 draft: false

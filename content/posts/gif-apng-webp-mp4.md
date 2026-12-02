@@ -1,6 +1,7 @@
 ---
 title: 動く画像はGIF・APNG・WebP・MP4のどれで保存するか
 date: 2026-11-08 09:30
+updated: 2026-12-02
 description: 動く画像の保存形式は、貼る場所で決めると迷いません。GIF・APNG・アニメーションWebP・MP4の違いを、画質、ファイルの重さ、どこで動くかの3つで比べ、MP4をAPNGやGIFにしたいときの注意もまとめました。
 tags: [使い方, 画像, YURAMEKI]
 draft: false

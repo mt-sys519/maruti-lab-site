@@ -1,6 +1,7 @@
 ---
 title: COLOR RE:FINEが読み込むAIのデータの置き場所と消し方
 date: 2026-11-08 10:50
+updated: 2026-12-02
 description: 白黒写真をカラーにするCOLOR RE:FINEは、初回に約215MBのAIのデータを読み込み、ブラウザの中に保存します。ダウンロードフォルダに見当たらない理由と、容量が気になったときの消し方を、Android・iPhone・パソコン別にまとめました。
 tags: [使い方, 写真, COLOR RE:FINE]
 draft: false
