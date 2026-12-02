@@ -9,8 +9,6 @@ image: /og/blog/browser-ai-data-storage.png
 
 COLOR RE:FINEが読み込んだAIのデータは、**ダウンロードフォルダではなく、ブラウザの中のサイトデータ**として保存されています。容量が気になったら、marutilab.comのサイトデータだけを消せば元に戻ります。
 
-<p class="postCta"><a href="/color-refine">COLOR RE:FINEを開く</a></p>
-
 ## COLOR RE:FINEは、初回に約215MBのAIのデータを端末に置く
 
 私が作った白黒写真のカラー化ツール「COLOR RE:FINE」は、写真をサーバーに送らず、カラー化のAIそのものを端末に持ってきて動かします。そのため、**初回に約215MB**を読み込みます。

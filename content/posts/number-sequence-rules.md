@@ -10,8 +10,6 @@ image: /og/blog/number-sequence-rules.png
 
 数の並びの規則を見つけるときは、**まずとなり同士の差を書き出す**のが近道です。差が同じなら一定の数ずつ増える並び、差が変わるならその差の並びにまた規則があります。
 
-<p class="postCta"><a href="/bit/sequence">SEQUENCEで規則当てを解く</a></p>
-
 ## 数列の規則は、ほとんどこの4つの型に入る
 
 | 型 | 例 | 規則 |

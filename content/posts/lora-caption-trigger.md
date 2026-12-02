@@ -7,9 +7,7 @@ draft: false
 image: /og/blog/lora-caption-trigger.png
 ---
 
-LoRAのキャプションは、**画像と同じ名前のTXTファイルに書き、先頭にトリガーワードを置く**のが基本です。無料のブラウザツール「SwiftCrop」なら、画像の切り抜きと一緒に、このTXTもまとめて作れます。
-
-<p class="postCta"><a href="/swiftcrop?preset=ai-dataset">SwiftCropをLoRA用の設定で開く</a></p>
+LoRAのキャプションは、**画像と同じ名前のTXTファイルに書き、先頭にトリガーワードを置く**のが基本です。難しいのは形式より中身で、何をトリガーワードにして、キャプションに何を書いて何を書かないかで、できあがるLoRAの使い勝手が変わります。
 
 ## 画像1枚に、同じ名前のTXTを1つ組にする
 
@@ -67,7 +65,5 @@ SwiftCropの「AI学習用オプション」では、共通の設定と画像ご
 ## 画像の大きさもそろえておくと、そのまま学習に回せる
 
 キャプションと一緒に、画像の大きさも1024×1024などにそろえておくと、ZIPを開いてそのまま学習ツールに渡せます。大きさの決め方は「[LoRA学習用の画像を1024pxの正方形にそろえる方法](/blog/lora-dataset-resize)」に書きました。
-
-画像もキャプションも、**ブラウザの中だけで作られて、どこにも送られません**。
 
 <p class="postCta"><a href="/swiftcrop?preset=ai-dataset">SwiftCropで学習データを作る</a></p>
