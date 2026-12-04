@@ -1,6 +1,6 @@
 import { Engine } from './engine.js';
 import { loadLutFromBuffer, loadLutFromUrl } from './loaders.js';
-import { mountLayout, mountRatio, setMountShape, frameLayout, TRIM0, TRIM_ZOOM_MAX, drawFrameUnder, drawFrameOver, drawFrameShade, loadMountArt, mountCode, filmFrameNumber, readExifDate, DRAWN_FRAMES, LIGHT_FRAMES, MOUNT_STYLES, transmissionGlow, transmissionScatter } from './print.js';
+import { mountLayout, setMountShape, setPhotoShape, photoCut, frameLayout, TRIM0, TRIM_ZOOM_MAX, drawFrameUnder, drawFrameOver, drawFrameShade, loadMountArt, mountCode, filmFrameNumber, readExifDate, DRAWN_FRAMES, LIGHT_FRAMES, MOUNT_STYLES, transmissionGlow, transmissionScatter } from './print.js';
 
 const $ = (id) => document.getElementById(id);
 
@@ -165,6 +165,7 @@ function layout() {
     // the 4:5 or square mount as it will be saved, the photo (its crop) placed by mountLayout
     const g = frameLayout(frame, engine.imgW, engine.imgH, trim);
     document.querySelectorAll('#shapeSeg button').forEach((x) => x.classList.toggle('on', x.dataset.v === (g.ratio > 1 ? 'tall' : 'square')));
+    syncMovable();
     const mw = Math.floor(Math.min(availW, availH / g.ratio));
     s = (g.w * mw) / g.crop.w;
     Object.assign(stage.style, { width: mw + 'px', height: Math.floor(mw * g.ratio) + 'px', paddingTop: (g.y * mw) + 'px' });
@@ -230,6 +231,15 @@ function placeCrop(L) {
   const box = $('canvasBox');
   for (const k of ['l', 't', 'r', 'b']) box.style.setProperty(`--crop-${k}`, bleed + 'px');
   requestRender();
+}
+
+// The photo is moved by dragging where a frame cuts it: a drawn frame's window, or a white or black
+// mount with the photo cut to a square or 4:5. The note saying so shows with it.
+const isMat = () => frame === 'white' || frame === 'dark';
+const movable = () => DRAWN_FRAMES.includes(frame) || (isMat() && photoCut());
+function syncMovable() {
+  $('cropNote').hidden = !movable();
+  $('stage').classList.toggle('movable', movable());
 }
 
 // How the photo sits in a drawn frame's window: turned, zoomed and moved (see TRIM0 in print.js).
@@ -818,7 +828,7 @@ async function save() {
   try {
     const iw = engine.imgW, ih = engine.imgH;
     if (DRAWN_FRAMES.includes(frame)) return await saveDrawnFrame(iw, ih);
-    if (!plainTrim()) return await saveTrimmed(iw, ih);
+    if (!plainTrim() || (isMat() && photoCut())) return await saveTrimmed(iw, ih);
     const g = frame === 'none' ? null : mountLayout(iw, ih);
     // Long side the photo itself ends up with. On a mount the size choice is the mount's width
     // (1080 -> 1080x1350); the original size keeps the photo's pixels, kept under the ~16.7M-pixel
@@ -1083,7 +1093,7 @@ function initUI() {
         hint.classList.add('gone');
         try { localStorage.setItem('filmea-hinted', '1'); } catch {}
       }, 170);
-      if (DRAWN_FRAMES.includes(frame) && zoom.s === 1) cropDrag = { x: e.clientX, y: e.clientY, snap: trimSnap({ x: e.clientX, y: e.clientY }), moved: false };
+      if (movable() && zoom.s === 1) cropDrag = { x: e.clientX, y: e.clientY, snap: trimSnap({ x: e.clientX, y: e.clientY }), moved: false };
       return;
     }
     dragging = true;
@@ -1243,7 +1253,7 @@ function initUI() {
     $('lightCtrl').hidden = !isSlide();
     $('baseCtrl').hidden = frame !== 'film';
     $('mountCtrl').hidden = !MOUNT_STYLES.includes(frame);
-    $('shapeCtrl').hidden = frame !== 'white' && frame !== 'dark';
+    $('shapeCtrl').hidden = !isMat();
     for (const [id, list, body, state] of SECTIONS) {
       const mine = sec && sec[0] === id;
       $(body).hidden = !mine;
@@ -1251,10 +1261,10 @@ function initUI() {
     }
     const checks = $('textChecks'), note = $('cropNote');
     checks.hidden = !sec;
-    note.hidden = !drawn;
+    note.hidden = !movable();
     if (sec) { $(sec[2]).appendChild(note); $(sec[2]).appendChild(checks); }
     $('viewport').classList.toggle('framed', frame !== 'none');
-    $('stage').className = 'stage' + (frame === 'none' ? '' : ` frame-${frame}`) + (drawn ? ' drawn' : '');
+    $('stage').className = 'stage' + (frame === 'none' ? '' : ` frame-${frame}`) + (drawn ? ' drawn' : '') + (movable() ? ' movable' : '');
     saveState();
     layout();
   };
@@ -1324,11 +1334,18 @@ function initUI() {
     document.querySelectorAll('#baseSeg button').forEach((x) => x.classList.toggle('on', x === b));
     drawArt(); refreshTiles();
   });
-  // the white and black mounts' shape: 4:5 or square, whichever the photo is (see mountRatio)
+  // the white and black mounts' shape (square or 4:5) and the photo's on them (square, 4:5 or its own)
   $('shapeSeg').addEventListener('click', (e) => {
     const b = e.target.closest('button');
     if (!b) return;
     setMountShape(b.dataset.v);
+    layout(); refreshTiles();
+  });
+  $('photoSeg').addEventListener('click', (e) => {
+    const b = e.target.closest('button');
+    if (!b) return;
+    setPhotoShape(b.dataset.v);
+    document.querySelectorAll('#photoSeg button').forEach((x) => x.classList.toggle('on', x === b));
     layout(); refreshTiles();
   });
   $('mountSeg').addEventListener('click', (e) => {

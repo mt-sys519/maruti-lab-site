@@ -184,6 +184,8 @@
     'インスタント': 'Instant',
     '枠の形': 'Frame shape',
     '正方形': 'Square',
+    '写真の形': 'Photo shape',
+    '元のまま': 'Uncropped',
     '光の強さ': 'Light',
     '写真をドラッグすると、切り取る位置を動かせます': 'Drag the photo to move the crop',
     '枠に入れる文字': 'Text on the frame',
