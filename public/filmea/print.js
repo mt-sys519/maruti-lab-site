@@ -450,7 +450,7 @@ function slideOver(ctx, W, L, glow, strength) {
 // lights up and beside a dark corner stays dark.
 function filmBleed(ctx, W, L, glow, strength) {
   const x = L.x * W, y = L.y * W, w = L.w * W, h = L.h * W, mm = L.mm * W;
-  const spread = mm * 2.4;
+  const spread = mm * 3.2;
   const pad = Math.max(2, Math.round(glow.width * spread / w));
   const c = document.createElement('canvas');
   c.width = glow.width + 2 * pad; c.height = glow.height + 2 * pad;
@@ -470,8 +470,11 @@ function filmBleed(ctx, W, L, glow, strength) {
   ctx.rect(x, y, w, h);
   ctx.clip('evenodd');
   ctx.globalCompositeOperation = 'screen';
-  ctx.globalAlpha = Math.min(1, 1.6 * strength);
-  ctx.drawImage(c, x - pad * k, y - pad * k, c.width * k, c.height * k);
+  // twice over: once is too faint to see on a light base, and the black one takes it as a stronger glow
+  for (let i = 0; i < 2; i++) {
+    ctx.globalAlpha = Math.min(1, (i ? (lastFilmBase === 'black' ? 0.8 : 1.2) : 1.6) * strength);
+    ctx.drawImage(c, x - pad * k, y - pad * k, c.width * k, c.height * k);
+  }
   ctx.restore();
 }
 
@@ -528,6 +531,54 @@ function filmLight(ctx, W, L, windowOnly) {
   ctx.restore();
 }
 
+// The perforations' top-left corners along the strip (ctx unrotated: x along it, y across it).
+function perfHoles(len, wid, mm) {
+  const fx = (len - FILM.frameL * mm) / 2, step = FILM.perfStep * mm, pl = FILM.perfL * mm, ps = FILM.perfS * mm;
+  const first = fx + (FILM.frameL * mm - 8 * step) / 2 + (step - pl) / 2, out = [];
+  for (let k = -2; k < 11; k++) {
+    const x = first + k * step;
+    if (x > len || x + pl < 0) continue;
+    for (const y of [FILM.perfIn * mm, wid - FILM.perfIn * mm - ps]) out.push([x, y]);
+  }
+  return out;
+}
+
+// What makes the base read as something the light comes through rather than a painted strip: the light
+// that comes in through the holes spreads inside the base, so the plastic round them glows in its own
+// colour. (Along the long cut edges too it read as a drawn outline, and patches of uneven base as dirt.) The black rebate is
+// dyed, so there the light shows as a dim glow; a light base glows toward white.
+// One perforation's glow, blurred by about r px, on a canvas with room for it round the hole (.pad).
+function holeGlow(mm, r, color) {
+  const pl = FILM.perfL * mm, ps = FILM.perfS * mm, pr = FILM.perfR * mm, pad = Math.ceil(r * 2.5);
+  const c = document.createElement('canvas');
+  c.width = Math.ceil(pl) + 2 * pad; c.height = Math.ceil(ps) + 2 * pad;
+  const x = c.getContext('2d');
+  x.fillStyle = color;
+  roundRect(x, pad, pad, pl, ps, pr); x.fill();
+  const out = blurred(c, r);
+  out.pad = pad;
+  return out;
+}
+let lastFilmBase = 'black';
+function baseTransmission(ctx, len, wid, mm, strength, kind, holes) {
+  lastFilmBase = kind;
+  const dark = kind === 'black', s = strength;
+  const lit = dark ? [190, 215, 190]
+    : baseLight(FILM_BASES[kind].rgb, s, kind === 'brown').map((v) => Math.round(v + (255 - v) * 0.75));
+  ctx.save();
+  // the light let in by the holes, spread through the plastic: the same on every base, since it is the
+  // same light box. One hole's glow, made once and laid at every hole, so they all glow alike (blurring
+  // the whole row at once gave each hole a different glow by where it fell on the blur's coarse grid).
+  ctx.globalCompositeOperation = 'screen';
+  const col = `rgb(${lit.join(',')})`;
+  for (const [r, a] of [[mm * (2 + 1.6 * s), 0.7 + 0.5 * s], [mm * 0.6, 0.7 + 0.3 * s]]) {
+    const g = holeGlow(mm, r, col);
+    ctx.globalAlpha = Math.min(1, a);
+    for (const [x, y] of holes) ctx.drawImage(g, x - g.pad, y - g.pad);
+  }
+  ctx.restore();
+}
+
 function filmUnder(ctx, W, L, text, strength = 0.6) {
   const H = W * L.ratio, mm = L.mm * W;
   const kind = FILM_BASES[text.base] ? text.base : 'black', fb = FILM_BASES[kind], dark = kind === 'black';
@@ -563,19 +614,16 @@ function filmUnder(ctx, W, L, text, strength = 0.6) {
   ctx.restore();
   // perforations: clean holes punched through the plastic, the light box seen straight through
   const fx = (len - FILM.frameL * mm) / 2;
-  const step = FILM.perfStep * mm, pl = FILM.perfL * mm, ps = FILM.perfS * mm, pr = FILM.perfR * mm;
-  const first = fx + (FILM.frameL * mm - 8 * step) / 2 + (step - pl) / 2;
-  for (let k = -2; k < 11; k++) {
-    const x = first + k * step;
-    if (x > len || x + pl < 0) continue;
-    for (const y of [FILM.perfIn * mm, wid - FILM.perfIn * mm - ps]) {
-      ctx.save();
-      // the light box seen straight through the hole blooms onto the film round it, whatever the base
-      ctx.shadowColor = `rgba(255,255,252,${0.2 + 0.4 * strength})`; ctx.shadowBlur = mm * (0.08 + 0.3 * strength);
-      ctx.fillStyle = '#fbfaf6';
-      roundRect(ctx, x, y, pl, ps, pr); ctx.fill();
-      ctx.restore();
-    }
+  const pl = FILM.perfL * mm, ps = FILM.perfS * mm, pr = FILM.perfR * mm;
+  const holes = perfHoles(len, wid, mm);
+  baseTransmission(ctx, len, wid, mm, strength, kind, holes);
+  for (const [x, y] of holes) {
+    ctx.save();
+    // the light box seen straight through the hole blooms onto the film round it, whatever the base
+    ctx.shadowColor = `rgba(255,255,252,${0.2 + 0.4 * strength})`; ctx.shadowBlur = mm * (0.08 + 0.3 * strength);
+    ctx.fillStyle = '#fbfaf6';
+    roundRect(ctx, x, y, pl, ps, pr); ctx.fill();
+    ctx.restore();
   }
   // edge print between the perforations and the film's edge: dark on a light base; on the black rebate it
   // is where the light comes through (see printGlow)
@@ -672,11 +720,8 @@ function printWrap(ctx, len, wid, p, strength, draw, ink, baseRGB) {
   mx.fillStyle = '#fff';
   draw(mx);
   ctx.save();
-  // the same spread of light as round the black film's print, here as the dense print's shadow softened
-  // into the base: a blurred copy under the sharp print
-  ctx.globalAlpha = Math.max(0, 0.66 - 0.25 * strength); // the stronger the light, the less the shadow holds
-  ctx.drawImage(blurred(tintedMask(mask, ink), p * (0.9 + 0.9 * strength)), 0, 0, w, h);
-  ctx.globalAlpha = 1;
+  // No dark blur round it: light spreads into the dark, but the print's darkness cannot spread into the
+  // lit base (on the black film it is the light print that spreads, see printGlow).
   ctx.fillStyle = ink;
   draw(ctx);
   // the base's light, less of it the deeper inside the print: a blurred copy of the print cut out of it,
