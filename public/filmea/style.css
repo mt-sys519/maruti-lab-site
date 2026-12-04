@@ -67,6 +67,9 @@ svg { display: block; }
 .ib:hover { border-color: var(--faint); }
 .ib-accent { background: var(--accent); border-color: var(--accent); color: #fff; }
 .ib-accent:hover { filter: brightness(1.06); border-color: var(--accent); }
+/* the one action that matters most: an arrow and a word, twice as wide as the others */
+.ib-save { width: auto; min-width: 72px; padding: 0 14px 0 11px; grid-auto-flow: column; gap: 5px; font-size: 13px; font-weight: 600; letter-spacing: .04em; }
+.ib-save svg { width: 16px; height: 16px; }
 .ib:disabled { opacity: .6; }
 .ib-lang { font: 500 12px "DM Mono", monospace; letter-spacing: .04em; color: var(--text); }
 .ib[hidden] { display: none; }
@@ -425,6 +428,9 @@ input[type="range"]::-moz-range-thumb { width: 16px; height: 16px; border-radius
   /* Seven purpose tabs: a smaller label so "モノクロ" and "フィルム" stay inside their column on a 360px phone. */
   .purpose { gap: 2px; padding-inline: 6px; }
   .pt { font-size: 10.5px; }
+  /* the wide save button: room between the name and the buttons on a 360px phone */
+  .top-actions { gap: 6px; }
+  .ib-save { min-width: 0; padding: 0 11px 0 9px; }
 }
 
 /* ---------- start screen: an empty slide mount waiting for a photo ---------- */
