@@ -13,14 +13,18 @@ const BOTTOM_WEIGHT = 1.3;
 // 'tall' (4:5) and 'square' are the visitor's own choice, kept for every photo after it.
 let mountShape = 'auto';
 export function setMountShape(shape) { mountShape = shape; }
-// The photo's shape on the white and black mounts: cut to a square or 4:5 (its crop moved by dragging),
-// or 'orig', the whole photo in its own shape. Square by default, the shape the mount looks best with.
-let photoShape = 'square';
-export function setPhotoShape(shape) { photoShape = shape; }
-export function photoCut() { return photoShape !== 'orig'; }
-// width / height of the photo on the mount, for a photo rw×rh (as turned)
-function photoAspect(rw, rh) {
-  return photoShape === 'square' ? 1 : photoShape === 'tall' ? 0.8 : rw / rh;
+// The photo's shape with no frame ('none') and on the white and black mounts ('mat'): cut to a square
+// or 4:5 (its crop moved by dragging), or 'orig', the whole photo in its own shape. Each keeps its own:
+// on a mount square by default, the shape it looks best with; with no frame the whole photo, as opened.
+const photoShapes = { none: 'orig', mat: 'square' };
+export const shapeKind = (style) => (style === 'none' ? 'none' : 'mat');
+export function setPhotoShape(kind, shape) { photoShapes[kind] = shape; }
+export function photoShape(kind) { return photoShapes[kind]; }
+export function photoCut(kind) { return photoShapes[kind] !== 'orig'; }
+// width / height of the photo for a photo rw×rh (as turned)
+function photoAspect(kind, rw, rh) {
+  const s = photoShapes[kind];
+  return s === 'square' ? 1 : s === 'tall' ? 0.8 : rw / rh;
 }
 
 // height / width of the mount for a photo (or its crop) of pw×ph
@@ -96,16 +100,16 @@ export function fitCrop(pw, ph, A, trim) {
 }
 
 // x, y, w, h: the photo's window, as fractions of the canvas width. ratio: canvas height / width.
-// crop: the part of the photo the window shows (see fitCrop). 'none' gives the crop of the photo's own
-// shape, 'white' and 'dark' the crop of the chosen photo shape (photoAspect) with mountLayout round it.
+// crop: the part of the photo the window shows (see fitCrop). 'none', 'white' and 'dark' give the crop
+// of the chosen photo shape (photoAspect), and for the mounts mountLayout round it.
 export function frameLayout(style, pw, ph, trim = TRIM0) {
   const tr = { ...TRIM0, ...trim };
   // the photo's shape once turned, which picks the window's own shape
   const turned = tr.q % 2 === 1, rw = turned ? ph : pw, rh = turned ? pw : ph;
   if (style === 'none' || style === 'white' || style === 'dark') {
-    // no window: the photo keeps its own shape (turned), all of it until it is straightened or zoomed;
-    // on the white and black mounts it is cut to the chosen shape, and the mount laid out round that crop
-    const crop = fitCrop(pw, ph, style === 'none' ? rw / rh : photoAspect(rw, rh), tr);
+    // no window: the photo is cut to the chosen shape, or keeps its own (turned), all of it until it is
+    // straightened or zoomed; the white and black mounts are laid out round that crop
+    const crop = fitCrop(pw, ph, photoAspect(shapeKind(style), rw, rh), tr);
     return style === 'none' ? { style, crop } : { ...mountLayout(crop.w, crop.h), crop };
   }
   const cropTo = (aspect) => fitCrop(pw, ph, aspect, tr);

@@ -1,6 +1,6 @@
 import { Engine } from './engine.js';
 import { loadLutFromBuffer, loadLutFromUrl } from './loaders.js';
-import { mountLayout, setMountShape, setPhotoShape, photoCut, frameLayout, TRIM0, TRIM_ZOOM_MAX, drawFrameUnder, drawFrameOver, drawFrameShade, loadMountArt, mountCode, filmFrameNumber, readExifDate, DRAWN_FRAMES, LIGHT_FRAMES, MOUNT_STYLES, transmissionGlow, transmissionScatter } from './print.js';
+import { mountLayout, setMountShape, setPhotoShape, photoShape, photoCut, shapeKind, frameLayout, TRIM0, TRIM_ZOOM_MAX, drawFrameUnder, drawFrameOver, drawFrameShade, loadMountArt, mountCode, filmFrameNumber, readExifDate, DRAWN_FRAMES, LIGHT_FRAMES, MOUNT_STYLES, transmissionGlow, transmissionScatter } from './print.js';
 
 const $ = (id) => document.getElementById(id);
 
@@ -165,7 +165,6 @@ function layout() {
     // the 4:5 or square mount as it will be saved, the photo (its crop) placed by mountLayout
     const g = frameLayout(frame, engine.imgW, engine.imgH, trim);
     document.querySelectorAll('#shapeSeg button').forEach((x) => x.classList.toggle('on', x.dataset.v === (g.ratio > 1 ? 'tall' : 'square')));
-    syncMovable();
     const mw = Math.floor(Math.min(availW, availH / g.ratio));
     s = (g.w * mw) / g.crop.w;
     Object.assign(stage.style, { width: mw + 'px', height: Math.floor(mw * g.ratio) + 'px', paddingTop: (g.y * mw) + 'px' });
@@ -211,6 +210,7 @@ function layout() {
   if (c.width !== cw) c.width = cw; // reassigning clears the canvas, even to the same size
   if (c.height !== ch) c.height = ch;
   $('splitLine').style.left = splitX * 100 + '%';
+  syncMovable();
   requestRender();
 }
 
@@ -233,10 +233,11 @@ function placeCrop(L) {
   requestRender();
 }
 
-// The photo is moved by dragging where a frame cuts it: a drawn frame's window, or a white or black
-// mount with the photo cut to a square or 4:5. The note saying so shows with it.
+// The photo is moved by dragging where a frame cuts it: a drawn frame's window, or the photo cut to a
+// square or 4:5 on a white or black mount or with no frame. The note saying so shows with it.
 const isMat = () => frame === 'white' || frame === 'dark';
-const movable = () => DRAWN_FRAMES.includes(frame) || (isMat() && photoCut());
+const shaped = () => isMat() || frame === 'none'; // the frames that take a photo shape
+const movable = () => DRAWN_FRAMES.includes(frame) || (shaped() && photoCut(shapeKind(frame)));
 function syncMovable() {
   $('cropNote').hidden = !movable();
   $('stage').classList.toggle('movable', movable());
@@ -828,7 +829,7 @@ async function save() {
   try {
     const iw = engine.imgW, ih = engine.imgH;
     if (DRAWN_FRAMES.includes(frame)) return await saveDrawnFrame(iw, ih);
-    if (!plainTrim() || (isMat() && photoCut())) return await saveTrimmed(iw, ih);
+    if (!plainTrim() || (shaped() && photoCut(shapeKind(frame)))) return await saveTrimmed(iw, ih);
     const g = frame === 'none' ? null : mountLayout(iw, ih);
     // Long side the photo itself ends up with. On a mount the size choice is the mount's width
     // (1080 -> 1080x1350); the original size keeps the photo's pixels, kept under the ~16.7M-pixel
@@ -1253,16 +1254,20 @@ function initUI() {
     $('lightCtrl').hidden = !isSlide();
     $('baseCtrl').hidden = frame !== 'film';
     $('mountCtrl').hidden = !MOUNT_STYLES.includes(frame);
-    $('shapeCtrl').hidden = !isMat();
+    // the shape choices: the mount's for the white and black mounts, the photo's for them and no frame
+    $('shapeCtrl').hidden = !shaped();
+    $('mountShape').hidden = !isMat();
+    document.querySelectorAll('#photoSeg button').forEach((x) => x.classList.toggle('on', x.dataset.v === photoShape(shapeKind(frame))));
     for (const [id, list, body, state] of SECTIONS) {
       const mine = sec && sec[0] === id;
-      $(body).hidden = !mine;
+      $(body).hidden = !(mine || (frame === 'none' && body === 'mountBody')); // no frame: the 枠 row holds the photo's shape
       $(state).textContent = mine ? list.find(([x]) => x === tileOf(frame))[1] : 'なし';
     }
     const checks = $('textChecks'), note = $('cropNote');
     checks.hidden = !sec;
     note.hidden = !movable();
     if (sec) { $(sec[2]).appendChild(note); $(sec[2]).appendChild(checks); }
+    else $('mountBody').appendChild(note);
     $('viewport').classList.toggle('framed', frame !== 'none');
     $('stage').className = 'stage' + (frame === 'none' ? '' : ` frame-${frame}`) + (drawn ? ' drawn' : '') + (movable() ? ' movable' : '');
     saveState();
@@ -1281,6 +1286,7 @@ function initUI() {
       $(id).appendChild(b);
     }
   }
+  setFrame(frame);
   $('btnOrient').addEventListener('click', () => {
     const wide = frameLayout(frame, engine.imgW, engine.imgH, trim).wide;
     trim = { ...trim, orient: wide ? 'upright' : 'wide' };
@@ -1344,7 +1350,7 @@ function initUI() {
   $('photoSeg').addEventListener('click', (e) => {
     const b = e.target.closest('button');
     if (!b) return;
-    setPhotoShape(b.dataset.v);
+    setPhotoShape(shapeKind(frame), b.dataset.v);
     document.querySelectorAll('#photoSeg button').forEach((x) => x.classList.toggle('on', x === b));
     layout(); refreshTiles();
   });

@@ -337,6 +337,8 @@ input[type="range"]::-moz-range-thumb { width: 16px; height: 16px; border-radius
 .ctrl:not([hidden]) + .text-checks, .crop-note:not([hidden]) + .text-checks { margin-top: 14px; }
 .text-checks .seg-label { margin: 0; }
 .base-ctrl:not([hidden]) ~ .text-checks { margin-top: 14px; }
+#mountShape[hidden] { display: none; }
+#mountShape:not([hidden]) + .seg-label { margin-top: 14px; }
 /* with a frame on, the frame prints the look: its label leaves the photo */
 .viewport.framed .look-label { display: none; }
 .lut-drop {
