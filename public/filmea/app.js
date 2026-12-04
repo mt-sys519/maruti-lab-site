@@ -512,6 +512,7 @@ async function setPhotoFromBlob(blob, keep = false) {
 
 async function loadSample(i) {
   document.querySelectorAll('#sampleBar .sbtn:not(.sbtn-add)').forEach((b, k) => b.classList.toggle('active', k === i));
+  $('sampleBar').classList.remove('own');
   try {
     const res = await fetch(SAMPLES[i].url);
     if (!res.ok) throw new Error(res.status);
@@ -790,6 +791,8 @@ async function handleFiles(files) {
       if (/\.(cube|lut16)$/i.test(f.name) || await isHaldPng(f)) await addUserLut(f);
       else if (f.type.startsWith('image/')) {
         document.querySelectorAll('.sbtn').forEach((b) => b.classList.remove('active'));
+        // once the visitor's own photo is open the samples have done their job: only the + stays
+        $('sampleBar').classList.add('own');
         await setPhotoFromBlob(f);
         reveal();
       } else toast(`${f.name}: 対応していない形式です`, true);
