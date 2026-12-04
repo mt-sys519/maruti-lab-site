@@ -1,6 +1,6 @@
 import { Engine } from './engine.js';
 import { loadLutFromBuffer, loadLutFromUrl } from './loaders.js';
-import { mountLayout, frameLayout, TRIM0, TRIM_ZOOM_MAX, drawFrameUnder, drawFrameOver, drawFrameShade, loadMountArt, mountCode, filmFrameNumber, readExifDate, DRAWN_FRAMES, LIGHT_FRAMES, MOUNT_STYLES, transmissionGlow, transmissionScatter } from './print.js';
+import { mountLayout, mountRatio, setMountShape, frameLayout, TRIM0, TRIM_ZOOM_MAX, drawFrameUnder, drawFrameOver, drawFrameShade, loadMountArt, mountCode, filmFrameNumber, readExifDate, DRAWN_FRAMES, LIGHT_FRAMES, MOUNT_STYLES, transmissionGlow, transmissionScatter } from './print.js';
 
 const $ = (id) => document.getElementById(id);
 
@@ -162,8 +162,9 @@ function layout() {
     engine.params.mtf = isSlide() ? L.crop.w * L.mm / L.w : 0;
     drawArt();
   } else if (frame !== 'none') {
-    // the 4:5 mount as it will be saved, the photo (its crop) placed by mountLayout
+    // the 4:5 or square mount as it will be saved, the photo (its crop) placed by mountLayout
     const g = frameLayout(frame, engine.imgW, engine.imgH, trim);
+    document.querySelectorAll('#shapeSeg button').forEach((x) => x.classList.toggle('on', x.dataset.v === (g.ratio > 1 ? 'tall' : 'square')));
     const mw = Math.floor(Math.min(availW, availH / g.ratio));
     s = (g.w * mw) / g.crop.w;
     Object.assign(stage.style, { width: mw + 'px', height: Math.floor(mw * g.ratio) + 'px', paddingTop: (g.y * mw) + 'px' });
@@ -1242,6 +1243,7 @@ function initUI() {
     $('lightCtrl').hidden = !isSlide();
     $('baseCtrl').hidden = frame !== 'film';
     $('mountCtrl').hidden = !MOUNT_STYLES.includes(frame);
+    $('shapeCtrl').hidden = frame !== 'white' && frame !== 'dark';
     for (const [id, list, body, state] of SECTIONS) {
       const mine = sec && sec[0] === id;
       $(body).hidden = !mine;
@@ -1321,6 +1323,13 @@ function initUI() {
     filmBase = b.dataset.v;
     document.querySelectorAll('#baseSeg button').forEach((x) => x.classList.toggle('on', x === b));
     drawArt(); refreshTiles();
+  });
+  // the white and black mounts' shape: 4:5 or square, whichever the photo is (see mountRatio)
+  $('shapeSeg').addEventListener('click', (e) => {
+    const b = e.target.closest('button');
+    if (!b) return;
+    setMountShape(b.dataset.v);
+    layout(); refreshTiles();
   });
   $('mountSeg').addEventListener('click', (e) => {
     const b = e.target.closest('button');

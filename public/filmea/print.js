@@ -9,9 +9,18 @@
 const MIN_SIDE = 0.06;
 const BOTTOM_WEIGHT = 1.3;
 
+// The mount's shape: 'auto' takes 4:5 for an upright photo and square for any other, as above;
+// 'tall' (4:5) and 'square' are the visitor's own choice, kept for every photo after it.
+let mountShape = 'auto';
+export function setMountShape(shape) { mountShape = shape; }
+// height / width of the mount for a photo (or its crop) of pw×ph
+export function mountRatio(pw, ph) {
+  return mountShape === 'tall' ? 1.25 : mountShape === 'square' ? 1 : ph > pw ? 1.25 : 1;
+}
+
 // Geometry for a photo of pw×ph on a mount 1 wide and `ratio` tall.
 export function mountLayout(pw, ph) {
-  const ratio = ph > pw ? 1.25 : 1;
+  const ratio = mountRatio(pw, ph);
   const minTop = MIN_SIDE, minV = minTop * (1 + BOTTOM_WEIGHT);
   const s = Math.min((1 - 2 * MIN_SIDE) / pw, (ratio - minV) / ph);
   const w = pw * s, h = ph * s;
