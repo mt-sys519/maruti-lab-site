@@ -604,6 +604,29 @@ footer{padding-top:34px;padding-bottom:34px}
 .inputRainTrail.is-yoji strong{font-family:"Yu Mincho","YuMincho","Hiragino Mincho ProN","Noto Serif JP",serif;font-size:16px}
 .inputRainTrail li.isLost strong{color:#9aa09b}
 .inputRainTrail small{display:block;margin-top:3px;color:#5f6762;font:500 11.5px/1.6 "Yu Gothic UI",sans-serif}
+/* INPUT RAIN rankings on the result screen (app/bit/InputRainRanking.tsx): same panel as the word trail below it. */
+.inputRainRanking{margin:30px 0 0;text-align:left;border:1px solid rgba(21,33,29,.28);background:#f6f2e8}
+.inputRainRanking header{display:flex;align-items:baseline;justify-content:space-between;padding:13px 16px;border-bottom:1px solid rgba(21,33,29,.2);font:700 12px/1 "Cascadia Mono","Consolas",monospace;letter-spacing:.16em;color:var(--bit-ink)}.inputRainRanking header small{font:600 10px/1 "Cascadia Mono","Consolas",monospace;letter-spacing:.1em;color:#6b726d}
+.inputRainRanking ol{margin:0;padding:4px 0;list-style:none}
+.inputRainRanking li{display:grid;grid-template-columns:34px 1fr auto;align-items:baseline;gap:10px;padding:9px 16px;border-bottom:1px dashed rgba(21,33,29,.14)}.inputRainRanking li:last-child{border-bottom:0}
+.inputRainRanking li b{font:700 13px/1 "Cascadia Mono","Consolas",monospace;color:#6b726d;text-align:right}
+.inputRainRanking li:nth-child(-n+3) b{color:var(--bit-teal)}
+.inputRainRanking li span{overflow:hidden;white-space:nowrap;text-overflow:ellipsis;color:var(--bit-ink);font:600 14.5px/1.5 "Yu Gothic UI","Hiragino Kaku Gothic ProN",sans-serif}
+.inputRainRanking li em{font:700 14px/1 "Cascadia Mono","Consolas",monospace;font-style:normal;color:var(--bit-ink);letter-spacing:.02em}
+.inputRainRanking li.isMine{background:rgba(31,143,128,.12)}.inputRainRanking li.isMine span:after{content:"YOU";margin-left:8px;padding:2px 5px;border-radius:3px;background:var(--bit-teal);color:#fff;font:700 9px/1 "Cascadia Mono","Consolas",monospace;letter-spacing:.08em;vertical-align:2px}
+.inputRainRanking li.isOutside{border-top:1px solid rgba(21,33,29,.2)}
+.inputRainRankingForm{padding:14px 16px;border-bottom:1px solid rgba(21,33,29,.2)}
+.inputRainRankingForm label{display:block;margin-bottom:9px;color:var(--bit-ink);font:600 12.5px/1.5 "Yu Gothic UI",sans-serif}
+.inputRainRankingForm div{display:flex;gap:8px}
+.inputRainRankingForm input{flex:1;min-width:0;height:40px;padding:0 12px;border:1px solid rgba(21,33,29,.35);border-radius:6px;background:#fff;color:var(--bit-ink);font:600 16px/1 "Yu Gothic UI",sans-serif}
+.inputRainRankingForm button{height:40px;padding:0 18px;border:0;border-radius:6px;background:var(--bit-ink);color:#fff;font:700 13px/1 "Yu Gothic UI",sans-serif;cursor:pointer}.inputRainRankingForm button:disabled{opacity:.35;cursor:default}
+.inputRainRankingNote,.inputRainRankingEmpty{margin:0;padding:12px 16px;border-bottom:1px solid rgba(21,33,29,.12);color:#5f6762;font:500 12.5px/1.6 "Yu Gothic UI",sans-serif}.inputRainRankingNote strong{color:var(--bit-teal)}
+.inputRainRankingEmpty{border-bottom:0}
+.inputRainRankingRename{display:block;width:100%;padding:10px 16px;border:0;border-top:1px solid rgba(21,33,29,.12);background:none;color:#6b726d;font:500 11.5px/1 "Yu Gothic UI",sans-serif;text-align:right;cursor:pointer}
+.inputRainSkin .inputRainRanking{border-color:var(--ir-line);background:var(--ir-hud-bg)}.inputRainSkin .inputRainRanking header{border-color:var(--ir-line);color:var(--ir-text)}.inputRainSkin .inputRainRanking header small,.inputRainSkin .inputRainRanking li b{color:var(--ir-muted)}
+.inputRainSkin .inputRainRanking li{border-color:var(--ir-line)}.inputRainSkin .inputRainRanking li span,.inputRainSkin .inputRainRanking li em,.inputRainSkin .inputRainRankingForm label{color:var(--ir-ink)}.inputRainSkin .inputRainRanking li:nth-child(-n+3) b{color:var(--ir-accent)}
+.inputRainSkin .inputRainRankingForm,.inputRainSkin .inputRainRankingNote,.inputRainSkin .inputRainRankingRename{border-color:var(--ir-line)}.inputRainSkin .inputRainRankingNote,.inputRainSkin .inputRainRankingEmpty{color:var(--ir-sub)}.inputRainSkin .inputRainRankingNote strong{color:var(--ir-accent)}
+.inputRainSkin .inputRainRankingForm input{border-color:var(--ir-line);background:var(--ir-entry-bg);color:var(--ir-entry-text)}.inputRainSkin .inputRainRankingForm button{background:var(--ir-accent);color:var(--ir-badge-text)}.inputRainSkin .inputRainRanking li.isMine{background:color-mix(in srgb,var(--ir-accent) 14%,transparent)}.inputRainSkin .inputRainRanking li.isMine span:after{background:var(--ir-accent);color:var(--ir-badge-text)}.inputRainSkin .inputRainRankingRename{color:var(--ir-muted)}
 .inputRainResult{margin:0 auto}.inputRainResultStats{grid-template-columns:repeat(4,1fr)}
 .inputRainResultStats div:nth-child(3){border-right:1px solid rgba(21,33,29,.25)}
 .inputRainInputToggle{grid-template-columns:repeat(2,1fr)}

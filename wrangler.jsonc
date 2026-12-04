@@ -13,5 +13,13 @@
   },
   "cache": {
     "enabled": true
-  }
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "maruti-lab-site-db",
+      "database_id": "5188b7af-b053-4233-80ee-6446648ddac2",
+      "migrations_dir": "migrations"
+    }
+  ]
 }

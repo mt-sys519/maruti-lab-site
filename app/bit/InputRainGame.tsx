@@ -13,6 +13,7 @@ import { InputRainSky } from "./inputRainSky";
 import { InputRainFlickPad } from "./InputRainFlickPad";
 import { isReachableTowards, nextMutation } from "./inputRainFlickMap";
 import { SoundMark } from "./shared/SoundMark";
+import { InputRainRanking, startRankingRun, type RankingRun } from "./InputRainRanking";
 
 type Phase = "select" | "countdown" | "playing" | "complete";
 type InputMode = "keyboard" | "flick";
@@ -197,6 +198,7 @@ export function InputRainGame() {
   const feedbackRef = useRef<PromptFeedback>("idle");
   const fallDurationRef = useRef(0);
   const trailRef = useRef<TrailEntry[]>([]);
+  const rankingTokenRef = useRef<Promise<string | null> | null>(null);
 
   const [genre, setGenre] = useState<InputRainGenre>("daily");
   const [difficulty, setDifficulty] = useState<InputRainDifficulty>("beginner");
@@ -215,6 +217,8 @@ export function InputRainGame() {
   const [shareCard, setShareCard] = useState<File | null>(null);
   const [shareStatus, setShareStatus] = useState("");
   const [trail, setTrail] = useState<TrailEntry[]>([]);
+  const [rankingRun, setRankingRun] = useState<RankingRun | null>(null);
+  const [rankingPosition, setRankingPosition] = useState<number | null>(null);
   const [lastMeaning, setLastMeaning] = useState<{ term: string; note: string } | null>(null);
   const { paused: pagePaused, resume: resumePage } = useVisibilityPause(phase === "playing" || phase === "countdown");
   const paused = manualPaused || pagePaused;
@@ -399,9 +403,19 @@ export function InputRainGame() {
     const finalResult = { accepted: stats.accepted, score: stats.score, speed, accuracy, maxCombo: stats.maxCombo, rank, inputMode };
     setResult(finalResult);
     setTrail(trailRef.current);
+    setRankingRun({
+      genre: genreRef.current,
+      difficulty,
+      mode: inputMode,
+      token: rankingTokenRef.current ?? Promise.resolve(null),
+      score: stats.score,
+      correctChars: stats.correctChars,
+      misses: stats.misses,
+      accepted: stats.accepted,
+    });
     setShareCard(null);
     setShareStatus("");
-  }, [inputMode, level.seconds, startResultBgm]);
+  }, [difficulty, inputMode, level.seconds, startResultBgm]);
 
   // The result screen isn't covered by useVisibilityPause (there's no timer or pause
   // overlay to show there), so backgrounding/locking the phone during it previously left
@@ -469,6 +483,7 @@ export function InputRainGame() {
   useEffect(() => {
     if (phase !== "complete") return;
     const url = "https://marutilab.com/bit/input-rain";
+    let current = true;
     void createResultCard({
       series: "MarutiBit",
       gameNumber: "GAME 004",
@@ -481,8 +496,11 @@ export function InputRainGame() {
       correct: `${result.accepted} INPUTS`,
       time: `${level.seconds} SEC`,
       url,
-    }).then((file) => setShareCard(file));
-  }, [genreInfo.label, level.label, level.seconds, phase, result]);
+      // Drawn again once the ranking answers, so the card shows where this score stands.
+      ranking: rankingPosition ? `${rankingPosition}位` : undefined,
+    }).then((file) => { if (current) setShareCard(file); });
+    return () => { current = false; };
+  }, [genreInfo.label, level.label, level.seconds, phase, rankingPosition, result]);
 
   // Skips the scroll entirely when the shell already fits on screen (common on a wide
   // desktop viewport) - forcing a scroll there ate up what little scroll range the page
@@ -510,6 +528,9 @@ export function InputRainGame() {
     trailRef.current = [];
     setTrail([]);
     setLastMeaning(null);
+    setRankingRun(null);
+    setRankingPosition(null);
+    rankingTokenRef.current = startRankingRun(genreRef.current, difficulty, inputMode);
     promptBagRef.current = loadBag();
     phaseRef.current = "countdown";
     setPhase("countdown");
@@ -517,7 +538,7 @@ export function InputRainGame() {
     stopAllLoops();
     primeSound();
     scrollShellIntoView("start");
-  }, [level.seconds, loadBag, primeSound, resumePage, scrollShellIntoView, stopAllLoops]);
+  }, [difficulty, inputMode, level.seconds, loadBag, primeSound, resumePage, scrollShellIntoView, stopAllLoops]);
 
   // The flick pad only mounts once "playing" starts (the countdown screen doesn't show
   // it), so the shell is still its short, pad-less height when startRun's own scroll
@@ -731,10 +752,13 @@ export function InputRainGame() {
     stopAllLoops();
   }, [stopAllLoops]);
 
+  // "（ローマ字入力でランキング3位）" - the rankings are kept apart by input mode, so the place says which.
+  const rankingNote = rankingPosition ? `（${inputModeLabels[result.inputMode]}でランキング${rankingPosition}位）` : "";
+
   const shareResult = useCallback(async () => {
     const url = "https://marutilab.com/bit/input-rain";
     const title = "MarutiBit — INPUT RAIN";
-    const text = `落ちてくる言葉を、落ちきる前に打ち込むタイピングゲーム「INPUT RAIN」。\n${genreInfo.label}・${level.label} / ${result.accepted} INPUTS / SCORE ${result.score.toLocaleString()} / RANK ${result.rank}`;
+    const text = `落ちてくる言葉を、落ちきる前に打ち込むタイピングゲーム「INPUT RAIN」。\n${genreInfo.label}・${level.label}${rankingNote} / ${result.accepted} INPUTS / SCORE ${result.score.toLocaleString()} / RANK ${result.rank}`;
     const shareText = `${text}\n${url}`;
     try {
       if (shareCard && navigator.canShare?.({ files: [shareCard] })) {
@@ -750,7 +774,7 @@ export function InputRainGame() {
     } catch (error) {
       if ((error as DOMException).name !== "AbortError") setShareStatus("共有できませんでした");
     }
-  }, [genreInfo.label, level.label, result, shareCard]);
+  }, [genreInfo.label, level.label, rankingNote, result, shareCard]);
 
   // Drops a few noise particles into the freshly-rendered prompt glyphs, echoing the fall.
   // A short timeout (rather than requestAnimationFrame) waits for layout without depending
@@ -905,9 +929,10 @@ export function InputRainGame() {
           </div>
           <button type="button" className="bitRetry" onClick={startRun}>同じ設定でもう一度</button>
           <button type="button" className="bitShare" onClick={() => void shareResult()}>結果をシェア</button>
-          <XShareButton text={`MarutiBit「INPUT RAIN」\n${genreInfo.label}・${level.label} / SCORE ${result.score.toLocaleString()} / RANK ${result.rank} / ${result.accepted} INPUTS / ACCURACY ${result.accuracy.toFixed(1)}%`} url="https://marutilab.com/bit/input-rain" />
+          <XShareButton text={`MarutiBit「INPUT RAIN」\n${genreInfo.label}・${level.label}${rankingNote} / SCORE ${result.score.toLocaleString()} / RANK ${result.rank} / ${result.accepted} INPUTS / ACCURACY ${result.accuracy.toFixed(1)}%`} url="https://marutilab.com/bit/input-rain" />
           <button type="button" className="bitChange" onClick={quitRun}>ジャンル・難易度を変える</button>
           <p className="bitShareStatus" aria-live="polite">{shareStatus}</p>
+          {rankingRun && <InputRainRanking run={rankingRun} genreClass={`is-${genre}`} onPosition={setRankingPosition} />}
           {trail.length > 0 && (
             <section className={`inputRainTrail is-${genre}`} aria-label="今回の言葉">
               <header><span>今回の言葉</span><small>{typedCount} / {trail.length}</small></header>

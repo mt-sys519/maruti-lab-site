@@ -10,6 +10,8 @@ export type ResultCardData = {
   correct: string;
   time: string;
   url: string;
+  /** Where the score stands on the game's ranking, e.g. "3位" - drawn under the score when given. */
+  ranking?: string;
 };
 
 const CARD_WIDTH = 1200;
@@ -103,6 +105,7 @@ export async function createResultCard(data: ResultCardData) {
   ctx.letterSpacing = "3px";
   ctx.fillText(`${data.questions} ${data.countLabel ?? "QUESTIONS"}`, 698, 345);
 
+  if (data.ranking) drawMetric(ctx, 82, "RANKING", data.ranking);
   drawMetric(ctx, 700, "CORRECT", data.correct);
   drawMetric(ctx, 900, "TIME", data.time);
 
