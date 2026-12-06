@@ -44,11 +44,11 @@ const games: Item[] = [
 ];
 
 const tools: Item[] = [
-  { id: "piclea", name: "PICLEA", kind: "写真に文字を入れる", copy: "自分の写真に、似合う文字を入れる。", href: "/piclea/", img: "/piclea/og.png", c: "#f29bbb", tool: true },
-  { id: "filmea", name: "FILMEA", kind: "フィルムの色をあてる", copy: "写真に、フィルムの色をあてる。", href: "/filmea/", img: "/filmea/og.png", c: "#8f7ff0", tool: true },
-  { id: "color-refine", name: "COLOR RE:FINE", kind: "白黒写真に色を戻す", copy: "白黒写真に、もう一度あの日の色を。", href: "/color-refine", img: "/works/color-refine.png", c: "#c9a27a", tool: true },
-  { id: "swiftcrop", name: "SwiftCrop", kind: "比率とサイズを整える", copy: "画像を、必要な比率とサイズへ。", href: "/swiftcrop", img: "/works/swiftcrop.png", c: "#8fb3d6", tool: true },
-  { id: "yurameki", name: "YURAMEKI", kind: "絵を静かに動かす", copy: "一枚の絵に、息を宿す。", href: "/yurameki", img: "/yurameki/og.png", c: "#c8b98f", tool: true },
+  { id: "piclea", name: "PICLEA", kind: "書体を見比べて選べる文字入れツール", copy: "自分の写真の上で、200以上の書体を仕上がりのまま見比べて選べる文字入れツール。", href: "/piclea/", img: "/piclea/og.png", c: "#f29bbb", tool: true },
+  { id: "filmea", name: "FILMEA", kind: "撮って出しのように仕上がる写真フィルター", copy: "撮って出しのように仕上がる、FILMEA 独自の写真フィルター。", href: "/filmea/", img: "/filmea/og.png", c: "#8f7ff0", tool: true },
+  { id: "color-refine", name: "COLOR RE:FINE", kind: "白黒写真に、もう一度、あの日の色を", copy: "白黒写真に、もう一度、あの日の色を。", href: "/color-refine", img: "/works/color-refine.png", c: "#c9a27a", tool: true },
+  { id: "swiftcrop", name: "SwiftCrop", kind: "画像を外へ送らず、必要な比率とサイズへ", copy: "画像を外へ送らず、必要な比率とサイズへ。", href: "/swiftcrop", img: "/works/swiftcrop.png", c: "#8fb3d6", tool: true },
+  { id: "yurameki", name: "YURAMEKI", kind: "一枚の絵に、息を宿す", copy: "一枚の絵に、息を宿す。風や衣、髪や光が静かに動き出します。", href: "/yurameki", img: "/yurameki/og.png", c: "#c8b98f", tool: true },
 ];
 
 const apps = [
@@ -253,7 +253,7 @@ export default async function Home() {
           <p>ABOUT</p>
           <div>
             <h2 id="about-title">ゲームと写真の道具を、<br />AIと一緒に作っています。</h2>
-            <p>Maruti Labは、コードを書けない一人の作り手が、AIと話しながらゲームと写真の道具を作って公開している個人ラボです。2026年の夏から、ブラウザで遊べるミニゲームのMarutiBit、写真に文字を入れるPICLEA、写真にフィルムの色をあてるFILMEAなどを作ってきました。</p>
+            <p>Maruti Labは、コードを書けない一人の作り手が、AIと話しながらゲームと写真の道具を作って公開している個人ラボです。2026年の夏から、ブラウザで遊べるミニゲームのMarutiBit、200以上の書体から選んで写真に文字を入れるPICLEA、撮って出しのように仕上がる写真フィルターのFILMEAなどを作ってきました。</p>
             <p>ブラウザで動くものは、インストールも会員登録もいりません。写真の道具は、写真を端末の外へ送らずに動きます。公開したあとも、自分や家族が使ってみて引っかかったところを直し続けています。LabNoteには、作るときに考えたことや、作り直した理由、遊び方と使い方のコツを書いています。</p>
             <a href="/about">運営者情報を見る</a>
           </div>
