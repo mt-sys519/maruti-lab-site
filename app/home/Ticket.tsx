@@ -1,15 +1,14 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { visitTicket } from "@/lib/visitTicket";
 import s from "./top.module.css";
 
-// The entrance ticket. Its number is asked for once a day per browser and kept until
-// the date changes (Japan time), so reloading cannot walk it up to a kiriban. The
+// The entrance ticket. It shows the visitor number this browser was given today on
+// whichever page the visit started (lib/visitTicket). The
 // digits turn over like a split-flap board when the ticket comes into view, and a
 // kiriban gets a red stamp. The stub can be saved as a picture to post.
-const KEY = "ml-ticket";
 const DIGITS = 9;
-const today = () => new Date(Date.now() + 9 * 3600_000).toISOString().slice(0, 10);
 
 // Kiriban, as the old homepages counted them: a round number (2000, 50000), a run of
 // one digit (333), a straight (1234, 98765), a mirror (37273) or a goro number the
@@ -175,26 +174,11 @@ export function Gate() {
   const cells = useRef<Cell[]>([]);
 
   useEffect(() => {
-    try {
-      const kept = JSON.parse(localStorage.getItem(KEY) ?? "null") as { day: string; no: number } | null;
-      // eslint-disable-next-line react-hooks/set-state-in-effect -- the kept ticket lives in localStorage, readable only after hydration
-      if (kept && kept.day === today()) return setTicket(kept);
-    } catch {
-      // storage is off; the ticket still shows, it just is not kept
-    }
-    fetch("/api/visit", { method: "POST" })
-      .then((r) => r.json() as Promise<{ no?: number }>)
-      .then((j) => {
-        if (!j.no) return;
-        const t = { day: today(), no: j.no };
-        setTicket(t);
-        try {
-          localStorage.setItem(KEY, JSON.stringify(t));
-        } catch {
-      // storage is off; the ticket still shows, it just is not kept
-    }
-      })
-      .catch(() => {});
+    let live = true;
+    void visitTicket().then((t) => live && t && setTicket(t));
+    return () => {
+      live = false;
+    };
   }, []);
 
   useEffect(() => {

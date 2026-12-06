@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import Script from "next/script";
 import "./globals.css";
+import { VisitStamp } from "./VisitStamp";
 
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "https://marutilab.com";
 const GA_MEASUREMENT_ID = "G-HCHV1Y4GPS";
@@ -64,6 +65,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         {/* eslint-disable-next-line @next/next/no-page-custom-font */}
         <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&display=swap" />
         {children}
+        <VisitStamp />
         {/* Loaded once here in the root layout, so every route under Maruti Lab -
             the top-level site, the MarutiBit hub, and each individual game page -
             is covered by a single gtag.js load instead of one per page. */}
