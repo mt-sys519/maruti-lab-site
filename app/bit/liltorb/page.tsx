@@ -1,3 +1,4 @@
+import { PlayCounter } from "../PlayCounter";
 import type { Metadata } from "next";
 import type { CSSProperties } from "react";
 import { LiltOrbGame } from "../LiltOrbGame";
@@ -34,12 +35,13 @@ export const metadata: Metadata = {
 export default function LiltOrbPage() {
   return (
     <main className="bitPage" style={{ "--pkg-color": "#F2A0C1" } as CSSProperties}>
+      <PlayCounter item="liltorb" />
       <BitHeader current="LILT ORB" />
 
       <BitSeriesNav active="liltorb" />
 
       <section className="bitIntro bitLiltOrbIntro">
-        <p className="bitSerial">MB / GAME 006</p>
+        <p className="bitSerial">MB / GAME 006<span className="bitDevices">スマホ・PC</span></p>
         <h1>
           <svg className="bitLiltOrbLogo" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
             <circle className="bitLiltOrbLogoRing" cx="12" cy="12" r="8.2" />

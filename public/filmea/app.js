@@ -991,7 +991,18 @@ function refreshTiles() {
   tileTimer = setTimeout(drawTiles, 150);
 }
 
+// One count for the Maruti Lab top page's ranking each time a picture is saved or shared:
+// only the tool's name is sent, never the picture or anything about the person.
+let lastUseCount = 0;
+function countUse() {
+  const now = Date.now();
+  if (now - lastUseCount < 3000) return;
+  lastUseCount = now;
+  try { navigator.sendBeacon?.('/api/usage', new Blob(['{"item":"filmea"}'], { type: 'application/json' })); } catch {}
+}
+
 async function download(out, type = 'image/jpeg') {
+  countUse();
   const blob = await new Promise((r) => out.toBlob(r, type, 0.95));
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);

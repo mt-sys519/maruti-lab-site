@@ -1,3 +1,4 @@
+import { PlayCounter } from "../PlayCounter";
 import type { Metadata } from "next";
 import type { CSSProperties } from "react";
 import { BitCartridgeNav } from "../BitCartridgeNav";
@@ -39,12 +40,13 @@ export default function MixPopPage() {
       {/* eslint-disable-next-line @next/next/no-page-custom-font */}
       <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@800&display=swap" />
     <main className="bitPage bitPageMilk" style={{ "--pkg-color": "#FE941A" } as CSSProperties}>
+      <PlayCounter item="mixpop" />
       <BitHeader current="MIX POP" />
 
       <BitSeriesNav active="mixpop" />
 
       <section className="bitIntro">
-        <p className="bitSerial">MB / GAME 009</p>
+        <p className="bitSerial">MB / GAME 009<span className="bitDevices">スマホ・PC</span></p>
         <h1>
           {/* The one exception to the house pattern. The other eight wear a
               small mark beside their name in the series' own type; this one

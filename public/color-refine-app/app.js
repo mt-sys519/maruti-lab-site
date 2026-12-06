@@ -1220,6 +1220,16 @@ document.addEventListener("DOMContentLoaded", () => {
         });
     }
 
+    // One count for the Maruti Lab top page's ranking each time a picture is saved or shared:
+    // only the tool's name is sent, never the picture or anything about the person.
+    let lastUseCount = 0;
+    function countUse() {
+      const now = Date.now();
+      if (now - lastUseCount < 3000) return;
+      lastUseCount = now;
+      try { navigator.sendBeacon?.('/api/usage', new Blob(['{"item":"color-refine"}'], { type: 'application/json' })); } catch {}
+    }
+
     async function shareColorizedImage() {
         if (!resultBlob) {
             statusMessage.textContent = "保存できるカラー写真がありません。";
@@ -1239,6 +1249,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
             statusMessage.textContent =
                 "共有メニューで「画像を保存」を選ぶと、写真アプリに保存できます。";
+            countUse();
             await navigator.share({
                 files: [file],
                 title: "COLOR RE:FINE",
@@ -1280,6 +1291,7 @@ document.addEventListener("DOMContentLoaded", () => {
             const downloadUrl = URL.createObjectURL(blob);
             const link = document.createElement("a");
 
+            countUse();
             link.href = downloadUrl;
             link.download = createDownloadFileName(extension);
             document.body.appendChild(link);

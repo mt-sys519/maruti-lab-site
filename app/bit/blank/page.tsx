@@ -1,3 +1,4 @@
+import { PlayCounter } from "../PlayCounter";
 import type { Metadata } from "next";
 import type { CSSProperties } from "react";
 import { BlankGame } from "../BlankGame";
@@ -33,12 +34,13 @@ export const metadata: Metadata = {
 export default function BlankPage() {
   return (
     <main className="bitPage" style={{ "--pkg-color": "#F4C430" } as CSSProperties}>
+      <PlayCounter item="blank" />
       <BitHeader current="BLANK" />
 
       <BitSeriesNav active="blank" />
 
       <section className="bitIntro bitBlankIntro">
-        <p className="bitSerial">MB / GAME 002</p>
+        <p className="bitSerial">MB / GAME 002<span className="bitDevices">スマホ・PC</span></p>
         <h1>
           <svg className="bitBlankLogo" viewBox="0 0 72 64" aria-hidden="true" focusable="false">
             <rect x="9" y="5" width="54" height="54" />

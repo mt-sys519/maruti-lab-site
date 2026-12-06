@@ -1,3 +1,4 @@
+import { PlayCounter } from "../PlayCounter";
 import type { Metadata } from "next";
 import type { CSSProperties } from "react";
 import { BitCartridgeNav } from "../BitCartridgeNav";
@@ -31,10 +32,11 @@ export const metadata: Metadata = {
 export default function AvenuePage() {
   return (
     <main className="bitPage" style={{ "--pkg-color": "#7B8CDE" } as CSSProperties}>
+      <PlayCounter item="avenue" />
       <BitHeader current="AVENUE" />
       <BitSeriesNav active="avenue" />
       <section className="bitIntro bitRainChimeIntro">
-        <p className="bitSerial">MB / GAME 007</p>
+        <p className="bitSerial">MB / GAME 007<span className="bitDevices">スマホ・PC</span></p>
         <h1>
           <svg className="bitAvenueLogo" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
             <path d="M7 5.5 H17" />

@@ -1856,6 +1856,7 @@ if (logo) logo.href = isEnglish ? '/?lang=en' : '/';
 
     if (canShare && isMobileDevice()) {
       try {
+        countUse();
         await navigator.share({
           files: [file],
           title: result.fileName
@@ -1883,7 +1884,8 @@ if (logo) logo.href = isEnglish ? '/?lang=en' : '/';
     }
 
     try {
-      await navigator.share({
+      countUse();
+        await navigator.share({
         files,
         title: 'SwiftCropで処理した画像'
       });
@@ -1895,7 +1897,18 @@ if (logo) logo.href = isEnglish ? '/?lang=en' : '/';
     }
   }
 
+  // One count for the Maruti Lab top page's ranking each time a picture is saved or shared:
+  // only the tool's name is sent, never the picture or anything about the person.
+  let lastUseCount = 0;
+  function countUse() {
+    const now = Date.now();
+    if (now - lastUseCount < 3000) return;
+    lastUseCount = now;
+    try { navigator.sendBeacon?.('/api/usage', new Blob(['{"item":"swiftcrop"}'], { type: 'application/json' })); } catch {}
+  }
+
   function triggerDownload(blob, fileName) {
+    countUse();
     const file = createExportFile(blob, fileName, blob.type);
     const url = URL.createObjectURL(file);
     const anchor = document.createElement('a');

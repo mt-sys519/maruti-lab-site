@@ -1,3 +1,4 @@
+import { PlayCounter } from "../PlayCounter";
 import type { Metadata } from "next";
 import type { CSSProperties } from "react";
 import { BitCartridgeNav } from "../BitCartridgeNav";
@@ -38,10 +39,11 @@ export default function MagnetBoardPage() {
       {/* eslint-disable-next-line @next/next/no-page-custom-font */}
       <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Klee+One:wght@600&display=swap" />
       <main className="bitPage bitPageMilk" style={{ "--pkg-color": "#7B8CDE" } as CSSProperties}>
+      <PlayCounter item="magnetboard" />
         <BitHeader current="MAGNET BOARD" />
         <BitSeriesNav active="magnetboard" />
         <section className="bitIntro">
-          <p className="bitSerial">MB / GAME 010</p>
+          <p className="bitSerial">MB / GAME 010<span className="bitDevices">スマホ・PC</span></p>
           <h1><span>MAGNET BOARD</span></h1>
           <p>
             <strong>磁気お絵かきボード。</strong>

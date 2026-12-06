@@ -2448,12 +2448,22 @@ function syncSaveSel(){
   $('#sshare').disabled=!k;$('#sshare2').disabled=!k;
   $('#sall').textContent=all?'選択をすべて外す':'すべて選ぶ';
 }
+// One count for the Maruti Lab top page's ranking each time a picture is saved or shared:
+// only the tool's name is sent, never the picture or anything about the person.
+let lastUseCount = 0;
+function countUse() {
+  const now = Date.now();
+  if (now - lastUseCount < 3000) return;
+  lastUseCount = now;
+  try { navigator.sendBeacon?.('/api/usage', new Blob(['{"item":"piclea"}'], { type: 'application/json' })); } catch {}
+}
 function saveFiles(files,urls){
+  countUse();
   if(OS==='ios'&&navigator.canShare?.({files}))navigator.share({files}).catch(()=>{});
   else{download(files,urls);toast(OS==='android'?'「ダウンロード」に保存しました':'ダウンロードフォルダに保存しました')}
 }
 $('#sshare').onclick=()=>{if(saved?.on.size)saveFiles(chosen().map(i=>saved.files[i]),chosen().map(i=>saved.urls[i]))};
-$('#sshare2').onclick=()=>{const files=saved&&chosen().map(i=>saved.files[i]);if(files?.length&&navigator.canShare?.({files}))navigator.share({files}).catch(()=>{})};
+$('#sshare2').onclick=()=>{const files=saved&&chosen().map(i=>saved.files[i]);if(files?.length&&navigator.canShare?.({files})){countUse();navigator.share({files}).catch(()=>{})}};
 $('#sprevs').addEventListener('click',e=>{
   if(!saved)return;const one=e.target.closest('[data-sone]');
   if(one){const i=+one.dataset.sone;saveFiles([saved.files[i]],[saved.urls[i]]);return}

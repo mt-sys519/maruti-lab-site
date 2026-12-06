@@ -1,3 +1,4 @@
+import { PlayCounter } from "../PlayCounter";
 import type { Metadata } from "next";
 import type { CSSProperties } from "react";
 import { BilliardsGame } from "../BilliardsGame";
@@ -33,10 +34,11 @@ export const metadata: Metadata = {
 export default function BilliardsPage() {
   return (
     <main className="bitPage bitPageDark bitPageBilliards" style={{ "--pkg-color": "#F4C430" } as CSSProperties}>
+      <PlayCounter item="billiards" />
       <BitHeader current="BILLIARDS" />
       <BitSeriesNav active="billiards" />
       <section className="bitIntro">
-        <p className="bitSerial">MB / GAME 012</p>
+        <p className="bitSerial">MB / GAME 012<span className="bitDevices">スマホ・PC</span></p>
         <h1>
           <svg className="blLogo" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
             <circle cx="12" cy="12" r="9" />

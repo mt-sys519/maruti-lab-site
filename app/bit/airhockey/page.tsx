@@ -1,3 +1,4 @@
+import { PlayCounter } from "../PlayCounter";
 import type { Metadata } from "next";
 import type { CSSProperties } from "react";
 import { AirHockeyGame } from "../AirHockeyGame";
@@ -33,10 +34,11 @@ export const metadata: Metadata = {
 export default function AirHockeyPage() {
   return (
     <main className="bitPage bitPageDark bitPageAirHockey" style={{ "--pkg-color": "#2BB3A3" } as CSSProperties}>
+      <PlayCounter item="airhockey" />
       <BitHeader current="AIR HOCKEY" />
       <BitSeriesNav active="airhockey" />
       <section className="bitIntro">
-        <p className="bitSerial">MB / GAME 011</p>
+        <p className="bitSerial">MB / GAME 011<span className="bitDevices">スマホ・PC</span></p>
         <h1>
           <svg className="ahLogo" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
             <rect x="3" y="2.5" width="18" height="19" rx="3" />

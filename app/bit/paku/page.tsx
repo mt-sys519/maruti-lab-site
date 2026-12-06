@@ -1,3 +1,4 @@
+import { PlayCounter } from "../PlayCounter";
 import type { Metadata } from "next";
 import type { CSSProperties } from "react";
 import { PakuGame } from "../PakuGame";
@@ -34,12 +35,13 @@ export const metadata: Metadata = {
 export default function PakuPage() {
   return (
     <main className="bitPage" style={{ "--pkg-color": "#2BB3A3" } as CSSProperties}>
+      <PlayCounter item="paku" />
       <BitHeader current="PAKU" />
 
       <BitSeriesNav active="paku" />
 
       <section className="bitIntro bitPakuIntro">
-        <p className="bitSerial">MB / GAME 005</p>
+        <p className="bitSerial">MB / GAME 005<span className="bitDevices">スマホ・PC</span></p>
         <h1>
           <svg className="bitPakuLogo" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
             <path d="M3.5 12 C7 7.5 12 6.7 16.2 9.2 L21 6.6 L19.4 12 L21 17.4 L16.2 14.8 C12 17.3 7 16.5 3.5 12 Z" />

@@ -1,3 +1,4 @@
+import { PlayLinkCounter } from "../bit/PlayCounter";
 import type { CSSProperties } from "react";
 import type { Metadata } from "next";
 import { SiteFooter } from "../SiteFooter";
@@ -110,6 +111,7 @@ export default function AoganePage() {
   return (
     <>
       <main className="hfMain">
+      <PlayLinkCounter item="aogane" selector={`a[href="${playUrl}"]`} />
         <section className="hfHero">
           {/* Key art: AOI beside her frame. It is the first thing to catch the eye, so it sits beside the
               name on a wide screen and under it on a phone. The art may still change. poster-1024.webp (the same scene with 蒼鉄 lettered on it) waits for the front page and the OG image on the day it is announced. */}

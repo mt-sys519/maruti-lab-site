@@ -14,6 +14,7 @@ export function RetroBar({ serial, lang, onLang }: { serial: string; lang: Retro
         <i aria-hidden="true" />
       </div>
       <div className="rtRight">
+        <span className="rtDevices">{lang === "en" ? "PHONE / PC" : "スマホ・PC"}</span>
         <span>{serial}</span>
         <div className="rtLang" role="group" aria-label={lang === "en" ? "Language" : "言語"}>
           <button type="button" aria-pressed={lang === "ja"} onClick={() => onLang("ja")}>

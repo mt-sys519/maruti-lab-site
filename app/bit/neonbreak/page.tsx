@@ -1,3 +1,4 @@
+import { PlayCounter } from "../PlayCounter";
 import type { Metadata } from "next";
 import type { CSSProperties } from "react";
 import { BitCartridgeNav } from "../BitCartridgeNav";
@@ -30,10 +31,11 @@ export const metadata: Metadata = {
 export default function NeonBreakPage() {
   return (
     <main className="bitPage bitPageDark" style={{ "--pkg-color": "#6B3FA0" } as CSSProperties}>
+      <PlayCounter item="neonbreak" />
       <BitHeader current="NEON BREAK" />
       <BitSeriesNav active="neonbreak" />
       <section className="bitIntro bitIntroNamed">
-        <p className="bitSerial">MB / GAME 008</p>
+        <p className="bitSerial">MB / GAME 008<span className="bitDevices">スマホ・PC</span></p>
         <h1>
           <svg className="bitNeonBreakLogo" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
             <circle cx="12" cy="12" r="9" />

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { PlayCounter } from "../PlayCounter";
 import { HyperPropRetro } from "./HyperPropRetro";
 import "../hyperProp.css";
 import "../retro/retro.css";
@@ -33,6 +34,7 @@ export default function HyperPropPage() {
           handheld's labels and sub display. They load on this route and nowhere else. */}
       {/* eslint-disable-next-line @next/next/no-page-custom-font */}
       <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DotGothic16&family=Press+Start+2P&display=swap" />
+      <PlayCounter item="hyperprop" />
       <HyperPropRetro />
     </>
   );

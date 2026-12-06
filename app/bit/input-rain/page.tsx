@@ -1,3 +1,4 @@
+import { PlayCounter } from "../PlayCounter";
 import type { Metadata } from "next";
 import type { CSSProperties } from "react";
 import { BitCartridgeNav } from "../BitCartridgeNav";
@@ -33,10 +34,11 @@ export const metadata: Metadata = {
 export default function InputRainPage() {
   return (
     <main className="bitPage inputRainPage" data-ir-genre="daily" style={{ "--pkg-color": "#6B3FA0" } as CSSProperties}>
+      <PlayCounter item="input-rain" />
       <BitHeader current="INPUT RAIN" />
       <BitSeriesNav active="input-rain" />
       <section className="bitIntro inputRainIntro">
-        <p className="bitSerial">MB / GAME 004</p>
+        <p className="bitSerial">MB / GAME 004<span className="bitDevices">スマホ・PC</span></p>
         <h1>
           <span className="inputRainTitleMark" aria-hidden="true"><i /><i /><i /></span>
           <span>INPUT RAIN</span>

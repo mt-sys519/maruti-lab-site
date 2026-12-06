@@ -27,6 +27,8 @@
 /* The bar needs about 342px; below that the serial goes, as the page names the cartridge
    again under the handheld, rather than RETRO 01 running into RETRO. */
 @media (max-width: 359px) { .rtRight > span { display: none; } }
+/* Which devices it runs on - left out on a phone, where the bar has no room and the answer is already in hand. */
+@media (max-width: 520px) { .rtRight > .rtDevices { display: none; } }
 
 /* ---- the handheld and its cartridge ---- */
 .rtStage { display: flex; flex-direction: column; align-items: center; }
