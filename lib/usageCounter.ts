@@ -5,11 +5,18 @@ import { env } from "cloudflare:workers";
 // a photo tool counts each time something is saved or exported. Only per-day totals are
 // stored - no ids, no addresses.
 
+// Newest first. Until something has been played or used, ties keep this order, so a
+// quiet week shows the latest releases at the top rather than the oldest.
 export const GAME_ITEMS = [
-  "angle", "blank", "sequence", "input-rain", "paku", "liltorb", "avenue", "neonbreak",
-  "mixpop", "magnetboard", "airhockey", "billiards", "hyperprop", "aogane",
+  "billiards", "airhockey", "magnetboard", "aogane", "hyperprop", "mixpop", "neonbreak",
+  "avenue", "liltorb", "paku", "input-rain", "sequence", "blank", "angle",
 ] as const;
-export const TOOL_ITEMS = ["piclea", "filmea", "color-refine", "swiftcrop", "yurameki"] as const;
+export const TOOL_ITEMS = ["filmea", "piclea", "yurameki", "swiftcrop", "color-refine"] as const;
+const NEWEST_FIRST = [
+  "filmea", "billiards", "airhockey", "magnetboard", "aogane", "piclea", "hyperprop", "mixpop",
+  "yurameki", "swiftcrop", "color-refine", "neonbreak", "avenue", "liltorb", "paku", "input-rain",
+  "sequence", "blank", "angle",
+] as const;
 const ITEMS = new Set<string>([...GAME_ITEMS, ...TOOL_ITEMS]);
 
 export function validItem(item: unknown): item is string {
@@ -43,19 +50,22 @@ export async function nextVisitor(): Promise<number> {
   return row?.n ?? 0;
 }
 
-type Ranked = { item: string; rank: number; prev: number | null };
+// prev: last week's place; 0 when it was not played or used at all last week (a new
+// entry); null when there is no last week to compare with yet.
+export type Ranked = { item: string; rank: number; prev: number | null };
 
-// The last seven days (today included) against the seven before. Only the order goes
-// out, never the counts: small numbers would read as "nobody plays this".
+// The last seven whole days (yesterday back) against the seven before, so the order
+// holds all day and changes over at midnight, Japan time. Only the order goes out,
+// never the counts: small numbers would read as "nobody plays this".
 export async function ranking(): Promise<{ total: number; visitors: number; games: Ranked[]; tools: Ranked[]; all: Ranked[] }> {
   const [now, before, totals] = await Promise.all([
     db()
-      .prepare("SELECT item, SUM(n) AS n FROM usage_daily WHERE day >= ? GROUP BY item")
-      .bind(jstDay(6))
+      .prepare("SELECT item, SUM(n) AS n FROM usage_daily WHERE day >= ? AND day <= ? GROUP BY item")
+      .bind(jstDay(7), jstDay(1))
       .all<{ item: string; n: number }>(),
     db()
-      .prepare("SELECT item, SUM(n) AS n FROM usage_daily WHERE day >= ? AND day < ? GROUP BY item")
-      .bind(jstDay(13), jstDay(6))
+      .prepare("SELECT item, SUM(n) AS n FROM usage_daily WHERE day >= ? AND day <= ? GROUP BY item")
+      .bind(jstDay(14), jstDay(8))
       .all<{ item: string; n: number }>(),
     db().prepare("SELECT name, n FROM site_counters").all<{ name: string; n: number }>(),
   ]);
@@ -68,10 +78,11 @@ export async function ranking(): Promise<{ total: number; visitors: number; game
     const cur = order(now.results, items);
     const prevRows = order(before.results, items);
     const hadPrev = before.results.length > 0;
+    const playedBefore = new Set((before.results as { item: string; n: number }[]).filter((r) => r.n > 0).map((r) => r.item));
     return cur.map((r, i) => ({
       item: r.item,
       rank: i + 1,
-      prev: hadPrev ? prevRows.findIndex((p) => p.item === r.item) + 1 : null,
+      prev: !hadPrev ? null : playedBefore.has(r.item) ? prevRows.findIndex((p) => p.item === r.item) + 1 : 0,
     }));
   };
   const t = new Map<string, number>(totals.results.map((r: { name: string; n: number }) => [r.name, r.n]));
@@ -80,6 +91,6 @@ export async function ranking(): Promise<{ total: number; visitors: number; game
     visitors: t.get("visitors") ?? 0,
     games: rank(GAME_ITEMS),
     tools: rank(TOOL_ITEMS),
-    all: rank([...GAME_ITEMS, ...TOOL_ITEMS]),
+    all: rank(NEWEST_FIRST),
   };
 }

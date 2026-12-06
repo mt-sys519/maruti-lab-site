@@ -61,7 +61,7 @@ export function ToolBrand({
 function SiteNav() {
   return (
     <>
-      <a className="navWithMark" href="/#works">
+      <a className="navWithMark" href="/#tools">
         <span className="navIcon" aria-hidden="true"><ToolsMark /></span>
         道具たち
       </a>
