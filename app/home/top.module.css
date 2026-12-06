@@ -58,6 +58,7 @@
 .tk{margin:0 9px;background:#fbfaf5;border:1px solid var(--ink);border-top:0;padding:9px 10px 10px;font-size:9px;letter-spacing:.06em;color:var(--muted);box-shadow:0 6px 14px rgba(0,0,0,.08)}
 .tk{position:relative;transition:background .3s}
 .tkHit{background:#f5e4dc}
+.own{margin:0 2px;font:600 12px Bahnschrift,"DIN Alternate",Arial,sans-serif;color:var(--ink);letter-spacing:.02em}
 .fl{display:flex;gap:2px;margin:5px 0}
 .c{position:relative;width:20px;height:28px;perspective:110px;font:600 20px/28px Bahnschrift,"DIN Alternate","Arial Narrow",Arial,sans-serif;font-variant-numeric:tabular-nums lining-nums;color:var(--paper)}
 .h{position:absolute;left:0;right:0;overflow:hidden;background:var(--ink);backface-visibility:hidden}

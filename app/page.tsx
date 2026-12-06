@@ -192,7 +192,7 @@ export default async function Home() {
               ))}
             </ul>
           </div>
-          <Gate />
+          <Gate total={data?.visitors ?? 0} />
         </div>
       </div>
 

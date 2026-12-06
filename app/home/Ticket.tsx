@@ -167,7 +167,10 @@ function saveStub(no: number, day: string) {
   }, "image/png");
 }
 
-export function Gate() {
+// `total` is the visitor count when the page was rendered. The ticket shows the count
+// so far - it grows as people come - while the kiriban and the stub go by this
+// browser's own number for the day, so reopening cannot land on one.
+export function Gate({ total }: { total: number }) {
   const [ticket, setTicket] = useState<{ no: number; day: string } | null>(null);
   const [stamped, setStamped] = useState(false);
   const flRef = useRef<HTMLDivElement>(null);
@@ -192,7 +195,7 @@ export function Gate() {
   useEffect(() => {
     const fl = flRef.current;
     if (!ticket || !fl) return;
-    const digits = String(ticket.no).padStart(DIGITS, "0").slice(-DIGITS);
+    const digits = String(Math.max(total, ticket.no)).padStart(DIGITS, "0").slice(-DIGITS);
     const kb = kiriban(ticket.no);
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
       cells.current.forEach((c, i) => setStatic(c, +digits[i]));
@@ -218,9 +221,10 @@ export function Gate() {
     });
     io.observe(fl);
     return () => io.disconnect();
-  }, [ticket]);
+  }, [ticket, total]);
 
   const kb = ticket ? kiriban(ticket.no) : null;
+  const shown = ticket ? Math.max(total, ticket.no) : null;
   return (
     <div className={s.gate}>
       <div className={s.slot}>
@@ -229,8 +233,8 @@ export function Gate() {
           <i />
         </div>
         <div className={`${s.tk} ${stamped ? s.tkHit : ""}`}>
-          あなたは
-          <div className={s.fl} ref={flRef} aria-label={ticket ? `${ticket.no}人目` : undefined}>
+          これまでの訪問者
+          <div className={s.fl} ref={flRef} aria-label={shown ? `これまでの訪問者 ${shown}人` : undefined}>
             {Array.from({ length: DIGITS }, (_, i) => (
               <div className={s.c} key={i} aria-hidden="true">
                 <div className={`${s.h} ${s.t} ${s.st}`}><span /></div>
@@ -240,7 +244,7 @@ export function Gate() {
               </div>
             ))}
           </div>
-          <div style={{ textAlign: "right" }}>人目の訪問者です</div>
+          <div style={{ textAlign: "right" }}>{ticket ? <>あなたは<b className={s.own}>{ticket.no.toLocaleString("ja-JP")}</b>人目</> : "人"}</div>
           <div className={s.perf}>
             <span>※踏み逃げ禁止</span>
             <span>{(ticket?.day ?? "").replaceAll("-", ".")}</span>
