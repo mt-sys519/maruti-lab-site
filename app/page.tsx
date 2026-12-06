@@ -2,7 +2,7 @@
 import type { Metadata } from "next";
 import type { CSSProperties, ReactNode } from "react";
 import { bitGames, newestRelease, retroGames } from "./bit/games";
-import { formatDate, posts } from "./blog/posts";
+import { formatDate, postBySlug } from "./blog/posts";
 import { PrAds } from "./PrAds";
 import { SiteFooter } from "./SiteFooter";
 import type { Ranked } from "@/lib/usageCounter";
@@ -73,6 +73,10 @@ const banners = [
   { src: "/banner/clock.png", href: "/clock", alt: "PromptTerm CLOCK" },
 ];
 
+// The notes the top page points to: the ones written from making the thing, not the
+// general how-tos. Chosen by hand, so the strongest stay here rather than the latest.
+const picks = ["filmea", "billiards", "aogane-third-person", "airhockey-online-lag", "magnet-board", "alone-and-with-ai"];
+
 const film = { filter: "sepia(.28) saturate(1.25) contrast(1.08) brightness(1.03) hue-rotate(-6deg)" };
 
 // The picture each one gets on the podium: a moving game is shown moving, a photo tool
@@ -133,7 +137,7 @@ export default async function Home() {
   };
   const big = [card(0), card(1)];
   const small = [card(2), card(3)];
-  const notes = posts.slice(0, 4);
+  const notes = picks.map((slug) => postBySlug(slug)).filter((p): p is NonNullable<typeof p> => Boolean(p));
 
   return (
     <main className={s.page}>
@@ -224,13 +228,17 @@ export default async function Home() {
 
           {notes.length > 0 && (
             <>
-              <div className={s.sh} id="notes" style={{ marginTop: 50 }}><h2>LabNote</h2><span>つくる途中の考えごと</span><a className={s.shMore} href="/blog">すべて見る</a></div>
-              <ol className={s.notes}>
+              <div className={s.sh} id="notes" style={{ marginTop: 50 }}><h2>LabNote</h2><span>作りながら考えたこと。まず読んでほしい{notes.length}本</span><a className={s.shMore} href="/blog">すべての記事</a></div>
+              <ol className={s.picks}>
                 {notes.map((post) => (
                   <li key={post.slug}>
-                    <a className={s.mini} href={`/blog/${post.slug}`} style={{ "--c": "var(--line)" } as CSSProperties}>
-                      <div className={s.im}><img src={`/og/blog/${post.slug}-square.png`} alt={post.title} loading="lazy" /></div>
-                      <time dateTime={post.date}>{formatDate(post.date)}</time>
+                    <a className={s.pick} href={`/blog/${post.slug}`}>
+                      <img src={`/og/blog/${post.slug}-square.png`} alt="" loading="lazy" />
+                      <div>
+                        <time dateTime={post.date}>{formatDate(post.date)}</time>
+                        <h3>{post.title}</h3>
+                        <p>{post.description}</p>
+                      </div>
                     </a>
                   </li>
                 ))}
@@ -245,7 +253,8 @@ export default async function Home() {
           <p>ABOUT</p>
           <div>
             <h2 id="about-title">ゲームと写真の道具を、<br />AIと一緒に作っています。</h2>
-            <p>思いつきを実際に触れる形にして公開し、使いながら直していく個人ラボです。写真の道具は、どれも写真を端末の外へ出さずに動きます。</p>
+            <p>Maruti Labは、コードを書けない一人の作り手が、AIと話しながらゲームと写真の道具を作って公開している個人ラボです。2026年の夏から、ブラウザで遊べるミニゲームのMarutiBit、写真に文字を入れるPICLEA、写真にフィルムの色をあてるFILMEAなどを作ってきました。</p>
+            <p>ブラウザで動くものは、インストールも会員登録もいりません。写真の道具は、写真を端末の外へ送らずに動きます。公開したあとも、自分や家族が使ってみて引っかかったところを直し続けています。LabNoteには、作るときに考えたことや、作り直した理由、遊び方と使い方のコツを書いています。</p>
             <a href="/about">運営者情報を見る</a>
           </div>
         </section>

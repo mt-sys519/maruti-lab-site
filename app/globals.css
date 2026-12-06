@@ -447,6 +447,21 @@ footer{padding-top:34px;padding-bottom:34px}
 .bitNotesBody{margin:10px 0 0;font:400 12px/1.75 "Yu Gothic UI",sans-serif;color:#4a534d}
 .bitNotesFootnote{margin:16px 0 0;padding-left:12px;border-left:2px solid #232323;max-width:70ch;font:400 11px/1.7 "Yu Gothic UI",sans-serif;color:#5c655e}
 @media(max-width:700px){.bitNotes{width:calc(100% - 24px)}.bitNotesGrid{grid-template-columns:1fr;gap:14px}}
+.bitGuide{width:min(820px,calc(100% - 40px));margin:0 auto clamp(24px,4vw,48px)}
+.bitGuide>h2{display:inline-flex;align-items:center;margin:0 0 12px;padding:5px 13px;border:2px solid #232323;border-radius:999px;background:#f1eee5;color:#232323;font:800 11px/1 "Baloo 2","Yu Gothic UI",sans-serif;letter-spacing:.04em;box-shadow:2.5px 2.5px 0 #232323}
+.bitGuideBody{padding:clamp(18px,3vw,30px) clamp(16px,3.4vw,36px);border:2px solid #232323;border-radius:9px;background:#f1eee5;box-shadow:3px 3px 0 #232323;color:#3d4640;font:400 14px/1.95 "Yu Gothic UI","Hiragino Kaku Gothic ProN",sans-serif}
+.bitGuideBody h3{margin:28px 0 6px;padding-left:10px;border-left:4px solid var(--pkg-color,#FF7A5C);font:700 16px/1.5 "Yu Gothic UI","Hiragino Kaku Gothic ProN",sans-serif;color:#232323}
+.bitGuideBody h3:first-child{margin-top:0}
+.bitGuideBody p{margin:0 0 12px}
+.bitGuideBody strong{color:#232323}
+.bitGuideBody ul{margin:0 0 12px;padding-left:1.3em;list-style:disc}
+.bitGuideBody li{margin:0 0 4px}
+.bitGuideBody table{width:100%;border-collapse:collapse;margin:4px 0 14px;font-size:13px;line-height:1.6}
+.bitGuideBody th,.bitGuideBody td{padding:6px 10px;border-bottom:1px solid #cfcabd;text-align:left;vertical-align:top}
+.bitGuideBody th{font-weight:700;color:#232323;white-space:nowrap}
+.bitGuideBody tbody tr:last-child th,.bitGuideBody tbody tr:last-child td{border-bottom:0}
+.bitGuideNote{font-size:12px;color:#6a726c}
+@media(max-width:700px){.bitGuide{width:calc(100% - 24px)}.bitGuideBody{font-size:13.5px}.bitGuideBody th{white-space:normal}}
 .bitFooter{padding:34px clamp(20px,5vw,70px);display:flex;justify-content:space-between;background:#232323;font:500 8px/1 "Yu Gothic UI",sans-serif;letter-spacing:.15em;color:#8d968f}
 .bitBlankBoard{min-height:clamp(270px,38vw,430px);display:grid;place-items:center;padding:44px 18px;border-bottom:1px solid rgba(21,33,29,.35)}.bitBlankExpression{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;row-gap:8px;gap:clamp(7px,1.25vw,16px);max-width:100%;white-space:nowrap;color:var(--bit-blue);font:500 clamp(28px,5.2vw,66px)/1 "Arial Narrow","Yu Gothic UI",sans-serif;font-variant-numeric:tabular-nums}.bitBlankExpression span{display:inline-block}.bitBlankExpression .isParen{color:#68736e;font-weight:300}.bitBlankExpression em{display:grid;place-items:center;width:1.32em;height:1.32em;border-radius:50%;background:var(--bit-red);color:#fff;font-style:normal;font-weight:600;box-shadow:0 0 0 8px rgba(255,122,92,.08)}
 .bitSequenceBoard{min-height:clamp(270px,38vw,430px);display:grid;place-items:center;padding:44px 14px;border-bottom:1px solid rgba(21,33,29,.35)}.bitSequenceRow{position:relative;width:min(100%,820px);display:flex;align-items:center;justify-content:center;gap:clamp(5px,1.6vw,20px);white-space:nowrap;color:var(--bit-blue);font:500 clamp(23px,4.7vw,58px)/1 "Arial Narrow","Yu Gothic UI",sans-serif;font-variant-numeric:tabular-nums}.bitSequenceRow:after{content:"";position:absolute;left:3%;right:3%;bottom:-24px;height:1px;background:linear-gradient(90deg,transparent,rgba(35,35,35,.35),transparent)}.bitSequenceTerm{min-width:1.25em;text-align:center}.bitSequenceTerm.isUnknown{display:grid;place-items:center;width:1.4em;height:1.4em;min-width:1.4em;border-radius:50%;background:var(--bit-red);color:#fff;font-weight:600;box-shadow:0 0 0 8px rgba(255,122,92,.08)}

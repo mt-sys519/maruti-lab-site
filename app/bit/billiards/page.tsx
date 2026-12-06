@@ -5,6 +5,7 @@ import { BilliardsGame } from "../BilliardsGame";
 import { BitCartridgeNav } from "../BitCartridgeNav";
 import { BitFooter } from "../BitFooter";
 import { BitHeader } from "../BitHeader";
+import { BilliardsGuide } from "../BilliardsGuide";
 import { BitHowToPlay } from "../BitHowToPlay";
 import { BitSeriesNav } from "../BitSeriesNav";
 import "../billiards.css";
@@ -71,6 +72,8 @@ export default function BilliardsPage() {
           "1ラック勝負 / 3ラック先取",
         ]}
       />
+
+      <BilliardsGuide />
       <PrAds kind="a8" />
 
       <BitCartridgeNav current="billiards" />

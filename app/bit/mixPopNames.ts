@@ -38,17 +38,17 @@ export const DRINKS: Drink[] = [
 export const juice = (d: Drink) => d.liquid ?? d.rgb;
 export const thinly = (d: Drink) => d.thin ?? juice(d);
 
-const FLAVOUR: Record<string, string> = {
+export const FLAVOUR: Record<string, string> = {
   cola: "コーラ", melon: "メロン", orange: "オレンジ", lemon: "レモン", grape: "グレープ", milky: "ミルキー",
 };
-const PAIR: Record<string, string> = {
+export const PAIR: Record<string, string> = {
   "cola-melon": "メロン・コーラ", "cola-orange": "オレンジ・コーラ", "cola-lemon": "レモン・コーラ",
   "cola-grape": "グレープ・コーラ", "cola-milky": "ミルキー・コーラ", "melon-orange": "サンセットメロン",
   "lemon-melon": "メロン・シトラス", "grape-melon": "メロン・グレープ", "melon-milky": "ミルキーメロン",
   "lemon-orange": "シトラス・スパーク", "grape-orange": "オレンジ・グレープ", "milky-orange": "オレンジ・クラウド",
   "grape-lemon": "グレープ・シトラス", "lemon-milky": "レモン・クラウド", "grape-milky": "グレープ・クラウド",
 };
-const TRIO: Record<string, string> = {
+export const TRIO: Record<string, string> = {
   "cola-melon-orange": "サンセット・コーラ", "cola-lemon-melon": "メロンレモン・コーラ",
   "cola-grape-melon": "メロングレープ・コーラ", "cola-melon-milky": "ミルキーメロン・コーラ",
   "cola-lemon-orange": "シトラス・コーラ", "cola-grape-orange": "トロピカル・コーラ",
@@ -60,7 +60,7 @@ const TRIO: Record<string, string> = {
   "grape-lemon-orange": "フルーツ・パンチ", "lemon-milky-orange": "シトラス・クリーム",
   "grape-milky-orange": "サンセット・クリーム", "grape-lemon-milky": "ラベンダー・クリーム",
 };
-const CROWD: Record<number, string[]> = {
+export const CROWD: Record<number, string[]> = {
   5: ["委員会の結論", "多数決の味", "妥協の一杯", "八方美人", "とりあえず全部"],
   6: ["ドリンクバーの限界", "責任者不在", "全部のせ、味は行方不明", "渾然一体", "記憶にございません"],
 };

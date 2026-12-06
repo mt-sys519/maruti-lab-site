@@ -2,6 +2,7 @@ import { PlayCounter } from "../PlayCounter";
 import type { Metadata } from "next";
 import type { CSSProperties } from "react";
 import { AirHockeyGame } from "../AirHockeyGame";
+import { AirHockeyGuide } from "../AirHockeyGuide";
 import { BitCartridgeNav } from "../BitCartridgeNav";
 import { BitFooter } from "../BitFooter";
 import { BitHeader } from "../BitHeader";
@@ -74,6 +75,8 @@ export default function AirHockeyPage() {
         ]}
         note={<><strong>速いパックを目で追い続けるので、目が疲れやすいゲームです。</strong>長い時間続けて遊ばず、ときどき目を休めてください。</>}
       />
+
+      <AirHockeyGuide />
       <PrAds kind="a8" />
 
       <BitCartridgeNav current="airhockey" />

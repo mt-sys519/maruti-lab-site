@@ -7,6 +7,7 @@ import { BitHeader } from "../BitHeader";
 import { BitHowToPlay } from "../BitHowToPlay";
 import { BitSeriesNav } from "../BitSeriesNav";
 import { MixPopGame } from "../MixPopGame";
+import { MixPopGuide } from "../MixPopGuide";
 import "../mixPop.css";
 import { WorkNotes } from "../../blog/NoteWork";
 import { PrAds } from "../../PrAds";
@@ -91,6 +92,8 @@ export default function MixPopPage() {
         rulesLead={<>勝ち負けは<strong>ありません</strong>。</>}
         rulesSub="できた一杯には名前がつき、カードにしてシェアできます。"
       />
+
+      <MixPopGuide />
 
 
 
