@@ -6,6 +6,7 @@ import { BitCartridgeNav } from "../BitCartridgeNav";
 import { BitFooter } from "../BitFooter";
 import { BitHeader } from "../BitHeader";
 import { BitHowToPlay } from "../BitHowToPlay";
+import { AngleGuide } from "../AngleGuide";
 import { BitSeriesNav } from "../BitSeriesNav";
 import { WorkNotes } from "../../blog/NoteWork";
 import { PrAds } from "../../PrAds";
@@ -54,6 +55,7 @@ export default function AnglePage() {
         rulesSub="時間制限なし。"
         chips={["初級：内角の和", "中級：複数図形", "上級：対頂角"]}
       />
+      <AngleGuide />
       <PrAds kind="a8" />
 
       <BitCartridgeNav current="angle" />

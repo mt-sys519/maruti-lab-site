@@ -10,6 +10,7 @@ import { BitNotes } from "../BitNotes";
 import { BitSeriesNav } from "../BitSeriesNav";
 import { WorkNotes } from "../../blog/NoteWork";
 import { PrAds } from "../../PrAds";
+import { PakuGuide } from "../PakuGuide";
 
 export const metadata: Metadata = {
   title: { absolute: "熱帯魚にエサをあげるゲーム｜PAKU" },
@@ -88,6 +89,7 @@ export default function PakuPage() {
         footnote="上層と中層の魚は、沈みきった餌をある深さより下までは追いません。底に落ちたぶんはコリドラスの取り分になります。"
       />
 
+      <PakuGuide />
       <PrAds kind="a8" />
 
       <BitCartridgeNav current="paku" />

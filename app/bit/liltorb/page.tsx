@@ -10,6 +10,7 @@ import { BitNotes } from "../BitNotes";
 import { BitSeriesNav } from "../BitSeriesNav";
 import { WorkNotes } from "../../blog/NoteWork";
 import { PrAds } from "../../PrAds";
+import { LiltOrbGuide } from "../LiltOrbGuide";
 
 export const metadata: Metadata = {
   title: { absolute: "触ると動く粒子のおもちゃ｜LILT ORB" },
@@ -90,6 +91,7 @@ export default function LiltOrbPage() {
       />
 
 
+      <LiltOrbGuide />
       <PrAds kind="a8" />
 
       <BitCartridgeNav current="liltorb" />

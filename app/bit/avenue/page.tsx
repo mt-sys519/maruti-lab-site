@@ -9,6 +9,7 @@ import { BitSeriesNav } from "../BitSeriesNav";
 import { RainChimeGame } from "../RainChimeGame";
 import { WorkNotes } from "../../blog/NoteWork";
 import { PrAds } from "../../PrAds";
+import { AvenueGuide } from "../AvenueGuide";
 
 const title = "雨音とチャイムのヒーリングアンビエント｜AVENUE";
 const description = "雨音とウインドチャイムで癒やされるヒーリングアンビエント。1996年のニューヨークの部屋で、雨とSteel Tongue Drumを眺めて聴くピクセルアート。";
@@ -60,6 +61,7 @@ export default function AvenuePage() {
         rulesLead={<>音は<strong>毎回変化</strong>する生成アンビエント。</>}
         rulesSub="決まったループはありません。"
       />
+      <AvenueGuide />
       <PrAds kind="a8" />
 
       <BitCartridgeNav current="avenue" />

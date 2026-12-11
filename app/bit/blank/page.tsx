@@ -6,6 +6,7 @@ import { BitCartridgeNav } from "../BitCartridgeNav";
 import { BitFooter } from "../BitFooter";
 import { BitHeader } from "../BitHeader";
 import { BitHowToPlay } from "../BitHowToPlay";
+import { BlankGuide } from "../BlankGuide";
 import { BitSeriesNav } from "../BitSeriesNav";
 import { WorkNotes } from "../../blog/NoteWork";
 import { PrAds } from "../../PrAds";
@@ -62,6 +63,7 @@ export default function BlankPage() {
         rulesSub="時間制限なし。答えはすべて正の整数。"
         chips={["初級：四則演算", "中級：計算順序", "上級：括弧あり"]}
       />
+      <BlankGuide />
       <PrAds kind="a8" />
 
       <BitCartridgeNav current="blank" />

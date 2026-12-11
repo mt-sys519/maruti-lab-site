@@ -8,6 +8,7 @@ import { BitHowToPlay } from "../BitHowToPlay";
 import { BitSeriesNav } from "../BitSeriesNav";
 import { NeonBreakGame } from "../NeonBreakGame";
 import { PrAds } from "../../PrAds";
+import { NeonBreakGuide } from "../NeonBreakGuide";
 
 const title = "ブラウザで遊べるナインボール｜NEON BREAK";
 const description = "ブラウザで遊べるビリヤードのナインボール。ネオンの台で9番を狙う。ひとりで詰めるSOLO、AIKAと撞くVS CPU、一打勝負のSTAGE。";
@@ -65,6 +66,7 @@ export default function NeonBreakPage() {
           "STAGE：一打で9番を落とす",
         ]}
       />
+      <NeonBreakGuide />
       <PrAds kind="a8" />
 
       <BitCartridgeNav current="neonbreak" />

@@ -9,6 +9,7 @@ import { useRetroLang } from "../retro/retroLang";
 import { ShareButton } from "../shared/ShareButton";
 import { XShareButton } from "../shared/XShareButton";
 import { PrAds } from "../../PrAds";
+import { HyperPropGuide } from "../HyperPropGuide";
 
 const LABEL = "/bit/retro/hyperprop-label.jpg";
 
@@ -129,6 +130,7 @@ export function HyperPropRetro() {
         </div>
       </section>
 
+      <HyperPropGuide />
       <PrAds kind="a8" />
       <WorkNotes href="/bit/hyperprop" className="rtNotes" />
       <RetroFooter />

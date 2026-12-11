@@ -9,6 +9,7 @@ import { BitSeriesNav } from "../BitSeriesNav";
 import { InputRainGame } from "../InputRainGame";
 import { WorkNotes } from "../../blog/NoteWork";
 import { PrAds } from "../../PrAds";
+import { InputRainGuide } from "../InputRainGuide";
 
 export const metadata: Metadata = {
   title: { absolute: "落ちてくる文字を打つタイピングゲーム｜INPUT RAIN" },
@@ -55,6 +56,7 @@ export default function InputRainPage() {
         rulesSub="入力方式は端末に記憶されます。"
         chips={["初級：20秒", "中級：40秒", "上級：60秒", "PRO：180秒"]}
       />
+      <InputRainGuide />
       <PrAds kind="a8" />
 
       <BitCartridgeNav current="input-rain" />

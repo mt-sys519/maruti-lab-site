@@ -10,6 +10,7 @@ import { MagnetBoardGame } from "../MagnetBoardGame";
 import "../magnetBoard.css";
 import { WorkNotes } from "../../blog/NoteWork";
 import { PrAds } from "../../PrAds";
+import { MagnetBoardGuide } from "../MagnetBoardGuide";
 
 const title = "磁気お絵かきボード｜MAGNET BOARD";
 const description =
@@ -62,6 +63,7 @@ export default function MagnetBoardPage() {
           rulesLead={<>勝ち負けは<strong>ありません</strong>。</>}
           rulesSub="「あいう」「1+2」「○△」で、ひらがな・たしざん・ひきざん・かたちのお手本が画面の下に出ます。"
         />
+        <MagnetBoardGuide />
         <PrAds kind="a8" />
 
         <BitCartridgeNav current="magnetboard" />
