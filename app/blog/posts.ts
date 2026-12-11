@@ -124,6 +124,34 @@ export const allTags = [...new Set(posts.flatMap((post) => post.tags))];
 export const postsAbout = (href: string) =>
   posts.filter((post) => post.work === href);
 
+// How many notes carry each tag. A tag most notes share (使い方, 制作記) says little about
+// whether two notes belong together; one only three notes share (MAGNET BOARD) says a lot.
+const tagCount = new Map<string, number>();
+for (const post of posts) for (const tag of post.tags) tagCount.set(tag, (tagCount.get(tag) ?? 0) + 1);
+
+/** The notes to read next from this one: those about the same work first, then those that
+ *  share its rarer tags, newest first among equals; topped up with the newest notes when too
+ *  few share anything. It used to be the newest three for every note. */
+export function relatedPosts(post: Post, count = 3) {
+  const score = (other: Post) => {
+    let s = post.work && other.work === post.work ? 10 : 0;
+    for (const tag of other.tags) if (post.tags.includes(tag)) s += 1 / (tagCount.get(tag) ?? 1);
+    return s;
+  };
+  const others = posts.filter((other) => other.slug !== post.slug);
+  const ranked = others
+    .map((other) => ({ other, s: score(other) }))
+    .filter(({ s }) => s > 0)
+    .sort((a, b) => b.s - a.s)
+    .map(({ other }) => other)
+    .slice(0, count);
+  for (const other of others) {
+    if (ranked.length >= count) break;
+    if (!ranked.includes(other)) ranked.push(other);
+  }
+  return ranked;
+}
+
 /** What a search engine should treat as the age of the page. */
 export const lastChanged = (post: Post) => post.updated || post.date;
 

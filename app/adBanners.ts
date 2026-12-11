@@ -1,7 +1,11 @@
 // The affiliate banners shown under the games and tools. The A8.net tags are used as A8 issues
 // them (link, 120×60 banner and the 1×1 image that counts views), only split into fields.
 
-export type A8Banner = { name: string; href: string; img: string; pixel: string };
+// Off while AdSense reviews the site (2026-12): on game pages whose own text is still short,
+// four banners read as more ad than page. Set back to false once the site is approved.
+export const a8Paused = true;
+
+export type A8Banner ={ name: string; href: string; img: string; pixel: string };
 
 export const a8Banners: A8Banner[] = [
   { name: "Pixio", href: "https://px.a8.net/svt/ejp?a8mat=4BE68L+FWR4L6+XTI+15R4NL", img: "https://www25.a8.net/svt/bgt?aid=261001749962&wid=006&eno=01&mid=s00000004383007013000&mc=1", pixel: "https://www16.a8.net/0.gif?a8mat=4BE68L+FWR4L6+XTI+15R4NL" },
