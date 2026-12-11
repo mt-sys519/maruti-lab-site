@@ -129,4 +129,9 @@
 
 <script type="importmap">{"imports":{"three":"./vendor/three.module.js"}}</script>
 <script type="module" src="game.js"></script>
+<script>
+// The first touch or key in here never reaches the page around this frame, so tell it:
+// that page counts one play for the ranking (app/bit/PlayCounter.tsx).
+(function(){if(parent===window)return;var ev=["pointerdown","keydown"];function once(){ev.forEach(function(e){removeEventListener(e,once,true)});try{parent.postMessage("ml-play",location.origin)}catch(e){}}ev.forEach(function(e){addEventListener(e,once,{capture:true,passive:true})})})();
+</script>
 </body></html>
