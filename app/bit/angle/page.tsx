@@ -53,7 +53,7 @@ export default function AnglePage() {
         playSub="答えが決まったら決定。"
         rulesLead={<><strong>正解数×回答速度</strong>でスコアが決まる。</>}
         rulesSub="時間制限なし。"
-        chips={["初級：内角の和", "中級：複数図形", "上級：対頂角"]}
+        chips={["初級：内角の和", "中級：対頂角", "上級：三角形3つ"]}
       />
       <AngleGuide />
       <PrAds kind="a8" />
