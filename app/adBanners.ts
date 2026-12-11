@@ -4,8 +4,11 @@
 // Off while AdSense reviews the site (2026-12): on game pages whose own text is still short,
 // four banners read as more ad than page. Set back to false once the site is approved.
 export const a8Paused = true;
+// The Rakuten widget under articles, tools and the home page, off for the same review.
+// public/piclea and public/filmea frame it on their own and are not switched by this.
+export const rakutenPaused = true;
 
-export type A8Banner ={ name: string; href: string; img: string; pixel: string };
+export type A8Banner = { name: string; href: string; img: string; pixel: string };
 
 export const a8Banners: A8Banner[] = [
   { name: "Pixio", href: "https://px.a8.net/svt/ejp?a8mat=4BE68L+FWR4L6+XTI+15R4NL", img: "https://www25.a8.net/svt/bgt?aid=261001749962&wid=006&eno=01&mid=s00000004383007013000&mc=1", pixel: "https://www16.a8.net/0.gif?a8mat=4BE68L+FWR4L6+XTI+15R4NL" },

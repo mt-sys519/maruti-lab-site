@@ -154,6 +154,18 @@ export default function SwiftCropPage() {
           ))}
         </dl>
         <div className={styles.note}>
+          <h3>AI学習用オプションで、画像とキャプションを対にする</h3>
+          <p>
+            「AI学習用オプション」を開くと、Trigger word、Dataset Name、「Caption Files (.txt) を生成」が出てきます。Trigger wordは、すべてのキャプションの先頭に入る合言葉です。Dataset Nameを入れると、画像の名前とZIPの名前がまとめてその名前に変わります。たとえばTrigger wordに「mktk_char」、Dataset Nameに「my_character」と入れてキャプションの生成をオンにすると、my_character_0001.jpg と my_character_0001.txt、my_character_0002.jpg と my_character_0002.txt……のように、同じ番号の画像とテキストが1組ずつ並んだ my_character_dataset.zip ができます。
+          </p>
+          <p>
+            キャプションの中身は「Caption Template」で決めます。使えるのは、Dataset Nameになる {"{{dataset}}"}、元の画像のファイル名になる {"{{filename}}"}、書き出したファイル名になる {"{{output}}"}、1枚目なら1になる {"{{index}}"} の4つです。キャプションは、Trigger word、テンプレート、画像ごとに書き足した説明の順にカンマでつながり、上の例でテンプレートが最初のままなら「mktk_char, my_character」になります。1行目の中身は「Caption Preview」で書き出す前に確かめられます。テキストが付くのは「ZIPでまとめて保存」のときだけで、1枚ずつ保存するとテキストは付きません。
+          </p>
+          <p>
+            SwiftCropがするのは、画像をそろえて名前を付け、テキストと一緒にまとめるところまでです。画像の中身を見てタグを付けたり、学習そのものをしたりはしません。最初から1024×1024・連番のファイル名・キャプションありで開きたいときは、<a href="/swiftcrop?preset=ai-dataset">AI学習用の設定で開く</a>から始めてください。
+          </p>
+        </div>
+        <div className={styles.note}>
           <h3>画像はどこにも送られません</h3>
           <p>
             SwiftCropは、読み込んだ画像をサーバーへ送りません。切り抜きも、リサイズも、形式の変換も、あなたのブラウザの中だけで実行されます。処理した画像が外に出るのは、あなたが保存したときだけです。

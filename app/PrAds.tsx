@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { a8Banners, a8Paused, rakutenWidget } from "./adBanners";
+import { a8Banners, a8Paused, rakutenPaused, rakutenWidget } from "./adBanners";
 import styles from "./PrAds.module.css";
 
 // The PR block at the foot of a game or tool: A8.net's four small banners under the games
@@ -10,7 +10,7 @@ import styles from "./PrAds.module.css";
 // does not load (an ad blocker, no connection) takes its cell with it, and the block goes
 // when nothing is left, so no empty frame is ever shown.
 export function PrAds({ kind, className }: { kind: "a8" | "rakuten"; className?: string }) {
-  if (kind === "rakuten") return <RakutenWidget className={className} />;
+  if (kind === "rakuten") return rakutenPaused ? null : <RakutenWidget className={className} />;
   if (a8Paused) return null;
   return <A8Ads className={className} />;
 }

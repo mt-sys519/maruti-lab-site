@@ -145,7 +145,7 @@ export default function FourTrackPage() {
         <div><span>LOCAL</span><p>音源とマイク録音はブラウザ内で処理され、Maruti Labのサーバーへ送信されません。</p></div>
         <div><span>MIC</span><p>録音機能はブラウザのマイク許可が必要です。許可はいつでも端末側で取り消せます。</p></div>
         <div><span>SAVE</span><p>作業内容はブラウザに自動保存され、次に開いたときに復元されます。別端末・別ブラウザには引き継がれないため、完成したら必ずWAVで書き出してください。</p></div>
-        <div><span>FORMAT</span><p>書き出しは16bit・端末のオーディオ設定に準じたサンプリングレート(多くの場合44.1kHzか48kHz)のWAVです。カセットは見た目のモチーフで、LO-FIエフェクトをONにしない限り音質は変わりません。</p></div>
+        <div><span>FORMAT</span><p>書き出しはWAVで、16bitか24bitを書き出しボタンの横で選べます(最初は16bit)。サンプリングレートは端末のオーディオ設定に準じます(多くの場合44.1kHzか48kHz)。カセットは見た目のモチーフで、LO-FIエフェクトをONにしない限り音質は変わりません。</p></div>
       </aside>
 
       <PrAds kind="rakuten" />
