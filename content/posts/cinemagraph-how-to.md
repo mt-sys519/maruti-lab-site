@@ -1,7 +1,7 @@
 ---
 title: 動画がなくても写真1枚でシネマグラフ風にする
 date: 2026-11-08 09:10
-updated: 2026-12-02
+updated: 2026-12-15
 description: シネマグラフは本来動画から作りますが、手元の写真1枚に動きを足すやり方でも、水面や灯りだけが動く画像は作れます。動画から作る方法との違い、合う写真の選び方、動かす場所の決め方をまとめました。
 tags: [使い方, 写真, YURAMEKI]
 draft: false
@@ -31,6 +31,12 @@ image: /og/blog/cinemagraph-how-to.png
 | ろうそく、街灯、窓の明かり | 灯り |
 | 旗、のれん、髪、雲 | たなびき |
 | 寝ている猫、人の胸元 | 呼吸 |
+
+<p><video src="/blog/yurameki-ripple.mp4" autoplay muted loop playsinline preload="metadata" aria-label="池の絵の水面に、波紋が広がり続けている"></video><em>池の絵に「波紋」を足したもの。蓮の葉や金魚は止まったまま、水面の真ん中にだけ輪が広がります</em></p>
+
+<p><video src="/blog/yurameki-light.mp4" autoplay muted loop playsinline preload="metadata" aria-label="ろうそくのそばに座る女性の絵で、ろうそくの明かりだけがまたたいている"></video><em>ろうそくの絵に「灯り」を足したもの。夜の部屋の中で、ろうそくの周りの明かりだけがゆれます</em></p>
+
+どちらもYURAMEKIのお手本の絵に、動きを1種類だけ足して書き出したものです。動いているのは水面と明かりだけで、ほかはまったく動いていません。
 
 車や歩いている人のように、**位置そのものが変わる動きは足せません**。その場で揺れる、またたく、広がる動きに向いています。
 
