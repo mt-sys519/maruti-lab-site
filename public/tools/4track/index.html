@@ -1109,7 +1109,9 @@ async function startRec(tId){
     tr.rec.stream=stream;
     tr.rec.analyser=analyser;
     tr.rec.sourceNode=srcNode;
-    tr.rec.startPlayOff=S.playOff;
+    // Where the playhead is now, not where playback began: REC pressed mid-playback
+    // must land the take at that moment on the timeline.
+    tr.rec.startPlayOff=playheadSecs();
     tr.rec.startWallTime=Date.now();
     tr.rec.state='recording';
 
