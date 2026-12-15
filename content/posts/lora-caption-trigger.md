@@ -1,7 +1,7 @@
 ---
 title: LoRAのキャプションとトリガーワードはこう付ける
 date: 2026-11-08 10:00
-updated: 2026-12-02
+updated: 2026-12-16
 description: LoRAの学習データは、画像と同じ名前のTXTにキャプションを書き、先頭にトリガーワードを置くのが基本です。決め方のコツと、無料のブラウザツール「SwiftCrop」で画像とTXTをまとめて作る手順をまとめました。
 tags: [使い方, 画像, SwiftCrop]
 draft: false
@@ -16,9 +16,9 @@ LoRAの学習ツールの多くは、画像とキャプションを**ファイ�
 
 | 画像 | キャプション |
 | --- | --- |
-| swiftcrop_0001.jpg | swiftcrop_0001.txt |
-| swiftcrop_0002.jpg | swiftcrop_0002.txt |
-| swiftcrop_0003.jpg | swiftcrop_0003.txt |
+| mktk_char_0001.jpg | mktk_char_0001.txt |
+| mktk_char_0002.jpg | mktk_char_0002.txt |
+| mktk_char_0003.jpg | mktk_char_0003.txt |
 
 名前が1文字でもずれると、その画像はキャプションなしで学習されます。手作業でTXTを作ると、**この組み合わせが崩れるのがいちばんの失敗のもと**です。
 
@@ -53,13 +53,24 @@ LoRAの学習ツールの多くは、画像とキャプションを**ファイ�
 1. SwiftCropをLoRA用の設定で開き、画像をまとめて入れる
 2. 「AI学習用オプション」をオンにする
 3. 「Trigger word」に合言葉を入れる（すべてのキャプションの先頭に入る）
-4. 「Caption Template」で共通の文を決め、画像ごとのキャプションを書き足す
-5. 保存方法を「ZIP保存」にして保存する
+4. 「Dataset Name」にも、トリガーワードと同じ言葉を入れる
+5. 画像ごとのキャプション欄に、その画像だけの違いを書く
+6. 保存方法を「ZIP保存」にして保存する
 
-![SwiftCropのAI学習用オプション。Trigger wordにmktk_charが入っている](/blog/swiftcrop-lora-caption.webp)
-*右下の「OUTPUT PREVIEW」で、画像とTXTが同じ名前で組になっているのを確かめられます*
+![SwiftCropのAI学習用オプション。Trigger wordとDataset Nameにmktk_charが入り、CAPTION PREVIEWに「mktk_char, standing on a rooftop at night」と出ている](/blog/swiftcrop-lora-caption-2.webp)
+*「CAPTION PREVIEW」で1枚目のキャプションを、右下の「OUTPUT PREVIEW」で画像とTXTが同じ名前で組になっているのを確かめられます*
 
-テンプレートには `{{dataset}}`・`{{filename}}`・`{{output}}`・`{{index}}` を差し込めます。**キャプションのTXTを一緒に保存できるのはZIP保存だけ**なので、保存方法に気をつけてください。
+できあがるTXTの中身は、トリガーワード、「Caption Template」の文、画像ごとのキャプションの順に、カンマでつないだ1行です。実際に3枚を書き出すと、こうなりました。
+
+```
+mktk_char_0001.txt → mktk_char, standing on a rooftop at night
+mktk_char_0002.txt → mktk_char, riding a jet, from below
+mktk_char_0003.txt → mktk_char, from behind, in a field
+```
+
+4番目の手順で「Dataset Name」をトリガーワードと同じにしているのには、理由があります。「Caption Template」は最初から `{{dataset}}`（Dataset Nameが入る）になっていて、Dataset Nameが空のままだと、ここに「swiftcrop」が入ります。そのまま書き出すと、**すべてのキャプションが「mktk_char, swiftcrop, ……」になります**。全部の画像に同じ言葉が入ると、その言葉もトリガーワードと同じように、キャラクターの特徴を覚え込んでしまいます。Dataset Nameをトリガーワードと同じにしておけば、同じ言葉は1つにまとめられるので、キャプションの先頭はトリガーワードだけになります。ファイル名も `mktk_char_0001` のようにそろいます。
+
+テンプレートには `{{dataset}}`・`{{filename}}`・`{{output}}`・`{{index}}` を差し込めます。全部の画像に共通で入れたい言葉があるときだけ、ここに書き足します。**キャプションのTXTを一緒に保存できるのはZIP保存だけ**なので、保存方法に気をつけてください。
 
 <div class="kome"><p>SwiftCropは画像の中身を読み取らないので、キャプションの自動生成やタグ付けはしない。学習そのものも、それぞれの学習ツールで行う。</p></div>
 
