@@ -68,7 +68,7 @@ mktk_char_0002.txt → mktk_char, riding a jet, from below
 mktk_char_0003.txt → mktk_char, from behind, in a field
 ```
 
-4番目の手順で「Dataset Name」をトリガーワードと同じにしているのには、理由があります。「Caption Template」は最初から `{{dataset}}`（Dataset Nameが入る）になっていて、Dataset Nameが空のままだと、ここに「swiftcrop」が入ります。そのまま書き出すと、**すべてのキャプションが「mktk_char, swiftcrop, ……」になります**。全部の画像に同じ言葉が入ると、その言葉もトリガーワードと同じように、キャラクターの特徴を覚え込んでしまいます。Dataset Nameをトリガーワードと同じにしておけば、同じ言葉は1つにまとめられるので、キャプションの先頭はトリガーワードだけになります。ファイル名も `mktk_char_0001` のようにそろいます。
+4番目の手順で「Dataset Name」をトリガーワードと同じにしているのには、理由があります。「Caption Template」は最初から `{{dataset}}` になっていて、**Dataset Nameに入れた言葉は、すべてのキャプションに入ります**。たとえばDataset Nameを入力欄の例どおり「my_character」にすると、キャプションは「mktk_char, my_character, ……」になります。全部の画像に同じ言葉が入ると、その言葉もトリガーワードと同じように、キャラクターの特徴を覚え込んでしまいます。Dataset Nameをトリガーワードと同じにしておけば、同じ言葉は1つにまとめられるので、キャプションの先頭はトリガーワードだけになります。ファイル名も `mktk_char_0001` のようにそろいます。
 
 テンプレートには `{{dataset}}`・`{{filename}}`・`{{output}}`・`{{index}}` を差し込めます。全部の画像に共通で入れたい言葉があるときだけ、ここに書き足します。**キャプションのTXTを一緒に保存できるのはZIP保存だけ**なので、保存方法に気をつけてください。
 

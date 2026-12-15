@@ -531,6 +531,7 @@ if (logo) logo.href = isEnglish ? '/?lang=en' : '/';
       saveSettings();
     });
     dom.zipName.addEventListener('input', updateDatasetSummary);
+    dom.rename.addEventListener('input', updateDatasetSummary);
     dom.format.addEventListener('change', updateDatasetSummary);
     dom.width.addEventListener('input', updateDatasetSummary);
     dom.height.addEventListener('input', updateDatasetSummary);
@@ -548,7 +549,6 @@ if (logo) logo.href = isEnglish ? '/?lang=en' : '/';
   }
 
   function updateDatasetSummary() {
-    const dataset = getDatasetBase();
     const zipName = sanitizeFileName(dom.zipName.value.trim() || getDatasetZipBase());
     const aiEnabled = dom.enableAiOptions?.checked === true;
     const captions = aiEnabled && dom.generateTxt?.checked === true;
@@ -556,8 +556,12 @@ if (logo) logo.href = isEnglish ? '/?lang=en' : '/';
     const count = state.images.length;
     const totalInput = state.images.reduce((sum, item) => sum + item.size, 0);
     const estimated = Math.max(0, totalInput * (dom.format.value === 'image/png' ? 1.15 : 0.72));
-    const previewItem = state.images[0] || { name: `${dataset}_0001.${ext}`, captionText: '' };
-    const caption = buildCaption(previewItem, 0, `${dataset}_0001.${ext}`) || dataset;
+    // Names come from the same pattern the export uses, so the preview never
+    // shows a name the ZIP won't contain.
+    const pattern = dom.rename.value.trim();
+    const previewName = (index) => outputFileName(state.images[index]?.name || `image_${index + 1}.${ext}`, index, pattern, ext);
+    const previewItem = state.images[0] || { name: previewName(0), captionText: '' };
+    const caption = buildCaption(previewItem, 0, previewName(0)) || '—';
 
     if (dom.datasetExportSummary) dom.datasetExportSummary.textContent = `${zipName}.zip`;
     if (dom.captionSettings) dom.captionSettings.hidden = !captions;
@@ -569,10 +573,10 @@ if (logo) logo.href = isEnglish ? '/?lang=en' : '/';
     if (dom.summaryEstimatedSize) dom.summaryEstimatedSize.textContent = count ? `≈ ${formatBytes(estimated)}` : '0 MB';
     if (dom.outputPreviewList) {
       const lines = [];
-      for (let index = 1; index <= 2; index += 1) {
-        const number = String(index).padStart(4, '0');
-        lines.push(`${dataset}_${number}.${ext}`);
-        if (captions) lines.push(`${dataset}_${number}.txt`);
+      for (let index = 0; index < 2; index += 1) {
+        const name = previewName(index);
+        lines.push(name);
+        if (captions) lines.push(name.replace(/\.[^.]+$/, '.txt'));
       }
       dom.outputPreviewList.textContent = lines.join('\n');
     }
@@ -586,12 +590,16 @@ if (logo) logo.href = isEnglish ? '/?lang=en' : '/';
     let template = dom.captionTemplate?.value.trim() || '{{dataset}}';
     const sourceBase = item.name.replace(/\.[^.]+$/, '');
     const outputBase = outputName.replace(/\.[^.]+$/, '');
-    const dataset = getDatasetBase();
+    // An empty Dataset Name inserts nothing: falling back to "swiftcrop" here
+    // put that word into every caption, where a LoRA learns it like a second
+    // trigger word.
+    const rawDataset = dom.datasetName?.value.trim();
+    const dataset = rawDataset ? sanitizeFileName(rawDataset) : '';
     template = replaceTemplateToken(template, 'filename', sourceBase);
     template = replaceTemplateToken(template, 'output', outputBase);
     template = replaceTemplateToken(template, 'index', String(index + 1));
     template = replaceTemplateToken(template, 'dataset', dataset);
-    const parts = [dom.triggerWord?.value.trim(), template.trim(), item.captionText?.trim()]
+    const parts = [dom.triggerWord?.value.trim(), template.replace(/^[\s,]+|[\s,]+$/g, ''), item.captionText?.trim()]
       .filter(Boolean)
       .filter((part, partIndex, values) => values.indexOf(part) === partIndex);
     return parts.join(', ');
