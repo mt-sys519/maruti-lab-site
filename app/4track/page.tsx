@@ -148,6 +148,21 @@ export default function FourTrackPage() {
         <div><span>FORMAT</span><p>書き出しはWAVで、16bitか24bitを書き出しボタンの横で選べます(最初は16bit)。サンプリングレートは端末のオーディオ設定に準じます(多くの場合44.1kHzか48kHz)。カセットは見た目のモチーフで、LO-FIエフェクトをONにしない限り音質は変わりません。</p></div>
       </aside>
 
+      <section className={styles.guide} aria-labelledby="faq-title">
+        <div className={styles.guideHeading}>
+          <p>FAQ</p>
+          <h2 id="faq-title">よくある質問</h2>
+        </div>
+        <ol>
+          <li><span>Q1</span><div><strong>なぜ作ったのですか</strong><p>「小節数ってなに？」というくらい音楽が分からなくても使える、簡単なDAW（音楽を作るソフト）があったら面白いと思って作りました。タイムラインの目盛りは小節ではなく秒で、音は好きな位置へドラッグして置くだけです。BPMやメトロノームは、使いたい人だけが使えば足ります。</p></div></li>
+          <li><span>Q2</span><div><strong>MP3で書き出せますか</strong><p>書き出せるのはWAVだけです。MP3は読み込みにだけ使えます。MP3が必要なときは、書き出したWAVを変換ツールで変換してください。</p></div></li>
+          <li><span>Q3</span><div><strong>長さやクリップの数に上限はありますか</strong><p>決まった上限はありません。ただ、長い音源や録音を重ねるほど端末のメモリを使い、自動保存もブラウザの保存領域に入ります。動きが重くなってきたら、いったんWAVで書き出してから新しく始めてください。</p></div></li>
+          <li><span>Q4</span><div><strong>フェードはどこで付けますか</strong><p>クリップを選ぶと、タイムラインの下に音量とFadeIn・FadeOutの欄が出ます。FadeInに0.5と入れれば、そのクリップは頭の0.5秒で音が大きくなっていきます。</p></div></li>
+          <li><span>Q5</span><div><strong>EQのCHEAPはどんな音ですか</strong><p>低音と高音を6dBずつ削り、中音を3dB持ち上げた音です。古いラジカセや小さなスピーカーから鳴っているような、細くて真ん中に寄った音になります。</p></div></li>
+          <li><span>Q6</span><div><strong>ほかのトラックを聞きながら録音できますか</strong><p>できます。スピーカーで鳴らすとマイクがその音も拾うので、ヘッドホンで聞きながら録ってください。録った音は、RECを押した位置ではなく再生を始めた位置に置かれます。再生の途中でRECを押したときは、録ったあとにクリップをドラッグして位置を合わせてください。</p></div></li>
+        </ol>
+      </section>
+
       <PrAds kind="rakuten" />
       <SiteFooter className={styles.footer} />
 

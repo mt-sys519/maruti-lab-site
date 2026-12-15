@@ -75,6 +75,39 @@ export default function ClockPage() {
         <p>アカウント登録、通信、アクセス解析、自動更新のいずれもありません。インストール後はオフラインのまま動きます。新しい版が出ても勝手に入れ替わらないので、更新はこのページから改めてダウンロードしてください。</p>
       </div>
     </section>
+    <section className="clockGuide" aria-labelledby="clock-faq-title">
+      <div className="clockGuideHead">
+        <p className="eyebrow">FAQ</p>
+        <h2 id="clock-faq-title">よくある質問</h2>
+        <p>使い始めてから出てくる疑問に答えます。</p>
+      </div>
+      <dl className="clockGuideList">
+        <div>
+          <dt>なぜ作ったのですか</dt>
+          <dd>管が光る数字の感じと、サイバーな演出の相性がよさそうだと思ったのがきっかけです。AIでどんなものが作れるのか手探りだったころで、自分が使いたい時計をどこまで作れるのかを試す、実験の意味も強くありました。演出を入れるのは分が変わる瞬間だけにして、時刻を読む邪魔はしないようにしています。</dd>
+        </div>
+        <div>
+          <dt>設定は次も残りますか</dt>
+          <dd>残ります。<b>COLOR</b>、<b>EFFECT</b>、<b>INFO</b>、<b>PIN</b>、<b>CLOCK MODE</b>の状態と、ウィンドウの位置と大きさは、次に起動したときにそのまま戻ります。</dd>
+        </div>
+        <div>
+          <dt>別のモニターに移せますか</dt>
+          <dd>画面上部のタイトルバーをドラッグすれば、別のモニターへ移せます。次に起動したときは、最後に置いたモニターに出ます。CLOCK MODEの間はタイトルバーが消えるので、<b>RETURN</b>で戻してから動かしてください。</dd>
+        </div>
+        <div>
+          <dt>Windowsと一緒に起動できますか</dt>
+          <dd>アプリにその設定はありませんが、Windowsのスタートアップに登録すれば起動します。<b>Windowsキー + R</b>で<code>shell:startup</code>と入力して開いたフォルダに、PromptTerm CLOCKのショートカットを置いてください。</dd>
+        </div>
+        <div>
+          <dt>12時間表示にできますか</dt>
+          <dd>できません。<code>HH:MM:SS</code>の24時間表示に固定しています。</dd>
+        </div>
+        <div>
+          <dt>アンインストールの方法は</dt>
+          <dd>Windowsの「設定」→「アプリ」→「インストールされているアプリ」から、PromptTerm CLOCKをアンインストールします。色や位置の設定は<code>%LOCALAPPDATA%</code>と<code>%APPDATA%</code>の中の<code>com.marutilab.prompttermclock</code>フォルダに残ることがあるので、すっかり消したいときはこのフォルダも削除してください。</dd>
+        </div>
+      </dl>
+    </section>
     <section className="downloadSection" id="download"><div><p className="eyebrow">DOWNLOAD</p><h2>PromptTerm CLOCK 1.0.0</h2><p>未署名の個人制作アプリのため、Windows SmartScreenの青い警告画面が表示される場合があります。その場合は「詳細情報」を開き、「実行」を選択してください。ファイルの同一性はSHA-256で確認できます。</p></div><div className="downloadActions"><a className="downloadButton" href="/downloads/PromptTerm_CLOCK_1.0.0_setup.exe" download>セットアップをダウンロード</a><a href="/downloads/SHA256SUMS.txt" download>SHA-256を確認</a><code>E8DF275BE2505690474CF663FC1E876F0B9600691DD1F8BF83D599E9219EC34E</code></div></section>
     <PrAds kind="rakuten" />
     <SiteFooter />
