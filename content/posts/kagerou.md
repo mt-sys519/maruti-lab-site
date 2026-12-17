@@ -10,7 +10,7 @@ draft: true
 
 この曲を、AIで曲を作れるSunoでアレンジし直しました。私がSunoを使い始めたのは、そもそもこの曲をやり直したかったからです。そのあと「[マスカラ](/blog/suno-shelved-lyrics)」と「[Christmas With You](/blog/christmas-with-you)」も作りましたが、最初の1曲はこれでした。
 
-【要確認：YouTubeに出したら、ここに埋め込みを入れる。今はXにだけ出している】
+<div style="aspect-ratio:16/9;margin:0 0 30px"><iframe src="https://www.youtube-nocookie.com/embed/sXPIvAbe0LQ" title="陽炎【MV】作詞・作曲 MARUTI × Suno" style="width:100%;height:100%;border:0" loading="lazy" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div>
 
 ## コードを1つずつ探して書いた曲
 
