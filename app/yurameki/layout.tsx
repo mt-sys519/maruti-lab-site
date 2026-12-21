@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import "./yurameki.css";
+import "./studio.css";
 import { YuramekiMark } from "../icons";
 import { ToolBrand } from "../SiteHeader";
 

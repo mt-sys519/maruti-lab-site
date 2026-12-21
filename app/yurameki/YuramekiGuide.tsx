@@ -28,12 +28,12 @@ export default function YuramekiGuide() {
           <li>
             <b>二</b>
             <span>動かす場所を囲む</span>
-            <small>髪、衣、水面、灯り。動かしたいところだけを点で囲みます。囲まなかったところは止まったままです。</small>
+            <small>髪、衣、水面、灯り。動かしたいところを指でぐるっとなぞると、そこだけが動き出します。囲まなかったところは止まったままです。</small>
           </li>
           <li>
             <b>三</b>
-            <span>形式を選んで書き出す</span>
-            <small>大きさと形式を選んで生成する。保存も共有も、この端末の中で終わります。</small>
+            <span>保存する、共有する</span>
+            <small>はじめはMP4の720で書き出します。大きさと形式は選び直せます。</small>
           </li>
         </ol>
         <dl className="guideFacts">
@@ -51,7 +51,7 @@ export default function YuramekiGuide() {
           </div>
           <div>
             <dt>スマートフォン</dt>
-            <dd>使えます。画面下の「画像／動き／保存」で操作を切り替えます。</dd>
+            <dd>使えます。絵を見たまま、下の「できあがり／もっと細かく／大きさと形式」で操作を切り替えます。</dd>
           </div>
           <div>
             <dt>画像の扱い</dt>
