@@ -943,7 +943,7 @@ async function setPhoto(url){
   if(D.ratio==='元の比率')applyRatio('元の比率');
   // text written for the plain backdrop turns white with a soft shadow once a photo is behind it
   if(first)for(const L of D.layers)if(L.color===INK&&!L.stroke.on&&!L.band.on){L.color='#ffffff';L.shadow={...SHADOW}}
-  commit();emit('photo',url);
+  commit();emit('photo',url);countUse();
 }
 // New pages start with the current page's design: a carousel usually carries the same look.
 async function addPhotos(urls){
@@ -2162,7 +2162,7 @@ async function fromTemplate(id,urls){
     pages.push(pg);
   }
   clearTimeout(saveT);savedPhotos=new Set();
-  adopt({pages,cur:0},null);autosave();
+  adopt({pages,cur:0},null);autosave();countUse();
   return emptySlots();
 }
 // On the page being edited: the 型's texts and frames replace the page's, the page's own overlaid photos
@@ -2448,7 +2448,7 @@ function syncSaveSel(){
   $('#sshare').disabled=!k;$('#sshare2').disabled=!k;
   $('#sall').textContent=all?'選択をすべて外す':'すべて選ぶ';
 }
-// One count for the Maruti Lab top page's ranking each time a picture is saved or shared:
+// One count for the Maruti Lab top page's ranking for each piece begun or opened again, saved or not:
 // only the tool's name is sent, never the picture or anything about the person.
 let lastUseCount = 0;
 function countUse() {
@@ -2458,12 +2458,11 @@ function countUse() {
   try { navigator.sendBeacon?.('/api/usage', new Blob(['{"item":"piclea"}'], { type: 'application/json' })); } catch {}
 }
 function saveFiles(files,urls){
-  countUse();
   if(OS==='ios'&&navigator.canShare?.({files}))navigator.share({files}).catch(()=>{});
   else{download(files,urls);toast(OS==='android'?'「ダウンロード」に保存しました':'ダウンロードフォルダに保存しました')}
 }
 $('#sshare').onclick=()=>{if(saved?.on.size)saveFiles(chosen().map(i=>saved.files[i]),chosen().map(i=>saved.urls[i]))};
-$('#sshare2').onclick=()=>{const files=saved&&chosen().map(i=>saved.files[i]);if(files?.length&&navigator.canShare?.({files})){countUse();navigator.share({files}).catch(()=>{})}};
+$('#sshare2').onclick=()=>{const files=saved&&chosen().map(i=>saved.files[i]);if(files?.length&&navigator.canShare?.({files}))navigator.share({files}).catch(()=>{})};
 $('#sprevs').addEventListener('click',e=>{
   if(!saved)return;const one=e.target.closest('[data-sone]');
   if(one){const i=+one.dataset.sone;saveFiles([saved.files[i]],[saved.urls[i]]);return}
@@ -2475,5 +2474,5 @@ document.querySelectorAll('[data-sclose]').forEach(x=>x.onclick=()=>$('#ssheet')
 addEventListener('resize',()=>paint());
 
 Object.assign(window.PICLEA,{app:{os:OS,D,INK,SHADOW,newLayer,addLayer,removeLayer,setFont,draw,ensureFonts,hitLayer,snapMove,setPhoto,commit,openEditor,on,
-  hasPhoto:()=>!!cur(),hasGlyph,ask,toast,addPhotos,isText,isImg,PALETTE,switchPage,pageCount:()=>P.pages.length,pageIndex:()=>P.cur,listWorks,openWork,deleteWork,newWork,importFile,backupFile,backupAll,lastBackup,prepareBackup,sel,GRADS,listDesigns,getDesign,deleteDesign,fromTemplate,tplMeta}});
+  hasPhoto:()=>!!cur(),hasGlyph,ask,toast,addPhotos,isText,isImg,PALETTE,switchPage,pageCount:()=>P.pages.length,pageIndex:()=>P.cur,listWorks,openWork,deleteWork,newWork,importFile,backupFile,backupAll,lastBackup,prepareBackup,sel,GRADS,listDesigns,getDesign,deleteDesign,fromTemplate,tplMeta,countUse}});
 })();

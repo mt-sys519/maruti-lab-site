@@ -672,6 +672,7 @@ if (logo) logo.href = isEnglish ? '/?lang=en' : '/';
       }
     }
 
+    if (loaded > 0) countUse();
     hideProgressSoon(300);
     renderGallery();
     updateUI();
@@ -1864,7 +1865,6 @@ if (logo) logo.href = isEnglish ? '/?lang=en' : '/';
 
     if (canShare && isMobileDevice()) {
       try {
-        countUse();
         await navigator.share({
           files: [file],
           title: result.fileName
@@ -1892,8 +1892,7 @@ if (logo) logo.href = isEnglish ? '/?lang=en' : '/';
     }
 
     try {
-      countUse();
-        await navigator.share({
+      await navigator.share({
         files,
         title: 'SwiftCropで処理した画像'
       });
@@ -1905,7 +1904,7 @@ if (logo) logo.href = isEnglish ? '/?lang=en' : '/';
     }
   }
 
-  // One count for the Maruti Lab top page's ranking each time a picture is saved or shared:
+  // One count for the Maruti Lab top page's ranking for each picture (or batch) opened, saved or not:
   // only the tool's name is sent, never the picture or anything about the person.
   let lastUseCount = 0;
   function countUse() {
@@ -1916,7 +1915,6 @@ if (logo) logo.href = isEnglish ? '/?lang=en' : '/';
   }
 
   function triggerDownload(blob, fileName) {
-    countUse();
     const file = createExportFile(blob, fileName, blob.type);
     const url = URL.createObjectURL(file);
     const anchor = document.createElement('a');

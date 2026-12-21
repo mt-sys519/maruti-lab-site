@@ -1,9 +1,9 @@
 import { env } from "cloudflare:workers";
 
 // Server side of the play / use counts behind the top page's ranking, its meter and the
-// entrance ticket. A game counts once per page view, at the player's first touch or key;
-// a photo tool counts each time something is saved or exported. Only per-day totals are
-// stored - no ids, no addresses.
+// entrance ticket. A game counts once per round (a match, a stage, a drink; a toy without
+// rounds once per page view), a photo tool once per picture or batch opened. Only per-day
+// totals are stored - no ids, no addresses.
 
 // Newest first. Until something has been played or used, ties keep this order, so a
 // quiet week shows the latest releases at the top rather than the oldest.

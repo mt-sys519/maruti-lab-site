@@ -4,6 +4,7 @@
 // entrance ticket shows the same number.
 (function () {
   try {
+    if (navigator.webdriver) return; // a browser driven by a program
     var KEY = "ml-ticket";
     var day = new Date(Date.now() + 9 * 3600000).toISOString().slice(0, 10);
     var kept = JSON.parse(localStorage.getItem(KEY) || "null");

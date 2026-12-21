@@ -1,4 +1,3 @@
-import { PlayCounter } from "../PlayCounter";
 import type { Metadata } from "next";
 import type { CSSProperties } from "react";
 import { AngleGame } from "../AngleGame";
@@ -31,7 +30,6 @@ export const metadata: Metadata = {
 export default function AnglePage() {
   return (
     <main className="bitPage" style={{ "--pkg-color": "#FF7A5C" } as CSSProperties}>
-      <PlayCounter item="angle" />
       <BitHeader current="ANGLE" />
       <BitSeriesNav active="angle" />
       <section className="bitIntro">

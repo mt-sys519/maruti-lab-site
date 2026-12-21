@@ -1146,7 +1146,7 @@ $('#wsheet').addEventListener('click',async e=>{
   }
   if(e.target.closest('[data-new]')){$('#wsheet').hidden=true;app.newWork();return}
   const card=e.target.closest('[data-open]');
-  if(card){try{await app.openWork(card.dataset.open);$('#wsheet').hidden=true;app.openEditor()}catch{app.toast('この作品を開けませんでした')}}
+  if(card){try{await app.openWork(card.dataset.open);app.countUse();$('#wsheet').hidden=true;app.openEditor()}catch{app.toast('この作品を開けませんでした')}}
 });
 $('#wfile').addEventListener('change',async e=>{
   const f=e.target.files[0];e.target.value='';if(!f)return;

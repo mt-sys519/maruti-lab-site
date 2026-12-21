@@ -9,6 +9,7 @@ import { useVisibilityPause } from "./shared/useVisibilityPause";
 import { XShareButton } from "./shared/XShareButton";
 import { useMathSeriesAudio } from "./useMathSeriesAudio";
 import { SoundMark } from "./shared/SoundMark";
+import { sendUsage } from "@/lib/sendUsage";
 
 type Difficulty = "beginner" | "intermediate" | "advanced";
 type Phase = "select" | "playing" | "answered" | "complete";
@@ -486,6 +487,7 @@ export function AngleGame() {
     setStartedAt(Date.now());
     setPhase("playing");
     playTap("action");
+    sendUsage("angle");
   };
 
   const quit = () => {

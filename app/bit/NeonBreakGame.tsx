@@ -19,6 +19,7 @@ import {
   VolumeX,
   Zap,
 } from "./neonBreakIcons";
+import { sendUsage } from "@/lib/sendUsage";
 import { ShareButton } from "./shared/ShareButton";
 import { XShareButton } from "./shared/XShareButton";
 import "./neonBreak.css";
@@ -3082,6 +3083,8 @@ export function NeonBreakGame() {
     );
     if (powerArmedRef.current) chargesRef.current[turnRef.current] = 0;
     shotsRef.current++;
+    // One play for the ranking, at the first shot of a game or a stage.
+    if (shotsRef.current === 1) sendUsage("neonbreak");
     phaseRef.current = "rolling";
     setStatus(
       powerArmedRef.current

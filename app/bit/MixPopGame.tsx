@@ -6,6 +6,7 @@ import { cardFile, drawMixPopCard } from "./mixPopCard";
 import { DRINKS, juice, nameMix, thinly } from "./mixPopNames";
 import { ShareButton } from "./shared/ShareButton";
 import { SoundMark } from "./shared/SoundMark";
+import { sendUsage } from "@/lib/sendUsage";
 import { XShareButton } from "./shared/XShareButton";
 
 // Every MarutiBit game remembers the sound switch under the same key, so
@@ -211,6 +212,8 @@ export function MixPopGame() {
         window.clearInterval(hold.current.repeat);
         return;
       }
+      // The first pour into an empty glass is one more drink for the ranking.
+      if (filled.current === 0) sendUsage("mixpop");
       setAmounts((was) => {
         const now = was.reduce((a, b) => a + b, 0);
         if (now >= CAP) return was;

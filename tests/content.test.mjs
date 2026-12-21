@@ -255,6 +255,30 @@ test("a note folded into another sends its old address there", async () => {
   }
 });
 
+test("a robot opening a page gets no visitor number", async () => {
+  // No database here: a robot is turned away before it is needed (0), a person reaches it (503).
+  const visit = async (userAgent) => {
+    const { default: worker } = await import(new URL("../dist/server/index.js", import.meta.url).href);
+    return worker.fetch(
+      new Request("http://localhost/api/visit", { method: "POST", headers: { "user-agent": userAgent } }),
+      { ASSETS: { fetch: async () => new Response("Not found", { status: 404 }) } },
+      { waitUntil() {}, passThroughOnException() {} },
+    );
+  };
+  for (const robot of [
+    "Mozilla/5.0 (Linux; Android 6.0.1; Nexus 5X Build/MMB29P) AppleWebKit/537.36 Chrome/159.0.0.0 Mobile Safari/537.36 (compatible; Google-InspectionTool/1.0)",
+    "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)",
+  ]) {
+    const response = await visit(robot);
+    assert.equal(response.status, 200);
+    assert.equal((await response.json()).no, 0);
+  }
+  for (const person of [
+    "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Safari/537.36",
+    "Mozilla/5.0 (Linux; Android 13; CUBOT NOTE 21) AppleWebKit/537.36 Chrome/143.0.0.0 Mobile Safari/537.36",
+  ]) assert.notEqual((await visit(person)).status, 200, `${person} was taken for a robot`);
+});
+
 test("pages of the index that do not exist answer with a real 404", async () => {
   // Page one is /blog and always will be; /blog/page/2 onwards is the rest.
   const first = await render("/blog");

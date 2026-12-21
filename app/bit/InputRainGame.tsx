@@ -13,6 +13,7 @@ import { InputRainSky } from "./inputRainSky";
 import { InputRainFlickPad } from "./InputRainFlickPad";
 import { isReachableTowards, nextMutation } from "./inputRainFlickMap";
 import { SoundMark } from "./shared/SoundMark";
+import { sendUsage } from "@/lib/sendUsage";
 import { InputRainRanking, startRankingRun, type RankingRun } from "./InputRainRanking";
 
 type Phase = "select" | "countdown" | "playing" | "complete";
@@ -534,6 +535,7 @@ export function InputRainGame() {
     promptBagRef.current = loadBag();
     phaseRef.current = "countdown";
     setPhase("countdown");
+    sendUsage("input-rain");
     resumePage();
     stopAllLoops();
     primeSound();

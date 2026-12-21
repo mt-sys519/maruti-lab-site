@@ -534,7 +534,10 @@ function hud(){
 }
 
 // ---------- flow ----------
+// one play for the site's ranking each time a match begins (app/bit/PlayCounter.tsx listens on the page around this)
+const played=()=>{if(parent!==window)try{parent.postMessage('ml-play',location.origin)}catch{}};
 function startMatch(vs,breaker=0){
+  played();
   G.vs=vs;G.racks=[0,0];G.mode='play';G.shots=0;G.fouls=0;G.rackNo=0;G.shotNo=0;sQueue={};endMsgs={};G.waitEnd=false;
   $('menu').classList.add('hidden');$('result').classList.add('hidden');
   for(const id of ['hud','pause','viewbtn'])$(id).hidden=false;

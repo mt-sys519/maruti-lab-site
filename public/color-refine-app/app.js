@@ -433,6 +433,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 originalImageElement = image;
 
                 showPreview(imageDataUrl, "読み込んだ写真のプレビュー");
+                countUse();
 
                 if (uploadPrivacyPromise) uploadPrivacyPromise.hidden = true;
                 fileInput.value = "";
@@ -1220,7 +1221,7 @@ document.addEventListener("DOMContentLoaded", () => {
         });
     }
 
-    // One count for the Maruti Lab top page's ranking each time a picture is saved or shared:
+    // One count for the Maruti Lab top page's ranking for each picture (or batch) opened, saved or not:
     // only the tool's name is sent, never the picture or anything about the person.
     let lastUseCount = 0;
     function countUse() {
@@ -1249,7 +1250,6 @@ document.addEventListener("DOMContentLoaded", () => {
 
             statusMessage.textContent =
                 "共有メニューで「画像を保存」を選ぶと、写真アプリに保存できます。";
-            countUse();
             await navigator.share({
                 files: [file],
                 title: "COLOR RE:FINE",
@@ -1291,7 +1291,6 @@ document.addEventListener("DOMContentLoaded", () => {
             const downloadUrl = URL.createObjectURL(blob);
             const link = document.createElement("a");
 
-            countUse();
             link.href = downloadUrl;
             link.download = createDownloadFileName(extension);
             document.body.appendChild(link);

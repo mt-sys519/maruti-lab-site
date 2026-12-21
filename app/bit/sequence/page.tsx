@@ -1,4 +1,3 @@
-import { PlayCounter } from "../PlayCounter";
 import type { Metadata } from "next";
 import type { CSSProperties } from "react";
 import { SequenceGame } from "../SequenceGame";
@@ -28,7 +27,6 @@ export const metadata: Metadata = {
 export default function SequencePage() {
   return (
     <main className="bitPage" style={{ "--pkg-color": "#7B8CDE" } as CSSProperties}>
-      <PlayCounter item="sequence" />
       <BitHeader current="SEQUENCE" />
       <BitSeriesNav active="sequence" />
       <section className="bitIntro bitSequenceIntro">

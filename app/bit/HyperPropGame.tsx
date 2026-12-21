@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import { mountHyperProp } from "./hyperPropEngine.js";
+import { sendUsage } from "@/lib/sendUsage";
 
 // The handheld's markup. Everything that moves - the canvas, the sub display, the
 // sound switch, the buttons - is driven by hyperPropEngine.js, which finds its parts
@@ -14,7 +15,7 @@ export function HyperPropGame({ lang = "ja" }: { lang?: "ja" | "en" }) {
 
   useEffect(() => {
     if (!stage.current) return;
-    return mountHyperProp(stage.current);
+    return mountHyperProp(stage.current, () => sendUsage("hyperprop"));
   }, []);
 
   return (

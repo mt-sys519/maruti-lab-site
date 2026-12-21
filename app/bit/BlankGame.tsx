@@ -10,6 +10,7 @@ import { XShareButton } from "./shared/XShareButton";
 import { useMathSeriesAudio } from "./useMathSeriesAudio";
 import { blankProblemSignature, makeBlankProblem, tutorials, type Difficulty, type Problem } from "./blankProblems";
 import { SoundMark } from "./shared/SoundMark";
+import { sendUsage } from "@/lib/sendUsage";
 
 type Phase = "select" | "playing" | "answered" | "complete";
 
@@ -126,6 +127,7 @@ export function BlankGame() {
     setCorrect(0); setScore(0); setLastCorrect(false); setLastError(0); setElapsed(0);
     setTotalTime(0); setShareStatus(""); setShareCard(null); setAnimatedScore(0);
     setStartedAt(Date.now()); setPhase("playing"); playTap("action");
+    sendUsage("blank");
   };
 
   const quit = () => { playTap("action"); setAnswer(""); setPhase("select"); };

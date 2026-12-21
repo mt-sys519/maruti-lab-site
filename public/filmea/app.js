@@ -794,6 +794,7 @@ async function handleFiles(files) {
         // once the visitor's own photo is open the samples have done their job: only the + stays
         $('sampleBar').classList.add('own');
         await setPhotoFromBlob(f);
+        countUse();
         reveal();
       } else toast(`${f.name}: 対応していない形式です`, true);
     } catch (e) {
@@ -991,7 +992,8 @@ function refreshTiles() {
   tileTimer = setTimeout(drawTiles, 150);
 }
 
-// One count for the Maruti Lab top page's ranking each time a picture is saved or shared:
+// One count for the Maruti Lab top page's ranking for each picture (or batch) opened, saved or not:
+// (a sample counts only if it is saved)
 // only the tool's name is sent, never the picture or anything about the person.
 let lastUseCount = 0;
 function countUse() {
@@ -1002,7 +1004,7 @@ function countUse() {
 }
 
 async function download(out, type = 'image/jpeg') {
-  countUse();
+  if (!$('sampleBar').classList.contains('own')) countUse();
   const blob = await new Promise((r) => out.toBlob(r, type, 0.95));
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);

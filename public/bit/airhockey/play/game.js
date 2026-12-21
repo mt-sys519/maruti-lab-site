@@ -1072,7 +1072,7 @@ function netMsg(m){
   else if(m.t==='start'){
     // (if only this side still has the score, a page opened afresh on the other, it is sent back)
     const k=m.k?flipKept(m.k):kept;if(!m.k&&kept)net.send({t:'kept',k:kept});
-    online=true;win=7;startGame(1);takeKept(k);
+    online=true;win=7;startGame(1,false,!!k);takeKept(k);
   }
   else if(m.t==='kept')takeKept(flipKept(m.k))
   else if(m.t==='again'){wantAgain[1]=true;rematch()}
@@ -1376,7 +1376,11 @@ function finish(){
     document.getElementById('result').classList.remove('hidden');
   });
 }
-function startGame(lv,two=false){
+// one play for the site's ranking each time a match begins (app/bit/PlayCounter.tsx listens on the page around this)
+const played=()=>{if(parent!==window)try{parent.postMessage('ml-play',location.origin)}catch{}};
+// (resumed: a match that was cut off going on, not a new one)
+function startGame(lv,two=false,resumed=false){
+  if(!DEMO&&!resumed)played();
   sound.unlock();
   twoP=two;document.body.classList.toggle('two',two);
   setPaused(false);pauseBtn.hidden=false;
@@ -1546,7 +1550,7 @@ function joinRoom(code){
     state:s=>{onSeat.textContent=ON_STATE[s]||'';onOp.classList.toggle('in',s==='connecting');onState.textContent=s!=='connecting'&&!onUrl.hidden?roomNote||ON_SENT:''},
     joined:()=>{roomIn=true;roomTries=0;if(seatSwap===null)seatSwap=net.role===1;onSeat.parentNode.classList.toggle('swap',seatSwap);saveRoom();if(!roomNote)setCut(false)},
     // connected: the one who made the room starts the match
-    ready:role=>{online=true;win=7;roomNote='';setCut(false);if(role===0){const k=kept;net.send({t:'start',k});startGame(1);takeKept(k)}},
+    ready:role=>{online=true;win=7;roomNote='';setCut(false);if(role===0){const k=kept;net.send({t:'start',k});startGame(1,false,!!k);takeKept(k)}},
     msg:netMsg,
     left:why=>{
       net=null;

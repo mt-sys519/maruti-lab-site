@@ -8,7 +8,7 @@
 import * as S from './hyperPropSim.js';
 import { createHyperPropAudio } from './hyperPropAudio.js';
 
-export function mountHyperProp(root) {
+export function mountHyperProp(root, onFlight = () => {}) {
   const CFG = S.CFG;
   const offs = [];
   const on = (target, type, fn, opts) => { target.addEventListener(type, fn, opts); offs.push(() => target.removeEventListener(type, fn, opts)); };
@@ -1099,6 +1099,7 @@ export function mountHyperProp(root) {
     runTime = 0; newRecord = false; paused = false; countdown = 0; rest = false;
     tut.seatedWait = false; tut.lastFootT = ui; tut.k = 1;
     intro = card ? INTRO : 0;
+    onFlight();
     if (card) { au.music(null); au.play('intro'); } else { au.music(stageMusic(), 0); au.play('start'); }
     inView();
   }

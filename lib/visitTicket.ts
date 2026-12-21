@@ -25,6 +25,7 @@ let asking: Promise<Ticket | null> | null = null;
 export function visitTicket(): Promise<Ticket | null> {
   const have = kept();
   if (have) return Promise.resolve(have);
+  if (navigator.webdriver) return Promise.resolve(null); // a browser driven by a program
   asking ??= fetch("/api/visit", { method: "POST" })
     .then((r) => r.json() as Promise<{ no?: number }>)
     .then((j) => {
