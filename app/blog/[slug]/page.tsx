@@ -1,7 +1,7 @@
 /* eslint-disable @next/next/no-html-link-for-pages -- vinext requires a document navigation for local routes */
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
-import { formatDate, lastChanged, postBySlug, relatedPosts } from "../posts";
+import { notFound, permanentRedirect } from "next/navigation";
+import { formatDate, lastChanged, movedTo, postBySlug, relatedPosts } from "../posts";
 import { SiteHeader } from "../../SiteHeader";
 import { NoteWork } from "../NoteWork";
 import "../../bit/retro/retro.css";
@@ -35,6 +35,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function BlogPost({ params }: Props) {
   const { slug } = await params;
   const post = postBySlug(slug);
+  const target = movedTo(slug);
+  if (target) permanentRedirect(`/blog/${target}`);
   if (!post) notFound();
   const others = relatedPosts(post);
   // Written out here rather than left to the reader: a post that says when it

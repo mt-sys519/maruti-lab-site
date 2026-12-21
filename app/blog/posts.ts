@@ -12,6 +12,8 @@ export type Post = {
   description: string;
   tags: string[];
   draft: boolean;
+  /** The note this one was folded into. Its old URL redirects there. */
+  movedTo?: string;
   html: string;
   minutes: number;
   /** Share card, written by scripts/capture-note-ogp.mjs. */
@@ -94,7 +96,8 @@ function build(path: string, source: string): Post {
       data.description ||
       text.replace(/\s+/g, " ").trim().slice(0, 110),
     tags: list(data.tags),
-    draft: data.draft === "true",
+    draft: data.draft === "true" || Boolean(data.movedTo),
+    movedTo: data.movedTo || undefined,
     image: data.image || undefined,
     work: data.work || undefined,
     html: withContents(marked.parse(body) as string),
@@ -118,6 +121,9 @@ const all = Object.entries(files)
 export const posts = all.filter((post) => !post.draft);
 export const postBySlug = (slug: string) =>
   posts.find((post) => post.slug === slug);
+/** Where a note went, if it was folded into another one. */
+export const movedTo = (slug: string) =>
+  all.find((post) => post.slug === slug)?.movedTo;
 export const allTags = [...new Set(posts.flatMap((post) => post.tags))];
 
 /** The notes about one work, newest first - for the foot of that work's page. */

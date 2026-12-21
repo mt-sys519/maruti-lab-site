@@ -4,7 +4,8 @@ date: 2026-11-08 09:40
 updated: 2026-12-15
 description: 動くイラストをXやインスタに載せるなら、GIFではなくMP4の動画にするのがいちばん確実です。GIFだと止まる・粗くなる理由、XとインスタでのMP4の見え方の違い、載せる前に確かめることをまとめました。
 tags: [使い方, 画像, YURAMEKI]
-draft: false
+draft: true
+movedTo: gif-apng-webp-mp4
 image: /og/blog/post-animated-art-sns.png
 ---
 

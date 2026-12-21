@@ -4,7 +4,8 @@ date: 2026-11-08 10:40
 updated: 2026-12-16
 description: 白黒写真をAIでカラーにすると、色が派手すぎたり冷たすぎたりすることがあります。同じ日に撮ったカラー写真があれば、その色合いを手本にして、その日らしい色に近づけられます。COLOR RE:FINEの「あの日の色」の使い方をまとめました。
 tags: [使い方, 写真, COLOR RE:FINE]
-draft: false
+draft: true
+movedTo: colorize-old-photos
 image: /og/blog/colorize-with-reference.png
 ---
 

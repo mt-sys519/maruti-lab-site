@@ -4,7 +4,8 @@ date: 2026-11-08 11:20
 updated: 2026-12-15
 description: 数の並びの規則を見つけるときは、まずとなり同士の差を書き出すのが近道です。等差・等比・階差・交互の4つの型と、差を見ても分からないときの確かめ方を、例題つきでまとめました。
 tags: [使い方, MarutiBit, SEQUENCE]
-draft: false
+draft: true
+movedTo: brain-puzzles
 work: /bit/sequence
 image: /og/blog/number-sequence-rules.png
 ---

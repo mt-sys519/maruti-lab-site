@@ -4,7 +4,8 @@ date: 2026-11-08 11:10
 updated: 2026-12-15
 description: 三角形の角度を求める問題は、内角の和は180°、外角は離れた2つの内角の和、対頂角は等しい、一直線は180°の4つのきまりでほとんど解けます。例題つきで、使う順番と見つけ方をまとめました。
 tags: [使い方, MarutiBit, ANGLE]
-draft: false
+draft: true
+movedTo: brain-puzzles
 work: /bit/angle
 image: /og/blog/triangle-angle-rules.png
 ---

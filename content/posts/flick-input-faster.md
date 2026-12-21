@@ -4,7 +4,8 @@ date: 2026-11-08 11:50
 updated: 2026-12-12
 description: フリック入力を速くするいちばんの近道は、同じキーを何度も押すトグル入力をやめて、フリックだけで打つ設定にすることです。設定のしかた、つまずきやすい小さい文字と濁点、「ん」と「ー」の打ち方、毎日の練習のしかたをまとめました。
 tags: [使い方, MarutiBit, INPUT RAIN]
-draft: false
+draft: true
+movedTo: typing-practice-game
 work: /bit/input-rain
 image: /og/blog/flick-input-faster.png
 ---

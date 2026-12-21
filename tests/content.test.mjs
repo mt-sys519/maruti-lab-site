@@ -236,6 +236,25 @@ test("the sitemap reports the last change, not the first publication", async () 
   }
 });
 
+test("a note folded into another sends its old address there", async () => {
+  const moved = {
+    "reverse-calculation": "brain-puzzles",
+    "number-sequence-rules": "brain-puzzles",
+    "triangle-angle-rules": "brain-puzzles",
+    "flick-input-faster": "typing-practice-game",
+    "colorize-with-reference": "colorize-old-photos",
+    "post-animated-art-sns": "gif-apng-webp-mp4",
+  };
+  const xml = await (await render("/sitemap.xml")).text();
+  for (const [from, to] of Object.entries(moved)) {
+    const response = await render(`/blog/${from}`);
+    assert.ok(response.status === 301 || response.status === 308, `${from} should redirect`);
+    assert.equal(response.headers.get("location"), `/blog/${to}`);
+    assert.equal((await render(`/blog/${to}`)).status, 200);
+    assert.ok(!xml.includes(`/blog/${from}<`), `${from} is still in the sitemap`);
+  }
+});
+
 test("pages of the index that do not exist answer with a real 404", async () => {
   // Page one is /blog and always will be; /blog/page/2 onwards is the rest.
   const first = await render("/blog");
