@@ -39,7 +39,12 @@
 .yuramekiPage .ykStudio button.ykSave{background:var(--sumi)}
 .yuramekiPage .ykNote{margin:0;text-align:center;font-size:13px;line-height:20px;color:var(--sumi-soft)}
 .yuramekiPage .ykStudio .ykText{min-height:36px;padding:0 2px;font-size:13.5px;font-weight:700;color:var(--sumi);white-space:nowrap}
-.yuramekiPage .ykLinks{display:flex;justify-content:center;gap:26px;min-height:36px}
+.yuramekiPage .ykLinks{display:flex;justify-content:center;gap:clamp(12px,5.6vw,26px);min-height:36px}
+.yuramekiPage .ykStudio .ykSwitch{display:inline-flex;align-items:center;gap:8px}
+.yuramekiPage .ykSwitch i{position:relative;width:36px;height:22px;border-radius:11px;background:rgba(33,30,26,.26);transition:background .18s}
+.yuramekiPage .ykSwitch i::after{content:"";position:absolute;left:3px;top:3px;width:16px;height:16px;border-radius:50%;background:#fff;transition:transform .18s}
+.yuramekiPage .ykSwitch[aria-checked="true"] i{background:var(--beni)}
+.yuramekiPage .ykSwitch[aria-checked="true"] i::after{transform:translateX(14px)}
 .yuramekiPage .ykAsk{margin:0;font-size:14.5px;font-weight:700;line-height:20px}
 
 .yuramekiPage .ykOpen{display:grid;gap:12px;padding:12px 0 18px}

@@ -77,24 +77,39 @@ function masksFor(scene: SnowScene, side: number, area: Area) {
   return made;
 }
 
+/* Where one distance's flakes are. `turn` runs 0 to 1 over one loop, and all is
+ * measured in the pixels of a canvas `side` across. */
+function eachFlake(index: number, side: number, turn: number, loop: number, dials: SnowDials, visit: (x: number, y: number, size: number, alpha: number) => void) {
+  const layer = LAYERS[index], unit = side / SIDE, slant = (dials.wind - 50) / 50 * side * 0.75, spread = side + 80 * unit + Math.abs(slant), left = -40 * unit - Math.max(0, slant), grow = 0.5 + dials.size / 100, per = layer.seconds / loop, chains = fieldFor(loop)[index], count = Math.round(chains.length * dials.amount / 100);
+  for (let c = 0; c < count; c++) { const chain = chains[c], size = chain.radius * 2.7 * unit * grow;
+    for (let i = 0; i < per; i++) { const fall = ((i + turn) / per + chain.start) % 1; visit(left + chain.x * spread + slant * fall + Math.sin(fall * Math.PI * 2 * chain.waves + chain.turn) * chain.sway * unit, -30 * unit + fall * (side + 60 * unit), size, chain.alpha); } }
+}
+
 let sheet: HTMLCanvasElement | null = null;
-/* `turn` runs 0 to 1 over one loop. Everything is measured in the canvas's own
- * pixels, so a 1080 export gets its own masks rather than enlarged ones. */
+/* A 1080 export gets its own masks rather than enlarged ones. */
 export function drawSnow(g: CanvasRenderingContext2D, scene: SnowScene, area: Area, turn: number, loop: number, dials: SnowDials) {
-  const side = g.canvas.width, unit = side / SIDE, images = flakeImages(), field = fieldFor(loop), masks = scene.open ? masksFor(scene, side, area) : null, slant = (dials.wind - 50) / 50 * side * 0.75, spread = side + 80 * unit + Math.abs(slant), left = -40 * unit - Math.max(0, slant), grow = 0.5 + dials.size / 100;
+  const side = g.canvas.width, images = flakeImages(), masks = scene.open ? masksFor(scene, side, area) : null;
   if (!sheet || sheet.width !== side) { sheet = canvasOf(side, side); }
   const s = sheet.getContext("2d")!;
   g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.beginPath(); g.rect(area.x, area.y, area.width, area.height); g.clip();
   LAYERS.forEach((layer, index) => {
     if (!masks && index < 2) return;
-    const mask = masks?.[index], per = layer.seconds / loop, chains = field[index], count = Math.round(chains.length * dials.amount / 100), target = mask ? s : g, image = images[layer.soft ? 1 : 0];
+    const mask = masks?.[index], target = mask ? s : g, image = images[layer.soft ? 1 : 0];
     if (mask) { s.globalCompositeOperation = "source-over"; s.clearRect(0, 0, side, side); }
-    for (let c = 0; c < count; c++) { const chain = chains[c], size = chain.radius * 2.7 * unit * grow; target.globalAlpha = chain.alpha;
-      for (let i = 0; i < per; i++) { const fall = ((i + turn) / per + chain.start) % 1, y = -30 * unit + fall * (side + 60 * unit), x = left + chain.x * spread + slant * fall + Math.sin(fall * Math.PI * 2 * chain.waves + chain.turn) * chain.sway * unit; target.drawImage(image, x - size / 2, y - size / 2, size, size); } }
+    eachFlake(index, side, turn, loop, dials, (x, y, size, alpha) => { target.globalAlpha = alpha; target.drawImage(image, x - size / 2, y - size / 2, size, size); });
     target.globalAlpha = 1;
     if (mask) { s.globalCompositeOperation = "destination-in"; s.drawImage(mask, 0, 0); g.drawImage(sheet!, 0, 0); }
   });
   g.restore();
+}
+
+/* The same flakes for when the picture is being looked into, where each has to
+ * shift with its own distance: x, y, size, alpha, distance, softness, and
+ * whether the picture can hide it. */
+export function snowList(scene: SnowScene, side: number, turn: number, loop: number, dials: SnowDials) {
+  const list: number[] = [];
+  LAYERS.forEach((layer, index) => { if (!scene.open && index < 2) return; const hidden = scene.open && layer.at < 1 ? 1 : 0; eachFlake(index, side, turn, loop, dials, (x, y, size, alpha) => list.push(x, y, size, alpha, layer.at, layer.soft ? 1 : 0, hidden)); });
+  return new Float32Array(list);
 }
 
 const PICTURE_SIDE = 1080;
