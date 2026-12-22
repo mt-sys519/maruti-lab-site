@@ -103,24 +103,38 @@ export function drawSnow(g: CanvasRenderingContext2D, scene: SnowScene, area: Ar
   g.restore();
 }
 
-/* The same flakes for when the picture is being looked into, where each has to
- * shift with its own distance: x, y, size, alpha, distance, softness, and
- * whether the picture can hide it. */
+/* The same flakes as numbers, for the surface that paints them all at once: x,
+ * y, size, alpha, distance, softness, and whether the picture can hide it. The
+ * list is kept and written over, a new one sixty times a second being a lot to
+ * throw away; it is only good until it is asked for again. */
+let kept = new Float32Array(7 * 512);
 export function snowList(scene: SnowScene, side: number, turn: number, loop: number, dials: SnowDials) {
-  const list: number[] = [];
-  LAYERS.forEach((layer, index) => { if (!scene.open && index < 2) return; const hidden = scene.open && layer.at < 1 ? 1 : 0; eachFlake(index, side, turn, loop, dials, (x, y, size, alpha) => list.push(x, y, size, alpha, layer.at, layer.soft ? 1 : 0, hidden)); });
-  return new Float32Array(list);
+  let n = 0;
+  LAYERS.forEach((layer, index) => {
+    if (!scene.open && index < 2) return;
+    const hidden = scene.open && layer.at < 1 ? 1 : 0, soft = layer.soft ? 1 : 0;
+    eachFlake(index, side, turn, loop, dials, (x, y, size, alpha) => {
+      if (n + 7 > kept.length) { const more = new Float32Array(kept.length * 2); more.set(kept); kept = more; }
+      kept[n] = x; kept[n + 1] = y; kept[n + 2] = size; kept[n + 3] = alpha; kept[n + 4] = layer.at; kept[n + 5] = soft; kept[n + 6] = hidden; n += 7;
+    });
+  });
+  return kept.subarray(0, n);
 }
 
 const PICTURE_SIDE = 1080;
-let worker: Worker | null = null, lastId = 0;
+const REST_MS = 90_000;
+let worker: Worker | null = null, lastId = 0, resting: ReturnType<typeof setTimeout> | undefined;
+/* The reader holds on to a good deal of memory, which a phone would rather have
+ * back for the picture. Left alone for a while it is let go; it comes back from
+ * the browser's own store in a moment. */
+function letRest() { clearTimeout(resting); resting = setTimeout(() => { worker?.terminate(); worker = null; }, REST_MS); }
 export async function readDepth(image: HTMLImageElement, tell: (share: number) => void): Promise<DepthMap> {
   const longest = Math.max(image.naturalWidth, image.naturalHeight), k = Math.min(1, PICTURE_SIDE / longest), canvas = canvasOf(Math.max(2, Math.round(image.naturalWidth * k)), Math.max(2, Math.round(image.naturalHeight * k)));
   canvas.getContext("2d")!.drawImage(image, 0, 0, canvas.width, canvas.height);
-  const picture = await createImageBitmap(canvas), id = ++lastId, reader = worker ??= new Worker("/yurameki/depth/reader.js");
+  const picture = await createImageBitmap(canvas); clearTimeout(resting); canvas.width = canvas.height = 1; const id = ++lastId, reader = worker ??= new Worker("/yurameki/depth/reader.js");
   return new Promise((resolve, reject) => {
-    const stop = () => { reader.removeEventListener("message", hear); reader.removeEventListener("error", broken); }, broken = () => { stop(); reader.terminate(); if (worker === reader) worker = null; reject(new Error("depth reader stopped")); };
-    const hear = ({ data }: MessageEvent<{ id: number; share?: number; map?: DepthMap; failed?: boolean }>) => { if (data.id !== id) return; if (data.map) { stop(); resolve(data.map); } else if (data.failed) broken(); else tell(data.share ?? 0); };
+    const stop = () => { reader.removeEventListener("message", hear); reader.removeEventListener("error", broken); if (id === lastId) letRest(); }, broken = () => { stop(); reader.terminate(); if (worker === reader) worker = null; reject(new Error("depth reader stopped")); };
+    const hear = ({ data }: MessageEvent<{ id: number; share?: number; map?: DepthMap; failed?: boolean; passed?: boolean }>) => { if (data.id !== id) return; if (data.passed) { stop(); reject(new Error("another picture came")); } else if (data.map) { stop(); resolve(data.map); } else if (data.failed) broken(); else tell(data.share ?? 0); };
     reader.addEventListener("message", hear); reader.addEventListener("error", broken); reader.postMessage({ id, picture }, [picture]);
   });
 }

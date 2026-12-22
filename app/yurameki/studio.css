@@ -11,6 +11,7 @@
 .yuramekiPage .ykStudio[data-effect="flutter"],.yuramekiPage .ykModes button[data-mode="flutter"]{--accent:var(--tanabiki)}
 .yuramekiPage .ykModes button[data-mode="breath"]{--accent:var(--kokyu)}
 .yuramekiPage .ykStudio[data-effect="snow"],.yuramekiPage .ykModes button[data-mode="snow"]{--accent:#46678c}
+.yuramekiPage .ykStudio[data-effect="mirror"],.yuramekiPage .ykModes button[data-mode="mirror"]{--accent:#8c7434}
 .yuramekiPage .ykStudio button{border:0;background:none;padding:0;cursor:pointer;letter-spacing:.02em}
 .yuramekiPage .ykStudio button:disabled{opacity:.38;cursor:default}
 .yuramekiPage .ykStudio input[type="file"]{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
@@ -30,7 +31,7 @@
 .yuramekiPage .ykStudio .ykWhole{position:absolute;right:8px;top:8px;height:38px;padding:0 14px;border-radius:19px;background:rgba(253,251,246,.9);font-size:13.5px;font-weight:700}
 
 .yuramekiPage .ykPanel{min-width:0;padding:0 16px}
-.yuramekiPage .ykModes{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px}
+.yuramekiPage .ykModes{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
 .yuramekiPage .ykModes button{min-width:0;text-align:center;font-size:13.5px;font-weight:700;line-height:1.3;color:var(--sumi-soft);white-space:nowrap}
 .yuramekiPage .ykModes img{display:block;width:100%;height:auto;margin-bottom:5px;border-radius:5px;opacity:.74}
 .yuramekiPage .ykModes button[aria-pressed="true"]{color:var(--accent)}
@@ -58,6 +59,10 @@
 .yuramekiPage .ykOut{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:10px}
 .yuramekiPage .ykMaking{position:relative;height:54px;border-radius:8px;overflow:hidden;background:var(--washi-deep)}
 .yuramekiPage .ykMaking i{position:absolute;inset:0 auto 0 0;background:rgba(200,57,42,.22);transition:width .2s}
+/* Reading takes as long as it takes and does not say how far it has come. The
+ * bar goes on creeping, so that it is seen to be alive. */
+.yuramekiPage .ykMaking i.ykCreep{width:96%;transition:none;animation:ykCreep 26s cubic-bezier(.12,.62,.3,1)}
+@keyframes ykCreep{from{width:4%}to{width:96%}}
 .yuramekiPage .ykMaking span{position:relative;display:grid;place-items:center;height:100%;font-size:15px;font-weight:700}
 .yuramekiPage .ykDial{display:block}
 .yuramekiPage .ykDialName{display:none}

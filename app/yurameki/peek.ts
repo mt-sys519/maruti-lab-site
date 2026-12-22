@@ -8,8 +8,10 @@
  * painted for the purpose. */
 
 import type { DepthMap } from "./snow";
+import { QUAD, buildProgram, makeQuad, makeTexture } from "./gl";
+import { FLAKE_SHAPE } from "./stage";
 
-export type PeekLayers = { width: number; height: number; back: Uint8Array; depth: Uint8Array };
+export type PeekLayers = { width: number; height: number; back: Uint8Array; depth: Uint8Array; relief: Uint8Array };
 export type PeekView = { x: number; y: number };
 type Box = { x: number; y: number; width: number; height: number };
 
@@ -36,65 +38,69 @@ export function makeLayers(image: HTMLImageElement, map: DepthMap): Promise<Peek
   });
 }
 
-const QUAD = `attribute vec2 a;varying vec2 p;void main(){p=a*.5+.5;gl_Position=vec4(a,0.,1.);}`;
-/* p and q run over the part of the picture in view, from its top left. `flat` is
- * where that part lies on the drawn canvas, `whole` where it lies in the
- * picture, which the distances belong to. */
-const LOOK = `precision highp float;varying vec2 p;uniform sampler2D drawn,back,dep;uniform vec2 view;uniform float zoom;uniform vec4 flat_,whole;
-const float FOCUS=${FOCUS};const float N=72.;
+/* p and q run over the part of the picture in view, from its top left. `flat_`
+ * is where that part lies on the drawn canvas, `whole` where it lies in the
+ * picture, which the distances belong to. The line of sight is only followed
+ * between the nearest and the farthest thing about, and in no finer steps than
+ * the eye has moved aside for: looking straight on there is little to follow. */
+const LOOK = `precision highp float;varying vec2 p;uniform sampler2D drawn,back,dep;uniform vec2 view;uniform float zoom,steps,lit;uniform vec4 flat_,whole;
+const float FOCUS=${FOCUS};
 vec2 at(float z){return .5+(p-.5)/zoom+view*(z-FOCUS);}
 vec2 pic(vec2 q){return whole.xy+q*whole.zw;}
-void main(){float z=min(1.,texture2D(dep,pic(at(FOCUS))).b),prev=z,hit=0.,top=z;bool under=false;vec2 q=at(z);
- for(float i=0.;i<=N;i++){z=max(0.,top-i/N);q=at(z);vec4 d=texture2D(dep,pic(q));float s=under?d.g:d.r;
+void main(){vec4 about=texture2D(dep,pic(at(FOCUS)));float top=min(1.,about.b),low=about.a,z=top,prev=top,hit=0.;bool under=false;vec2 q=at(z);
+ for(float i=0.;i<=73.;i++){z=max(under?0.:low,top-i/steps);q=at(z);vec4 d=texture2D(dep,pic(q));float s=under?d.g:d.r;
   if(s>=z){if(!under&&i>0.&&s-z>.13){under=true;if(d.g<z){prev=z;continue;}}
    float a=z,b=prev;for(int k=0;k<5;k++){float m=(a+b)*.5;vec4 f=texture2D(dep,pic(at(m)));if((under?f.g:f.r)>=m)a=m;else b=m;}z=a;q=at(z);hit=z;break;}
   prev=z;if(z<=0.)break;}
- vec3 c=under?texture2D(back,pic(q)).rgb:texture2D(drawn,flat_.xy+clamp(q,.001,.999)*flat_.zw).rgb;gl_FragColor=vec4(c,hit);}`;
+ vec3 c=under?texture2D(back,lit>.5?flat_.xy+q*flat_.zw:pic(q)).rgb:texture2D(drawn,flat_.xy+clamp(q,.001,.999)*flat_.zw).rgb;gl_FragColor=vec4(c,hit);}`;
 const SHOW = `precision mediump float;varying vec2 p;uniform sampler2D seen;void main(){gl_FragColor=vec4(texture2D(seen,vec2(p.x,1.-p.y)).rgb,1.);}`;
 /* A flake at its own distance, hidden by whatever is nearer. */
-const FLAKE = `attribute vec4 f;attribute vec3 o;uniform vec2 view,size;uniform float zoom;varying float z,al,soft,hidden;
-void main(){z=o.x;al=f.w;soft=o.y;hidden=o.z;vec2 q=(f.xy-.5-view*(z-${FOCUS}))*zoom+.5;gl_Position=vec4(q.x*2.-1.,1.-q.y*2.,0.,1.);gl_PointSize=f.z*zoom;}`;
-const FLAKE_LOOK = `precision highp float;uniform sampler2D seen;uniform vec2 size;varying float z,al,soft,hidden;
-void main(){vec2 c=gl_PointCoord-.5;float r=length(c)*2.,core=soft>.5?.25:.45,a=r<core?mix(1.,.85,r/core):.85*max(0.,1.-(r-core)/(1.-core));
- if(hidden>.5){vec2 u=gl_FragCoord.xy/size;a*=smoothstep(-.05,.05,z-texture2D(seen,vec2(u.x,1.-u.y)).a);}gl_FragColor=vec4(vec3(.988,.98,.957)*a*al,a*al);}`;
+const FLAKE = `attribute vec4 f;attribute vec3 o;uniform vec2 view;uniform vec4 part;uniform float zoom;varying float z,al,soft,hidden;
+void main(){z=o.x;al=f.w;soft=o.y;hidden=o.z;vec2 q=((f.xy-part.xy)/part.zw-.5-view*(z-${FOCUS}))*zoom+.5;gl_Position=vec4(q.x*2.-1.,1.-q.y*2.,0.,1.);gl_PointSize=f.z*zoom;}`;
+const FLAKE_LOOK = `precision highp float;uniform sampler2D seen;uniform vec4 part;varying float z,al,soft,hidden;
+void main(){${FLAKE_SHAPE}
+ if(hidden>.5){vec2 u=gl_FragCoord.xy/part.zw;a*=smoothstep(-.05,.05,z-texture2D(seen,vec2(u.x,1.-u.y)).a);}gl_FragColor=vec4(vec3(.988,.98,.957)*a*al,a*al);}`;
 
-type Program = { program: WebGLProgram; at: (name: string) => WebGLUniformLocation | null };
-export type Peek = { draw: (g: CanvasRenderingContext2D, area: Box, view: PeekView, depthOfView: number, fine: number, flakes: Float32Array | null) => void; close: () => void };
+/* What is never seen from the front has to be lit like the rest where a motion is
+ * made of light: `behind` is that sheet, laid out like the canvas.
+ *
+ * `draw` says whether there was still a surface to draw on: a phone takes it
+ * away from a page that has been out of sight, and another has to be opened. */
+export type Peek = { draw: (g: CanvasRenderingContext2D, area: Box, view: PeekView, depthOfView: number, fine: number, flakes: Float32Array | null, behind?: HTMLCanvasElement | null) => boolean; close: () => void };
 
 export function openPeek(layers: PeekLayers): Peek | null {
   const canvas = document.createElement("canvas"), gl = canvas.getContext("webgl", { alpha: false, antialias: false, depth: false });
   if (!gl) return null;
-  const build = (vertex: string, fragment: string): Program => { const program = gl.createProgram()!; for (const [kind, source] of [[gl.VERTEX_SHADER, vertex], [gl.FRAGMENT_SHADER, fragment]] as const) { const shader = gl.createShader(kind)!; gl.shaderSource(shader, source); gl.compileShader(shader); if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(shader) ?? "shader"); gl.attachShader(program, shader); } gl.linkProgram(program); const known = new Map<string, WebGLUniformLocation | null>(); return { program, at: name => { if (!known.has(name)) known.set(name, gl.getUniformLocation(program, name)); return known.get(name)!; } }; };
-  const texture = (filter: number) => { const made = gl.createTexture()!; gl.bindTexture(gl.TEXTURE_2D, made); for (const key of [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER]) gl.texParameteri(gl.TEXTURE_2D, key, filter); for (const key of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T]) gl.texParameteri(gl.TEXTURE_2D, key, gl.CLAMP_TO_EDGE); return made; };
-  const look = build(QUAD, LOOK), show = build(QUAD, SHOW), flake = build(FLAKE, FLAKE_LOOK), drawn = texture(gl.LINEAR), back = texture(gl.LINEAR);
+  const look = buildProgram(gl, QUAD, LOOK), show = buildProgram(gl, QUAD, SHOW), flake = buildProgram(gl, FLAKE, FLAKE_LOOK), cover = makeQuad(gl), drawn = makeTexture(gl, gl.LINEAR), back = makeTexture(gl, gl.LINEAR);
   gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, layers.width, layers.height, 0, gl.RGBA, gl.UNSIGNED_BYTE, layers.back);
-  const dep = texture(gl.NEAREST); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, layers.width, layers.height, 0, gl.RGBA, gl.UNSIGNED_BYTE, layers.depth);
-  const seen = texture(gl.LINEAR), frame = gl.createFramebuffer(), quad = gl.createBuffer(), dots = gl.createBuffer(); let seenWidth = 0, seenHeight = 0;
-  gl.bindBuffer(gl.ARRAY_BUFFER, quad); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
+  const dep = makeTexture(gl, gl.NEAREST); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, layers.width, layers.height, 0, gl.RGBA, gl.UNSIGNED_BYTE, layers.depth);
+  const seen = makeTexture(gl, gl.LINEAR), frame = gl.createFramebuffer(), dots = gl.createBuffer(); let seenWidth = 0, seenHeight = 0, lit: WebGLTexture | null = null;
   const hold = (unit: number, held: WebGLTexture) => { gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D, held); };
-  const cover = (program: Program) => { gl.bindBuffer(gl.ARRAY_BUFFER, quad); const a = gl.getAttribLocation(program.program, "a"); gl.enableVertexAttribArray(a); gl.vertexAttribPointer(a, 2, gl.FLOAT, false, 0, 0); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); };
   return {
     /* `depthOfView` goes from 0, the flat picture exactly as it was, to 1. */
-    draw(g, area, eye, depthOfView, fine, flakes) {
-      if (gl.isContextLost()) return;
-      const side = g.canvas.width, x0 = Math.max(0, area.x), y0 = Math.max(0, area.y), x1 = Math.min(side, area.x + area.width), y1 = Math.min(side, area.y + area.height), w = x1 - x0, h = y1 - y0, wide = Math.round(w), high = Math.round(h), sw = Math.min(2160, Math.round(wide * fine)), sh = Math.min(2160, Math.round(high * fine));
-      const span = Math.sqrt(w * h), view = [eye.x * REACH * Math.min(1, span / w) * depthOfView, eye.y * REACH * Math.min(1, span / h) * depthOfView], zoom = 1 + (ZOOM - 1) * depthOfView;
-      if (canvas.width !== wide || canvas.height !== high) { canvas.width = wide; canvas.height = high; }
-      gl.disable(gl.BLEND); hold(0, drawn); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, g.canvas); hold(1, back); hold(2, dep); hold(3, seen);
+    draw(g, area, eye, depthOfView, fine, flakes, behind) {
+      if (gl.isContextLost()) return false;
+      if (depthOfView < 0.003 && !flakes) return true;
+      /* Whole pixels only, or the picture is softened by lying between them. */
+      const side = g.canvas.width, x0 = Math.ceil(Math.max(0, area.x) - 0.01), y0 = Math.ceil(Math.max(0, area.y) - 0.01), w = Math.floor(Math.min(side, area.x + area.width) + 0.01) - x0, h = Math.floor(Math.min(side, area.y + area.height) + 0.01) - y0, sw = Math.min(2160, Math.round(w * fine)), sh = Math.min(2160, Math.round(h * fine));
+      if (w < 2 || h < 2) return true;
+      const span = Math.sqrt(w * h), view = [eye.x * REACH * Math.min(1, span / w) * depthOfView, eye.y * REACH * Math.min(1, span / h) * depthOfView], zoom = 1 + (ZOOM - 1) * depthOfView, aside = Math.hypot(view[0] * layers.width * w / area.width, view[1] * layers.height * h / area.height);
+      if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
+      gl.disable(gl.BLEND); hold(0, drawn); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, g.canvas); if (behind) { hold(1, lit ??= makeTexture(gl, gl.LINEAR)); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, behind); } else hold(1, back); hold(2, dep); hold(3, seen);
       if (seenWidth !== sw || seenHeight !== sh) { seenWidth = sw; seenHeight = sh; gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, sw, sh, 0, gl.RGBA, gl.UNSIGNED_BYTE, null); gl.bindFramebuffer(gl.FRAMEBUFFER, frame); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, seen, 0); }
-      gl.bindTexture(gl.TEXTURE_2D, null); gl.bindFramebuffer(gl.FRAMEBUFFER, frame); gl.viewport(0, 0, sw, sh); gl.useProgram(look.program);
-      gl.uniform1i(look.at("drawn"), 0); gl.uniform1i(look.at("back"), 1); gl.uniform1i(look.at("dep"), 2); gl.uniform2f(look.at("view"), view[0], view[1]); gl.uniform1f(look.at("zoom"), zoom);
+      gl.bindTexture(gl.TEXTURE_2D, null); gl.bindFramebuffer(gl.FRAMEBUFFER, frame); gl.viewport(0, 0, sw, sh); look.use();
+      gl.uniform1i(look.at("drawn"), 0); gl.uniform1i(look.at("back"), 1); gl.uniform1f(look.at("lit"), behind ? 1 : 0); gl.uniform1i(look.at("dep"), 2); gl.uniform2f(look.at("view"), view[0], view[1]); gl.uniform1f(look.at("zoom"), zoom); gl.uniform1f(look.at("steps"), Math.max(26, Math.min(72, Math.ceil(aside * 1.9))));
       gl.uniform4f(look.at("flat_"), x0 / side, y0 / side, w / side, h / side); gl.uniform4f(look.at("whole"), (x0 - area.x) / area.width, (y0 - area.y) / area.height, w / area.width, h / area.height); cover(look);
       /* What was seen is kept top row first; the screen wants it last. */
-      gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, wide, high); hold(3, seen); gl.useProgram(show.program); gl.uniform1i(show.at("seen"), 3); cover(show);
+      gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, w, h); hold(3, seen); show.use(); gl.uniform1i(show.at("seen"), 3); cover(show);
       if (flakes?.length) {
-        const list = flakes.slice(); for (let i = 0; i < list.length; i += 7) { list[i] = (list[i] - x0) / w; list[i + 1] = (list[i + 1] - y0) / h; }
-        gl.useProgram(flake.program); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.uniform1i(flake.at("seen"), 3); gl.uniform2f(flake.at("view"), view[0], view[1]); gl.uniform2f(flake.at("size"), wide, high); gl.uniform1f(flake.at("zoom"), zoom);
-        gl.bindBuffer(gl.ARRAY_BUFFER, dots); gl.bufferData(gl.ARRAY_BUFFER, list, gl.DYNAMIC_DRAW);
-        for (const [name, count, offset] of [["f", 4, 0], ["o", 3, 16]] as const) { const a = gl.getAttribLocation(flake.program, name); gl.enableVertexAttribArray(a); gl.vertexAttribPointer(a, count, gl.FLOAT, false, 28, offset); }
-        gl.drawArrays(gl.POINTS, 0, list.length / 7);
+        flake.use(); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.uniform1i(flake.at("seen"), 3); gl.uniform2f(flake.at("view"), view[0], view[1]); gl.uniform4f(flake.at("part"), x0, y0, w, h); gl.uniform1f(flake.at("zoom"), zoom);
+        gl.bindBuffer(gl.ARRAY_BUFFER, dots); gl.bufferData(gl.ARRAY_BUFFER, flakes, gl.DYNAMIC_DRAW);
+        for (const [name, count, offset] of [["f", 4, 0], ["o", 3, 16]] as const) { const slot = flake.slot(name); gl.enableVertexAttribArray(slot); gl.vertexAttribPointer(slot, count, gl.FLOAT, false, 28, offset); }
+        gl.drawArrays(gl.POINTS, 0, flakes.length / 7);
       }
-      g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(canvas, x0, y0, w, h); g.restore();
+      g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(canvas, x0, y0); g.restore();
+      return true;
     },
     close() { gl.getExtension("WEBGL_lose_context")?.loseContext(); canvas.width = canvas.height = 1; },
   };

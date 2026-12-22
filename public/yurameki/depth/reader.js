@@ -7,7 +7,7 @@
  * a small copy so that it stays a wait of seconds. */
 const RUNTIME = "https://cdn.jsdelivr.net/npm/onnxruntime-web@1.31.1/dist/";
 const NAME = "model_q4f16.onnx", DATA_BYTES = 20200448;
-let session = null;
+let session = null, opening = null, newest = 0;
 
 async function fetchBytes(url, total, tell) {
   const response = await fetch(url);
@@ -25,7 +25,6 @@ async function fetchBytes(url, total, tell) {
 }
 
 async function open(tell) {
-  if (session) return;
   if (!self.ort) importScripts(RUNTIME + "ort.wasm.min.js");
   self.ort.env.wasm.wasmPaths = RUNTIME;
   self.ort.env.wasm.numThreads = 1;
@@ -82,7 +81,11 @@ async function read(picture) {
 
 self.onmessage = async ({ data: { id, picture } }) => {
   try {
-    await open((share) => self.postMessage({ id, share }));
+    /* A second picture may come while the reader is still being fetched: it
+     * waits for the same reader, and the first is no longer wanted. */
+    newest = id;
+    if (!session) await (opening ??= open((share) => self.postMessage({ id: newest, share })).finally(() => { opening = null; }));
+    if (id !== newest) { self.postMessage({ id, passed: true }); return; }
     self.postMessage({ id, share: 1 });
     const map = await read(picture);
     self.postMessage({ id, map }, [map.data.buffer]);

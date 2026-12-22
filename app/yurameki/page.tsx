@@ -10,7 +10,7 @@ export const metadata: Metadata = {
   // "%s | Maruti Lab" template from pushing that off the end.
   title: { absolute: "イラストを動かす｜GIF・MP4が作れるYURAMEKI" },
   description:
-    "イラストや写真の動かしたい場所だけを囲んで、呼吸・たなびき・灯り・波紋の動きをつけたり、雪を降らせたりできる無料のブラウザツール。画像は外部に送信せず、GIF・APNG・アニメーションWebP・MP4で書き出せます。登録不要。",
+    "イラストや写真の動かしたい場所だけを囲んで、呼吸・たなびき・灯り・波紋の動きをつけたり、雪や手鏡の光を加えたりできる無料のブラウザツール。画像は外部に送信せず、GIF・APNG・アニメーションWebP・MP4で書き出せます。登録不要。",
   keywords: [
     "イラストを動かす",
     "画像アニメーション",
