@@ -362,7 +362,7 @@ test("YURAMEKI is part of the site, not a frame in it", async () => {
 test("YURAMEKI says in plain words what it is", async () => {
   const studio = await (await render("/yurameki")).text();
   assert.match(studio, /<title>[^<]*イラストを動かす/, "the studio's title hides what it does");
-  for (const phrase of ["YURAMEKIについて", "動かす場所を囲む", "GIF", "MP4"]) {
+  for (const phrase of ["YURAMEKIについて", "動きを重ねる", "GIF", "MP4"]) {
     assert.ok(studio.includes(phrase), `the studio's guide lost "${phrase}"`);
   }
   const about = await (await render("/yurameki/about")).text();

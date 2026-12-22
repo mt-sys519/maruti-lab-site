@@ -9,7 +9,7 @@ import type { PeekLayers } from "./peek";
 import type { Spot } from "./stage";
 
 type Box = { x: number; y: number; width: number; height: number };
-export type MirrorPoint = { x: number; y: number; amplitude: number; stiffness: number; damping: number; radius: number; feather: number; whole: number; impact?: number; phaseOffset?: number; synced?: boolean; path?: Vec[] };
+export type MirrorPoint = { x: number; y: number; amplitude: number; stiffness: number; damping: number; radius: number; feather: number; whole: number; impact?: number; path?: Vec[] };
 export type Finger = { x: number; y: number; depth: number; hold: number; on: boolean };
 /* One trip, out and back, at the ordinary speed. */
 export const MIRROR_SECONDS = 6;
@@ -63,9 +63,10 @@ function wayOf(path: Vec[], layers: PeekLayers | null, area: Box): Way {
   return way;
 }
 
-export function spotsAt(points: MirrorPoint[], turn: number, layers: PeekLayers | null, area: Box, finger: Finger | null): Spot[] {
+/* `turns` says how many trips each light has made. */
+export function spotsAt(points: MirrorPoint[], turns: number[], layers: PeekLayers | null, area: Box, finger: Finger | null): Spot[] {
   return points.map((point, index) => {
-    const t = turn + (point.synced === false ? (point.phaseOffset ?? 0) / TAU : 0), a = t * TAU; let x: number, y: number, depth: number;
+    const t = turns[index], a = t * TAU; let x: number, y: number, depth: number;
     if (point.path && point.path.length > 1) {
       const way = wayOf(point.path, layers, area), share = way.closed ? ((t % 1) + 1) % 1 : 0.5 - 0.5 * Math.cos(a), at = share * (COUNT - 1), i = Math.min(COUNT - 2, Math.floor(at)), k = at - i;
       x = way.spots[i].x * (1 - k) + way.spots[i + 1].x * k; y = way.spots[i].y * (1 - k) + way.spots[i + 1].y * k; depth = way.depths[i] * (1 - k) + way.depths[i + 1] * k;

@@ -23,8 +23,11 @@ export function buildProgram(gl: WebGLRenderingContext, vertex: string, fragment
   };
 }
 
+/* Made on a unit that nothing is drawn from, or a new one would take the place
+ * of whatever had just been put up to be drawn. */
 export function makeTexture(gl: WebGLRenderingContext, filter: number) {
   const made = gl.createTexture()!;
+  gl.activeTexture(gl.TEXTURE7);
   gl.bindTexture(gl.TEXTURE_2D, made);
   for (const key of [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER]) gl.texParameteri(gl.TEXTURE_2D, key, filter);
   for (const key of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T]) gl.texParameteri(gl.TEXTURE_2D, key, gl.CLAMP_TO_EDGE);

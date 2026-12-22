@@ -13,7 +13,7 @@ type Layer = { at: number; seconds: number; flakes: number; radius: [number, num
 
 /* `at` is on the depth map's own scale, 0 the farthest thing and 1 the nearest;
  * past 1 nothing in the picture can hide it. `seconds` is one fall, top to
- * bottom, at the ordinary speed; each is a multiple of both loop lengths. */
+ * bottom, at the ordinary speed. */
 const LAYERS: Layer[] = [
   { at: 0.1, seconds: 40, flakes: 1150, radius: [1, 1.7], alpha: 0.6, sway: 5, soft: false },
   { at: 0.28, seconds: 32, flakes: 600, radius: [1.5, 2.4], alpha: 0.75, sway: 8, soft: false },
@@ -21,19 +21,25 @@ const LAYERS: Layer[] = [
   { at: 0.74, seconds: 16, flakes: 88, radius: [3.4, 5.2], alpha: 0.85, sway: 18, soft: true },
   { at: 1.2, seconds: 8, flakes: 13, radius: [6, 12], alpha: 0.5, sway: 26, soft: true },
 ];
-export const LOOP_SECONDS = 8, SHORT_LOOP_SECONDS = 4;
+export const LOOP_SECONDS = 8;
 const SOFT = 0.05, SIDE = 720;
 
 function seeded(seed: number) { let n = seed; return () => { n = (Math.imul(n, 1664525) + 1013904223) >>> 0; return n / 4294967296; }; }
-const fields = new Map<number, Chain[][]>();
-/* A chain is a queue of flakes on one path. When the loop ends each stands
- * exactly where the next one stood, so the seam cannot be seen. Twice the
- * ordinary number are made; the amount dial decides how many of them fall. */
+/* How many flakes follow one another down a path, so that by the end of the loop
+ * each stands exactly where the next one stood and the seam cannot be seen. In
+ * a loop of any length but the ordinary, falling is a little faster or slower
+ * for it; `snowStrain` says by how much at worst. */
+const queueOf = (layer: Layer, loop: number) => Math.max(1, Math.round(layer.seconds / loop));
+export const snowStrain = (loop: number) => Math.max(...LAYERS.map(layer => Math.abs(Math.log(queueOf(layer, loop) * loop / layer.seconds))));
+const fields = new Map<string, Chain[][]>();
+/* A chain is one such queue. Twice the ordinary number are made; the amount dial
+ * decides how many of them fall. */
 function fieldFor(loop: number) {
-  const known = fields.get(loop);
+  const key = LAYERS.map(layer => queueOf(layer, loop)).join(), known = fields.get(key);
   if (known) return known;
-  const random = seeded(7), field = LAYERS.map(layer => Array.from({ length: Math.ceil(layer.flakes * 2 * loop / layer.seconds) }, () => ({ x: random(), start: random(), radius: layer.radius[0] + (layer.radius[1] - layer.radius[0]) * random(), sway: layer.sway * (0.5 + random()), turn: random() * Math.PI * 2, waves: 1 + Math.floor(random() * 2), alpha: layer.alpha * (0.65 + 0.35 * random()) })));
-  fields.set(loop, field);
+  const random = seeded(7), field = LAYERS.map(layer => Array.from({ length: Math.ceil(layer.flakes * 2 / queueOf(layer, loop)) }, () => ({ x: random(), start: random(), radius: layer.radius[0] + (layer.radius[1] - layer.radius[0]) * random(), sway: layer.sway * (0.5 + random()), turn: random() * Math.PI * 2, waves: 1 + Math.floor(random() * 2), alpha: layer.alpha * (0.65 + 0.35 * random()) })));
+  if (fields.size > 3) fields.clear();
+  fields.set(key, field);
   return field;
 }
 
@@ -80,7 +86,7 @@ function masksFor(scene: SnowScene, side: number, area: Area) {
 /* Where one distance's flakes are. `turn` runs 0 to 1 over one loop, and all is
  * measured in the pixels of a canvas `side` across. */
 function eachFlake(index: number, side: number, turn: number, loop: number, dials: SnowDials, visit: (x: number, y: number, size: number, alpha: number) => void) {
-  const layer = LAYERS[index], unit = side / SIDE, slant = (dials.wind - 50) / 50 * side * 0.75, spread = side + 80 * unit + Math.abs(slant), left = -40 * unit - Math.max(0, slant), grow = 0.5 + dials.size / 100, per = layer.seconds / loop, chains = fieldFor(loop)[index], count = Math.round(chains.length * dials.amount / 100);
+  const layer = LAYERS[index], unit = side / SIDE, slant = (dials.wind - 50) / 50 * side * 0.75, spread = side + 80 * unit + Math.abs(slant), left = -40 * unit - Math.max(0, slant), grow = 0.5 + dials.size / 100, per = queueOf(layer, loop), chains = fieldFor(loop)[index], count = Math.round(chains.length * dials.amount / 100);
   for (let c = 0; c < count; c++) { const chain = chains[c], size = chain.radius * 2.7 * unit * grow;
     for (let i = 0; i < per; i++) { const fall = ((i + turn) / per + chain.start) % 1; visit(left + chain.x * spread + slant * fall + Math.sin(fall * Math.PI * 2 * chain.waves + chain.turn) * chain.sway * unit, -30 * unit + fall * (side + 60 * unit), size, chain.alpha); } }
 }
@@ -128,14 +134,17 @@ let worker: Worker | null = null, lastId = 0, resting: ReturnType<typeof setTime
  * back for the picture. Left alone for a while it is let go; it comes back from
  * the browser's own store in a moment. */
 function letRest() { clearTimeout(resting); resting = setTimeout(() => { worker?.terminate(); worker = null; }, REST_MS); }
+/* For someone who would rather not wait. */
+let quit: (() => void) | null = null;
+export function stopReading() { quit?.(); }
 export async function readDepth(image: HTMLImageElement, tell: (share: number) => void): Promise<DepthMap> {
   const longest = Math.max(image.naturalWidth, image.naturalHeight), k = Math.min(1, PICTURE_SIDE / longest), canvas = canvasOf(Math.max(2, Math.round(image.naturalWidth * k)), Math.max(2, Math.round(image.naturalHeight * k)));
   canvas.getContext("2d")!.drawImage(image, 0, 0, canvas.width, canvas.height);
   const picture = await createImageBitmap(canvas); clearTimeout(resting); canvas.width = canvas.height = 1; const id = ++lastId, reader = worker ??= new Worker("/yurameki/depth/reader.js");
   return new Promise((resolve, reject) => {
-    const stop = () => { reader.removeEventListener("message", hear); reader.removeEventListener("error", broken); if (id === lastId) letRest(); }, broken = () => { stop(); reader.terminate(); if (worker === reader) worker = null; reject(new Error("depth reader stopped")); };
+    const stop = () => { reader.removeEventListener("message", hear); reader.removeEventListener("error", broken); if (id === lastId) { quit = null; letRest(); } }, broken = () => { stop(); reader.terminate(); if (worker === reader) worker = null; reject(new Error("depth reader stopped")); };
     const hear = ({ data }: MessageEvent<{ id: number; share?: number; map?: DepthMap; failed?: boolean; passed?: boolean }>) => { if (data.id !== id) return; if (data.passed) { stop(); reject(new Error("another picture came")); } else if (data.map) { stop(); resolve(data.map); } else if (data.failed) broken(); else tell(data.share ?? 0); };
-    reader.addEventListener("message", hear); reader.addEventListener("error", broken); reader.postMessage({ id, picture }, [picture]);
+    reader.addEventListener("message", hear); reader.addEventListener("error", broken); quit = broken; reader.postMessage({ id, picture }, [picture]);
   });
 }
 

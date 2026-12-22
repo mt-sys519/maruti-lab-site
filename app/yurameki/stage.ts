@@ -16,7 +16,7 @@ export type Spot = { x: number; y: number; radius: number; depth: number; streng
 export type Stage = {
   warp: (g: CanvasRenderingContext2D, source: HTMLCanvasElement, net: Net) => void;
   snow: (g: CanvasRenderingContext2D, area: Box, map: DepthMap | null, flakes: Float32Array) => void;
-  shine: (g: CanvasRenderingContext2D, source: HTMLCanvasElement, area: Box, layers: PeekLayers | null, spots: Spot[], from: { x: number; y: number }, around: number, hidden?: boolean) => void;
+  shine: (g: CanvasRenderingContext2D, source: HTMLCanvasElement, area: Box, layers: PeekLayers | null, spots: Spot[], from: { x: number; y: number }, around: number, moving: boolean, hidden?: boolean) => void;
   lost: () => boolean;
   close: () => void;
 };
@@ -69,8 +69,9 @@ export function openStage(): Stage | null {
   const sized = (side: number) => { if (canvas.width !== side) canvas.width = canvas.height = side; gl.viewport(0, 0, side, side); };
   const lay = (g: CanvasRenderingContext2D) => { g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(canvas, 0, 0); g.restore(); };
   const stills: ({ of: HTMLCanvasElement; texture: WebGLTexture } | undefined)[] = [], behinds = new WeakMap<object, Uint8Array>(); let distances: { of: object | null; texture: WebGLTexture } | null = null, relief: { of: object | null; texture: WebGLTexture } | null = null, behind: { of: object; texture: WebGLTexture } | null = null, dots: WebGLBuffer | null = null, pinned: { net: Net; rest: WebGLBuffer; at: WebGLBuffer; order: WebGLBuffer } | null = null;
-  /* The picture itself never changes while it moves, so it is handed over once. */
-  const pictureOf = (source: HTMLCanvasElement, place = 0) => { const still = stills[place]; if (still?.of !== source) { const texture = still?.texture ?? makeTexture(gl, gl.LINEAR); hold(0, texture); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, source); stills[place] = { of: source, texture }; } else hold(0, still.texture); };
+  /* The picture itself never changes while it moves, so it is handed over once.
+   * One that something else has already moved is a new picture every time. */
+  const pictureOf = (source: HTMLCanvasElement, place = 0, moving = false) => { const still = stills[place]; if (moving || still?.of !== source) { const texture = still?.texture ?? makeTexture(gl, gl.LINEAR); hold(0, texture); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, source); stills[place] = { of: source, texture }; } else hold(0, still.texture); };
   return {
     warp(g, source, net) {
       sized(g.canvas.width); const look = program("net", NET, NET_LOOK); pictureOf(source); gl.disable(gl.BLEND);
@@ -87,8 +88,8 @@ export function openStage(): Stage | null {
       for (const [name, count, offset] of [["f", 4, 0], ["o", 3, 16]] as const) { const slot = look.slot(name); gl.enableVertexAttribArray(slot); gl.vertexAttribPointer(slot, count, gl.FLOAT, false, 28, offset); }
       gl.drawArrays(gl.POINTS, 0, flakes.length / 7); lay(g);
     },
-    shine(g, source, area, layers, spots, from, around, hidden) {
-      const side = g.canvas.width; sized(side); const look = program("shine", QUAD, SHINE), list = spots.slice(0, SPOTS); pictureOf(source, hidden ? 1 : 0); gl.disable(gl.BLEND);
+    shine(g, source, area, layers, spots, from, around, moving, hidden) {
+      const side = g.canvas.width; sized(side); const look = program("shine", QUAD, SHINE), list = spots.slice(0, SPOTS); pictureOf(source, hidden ? 1 : moving ? 2 : 0, moving); gl.disable(gl.BLEND);
       if (!relief || relief.of !== layers) { const texture = relief?.texture ?? makeTexture(gl, gl.LINEAR); hold(1, texture); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, layers?.width ?? 1, layers?.height ?? 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, layers?.relief ?? new Uint8Array([128, 128, 128, 128])); relief = { of: layers, texture }; } else hold(1, relief.texture);
       if (hidden && layers) {
         if (behind?.of !== layers) { let far = behinds.get(layers); if (!far) { far = new Uint8Array(layers.depth.length).fill(128); for (let i = 0; i < far.length; i += 4) far[i + 3] = layers.depth[i + 1]; behinds.set(layers, far); } const texture = behind?.texture ?? makeTexture(gl, gl.LINEAR); hold(2, texture); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, layers.width, layers.height, 0, gl.RGBA, gl.UNSIGNED_BYTE, far); behind = { of: layers, texture }; } else hold(2, behind.texture);

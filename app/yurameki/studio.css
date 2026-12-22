@@ -1,94 +1,105 @@
 /* The studio itself.
  *
- * One rule governs the layout: the picture stays where it is. Choosing a
- * motion, tracing, turning a dial and saving all happen in the panel under it
+ * One rule governs the layout: the picture stays where it is. Laying something
+ * over it, tracing, turning a dial and saving all happen in the panel under it
  * (beside it on a wide screen), and the panel is sized so that the two fit on
  * the screen together. Anything added here has to fit in the panel's height;
  * the picture is not to be pushed off to make room. */
-.yuramekiPage .ykStudio{--accent:var(--kokyu);--bar:50px;--panel:246px;--pic:min(100vw,calc(100svh - var(--bar) - var(--panel)));color:var(--sumi);background:var(--washi)}
-.yuramekiPage .ykStudio[data-effect="ripple"],.yuramekiPage .ykModes button[data-mode="ripple"]{--accent:var(--hamon)}
-.yuramekiPage .ykStudio[data-effect="light"],.yuramekiPage .ykModes button[data-mode="light"]{--accent:var(--akari)}
-.yuramekiPage .ykStudio[data-effect="flutter"],.yuramekiPage .ykModes button[data-mode="flutter"]{--accent:var(--tanabiki)}
-.yuramekiPage .ykModes button[data-mode="breath"]{--accent:var(--kokyu)}
-.yuramekiPage .ykStudio[data-effect="snow"],.yuramekiPage .ykModes button[data-mode="snow"]{--accent:#46678c}
-.yuramekiPage .ykStudio[data-effect="mirror"],.yuramekiPage .ykModes button[data-mode="mirror"]{--accent:#8c7434}
+.yuramekiPage .ykStudio{--bar:50px;--panel:246px;--pic:min(100vw,calc(100svh - var(--bar) - var(--panel)));color:var(--sumi);background:var(--washi)}
 .yuramekiPage .ykStudio button{border:0;background:none;padding:0;cursor:pointer;letter-spacing:.02em}
-.yuramekiPage .ykStudio button:disabled{opacity:.38;cursor:default}
+.yuramekiPage .ykStudio button:disabled{opacity:.34;cursor:default}
 .yuramekiPage .ykStudio input[type="file"]{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
 .yuramekiPage .ykStudio label:focus-within:has(input[type="file"]:focus-visible){outline:2px solid var(--beni);outline-offset:3px}
+.yuramekiPage .ykStudio svg{fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
 
-.yuramekiPage .ykHead{display:flex;align-items:center;gap:6px;height:var(--bar);padding:0 16px}
-.yuramekiPage .ykHead h1{flex:1;margin:0;font-family:"Yu Mincho","Hiragino Mincho ProN",serif;font-size:19px;font-weight:400;letter-spacing:.02em;line-height:1.3;white-space:nowrap}
+/* The bar */
+.yuramekiPage .ykHead{display:flex;align-items:center;gap:4px;height:var(--bar);padding:0 12px 0 6px}
+.yuramekiPage .ykHead h1{flex:1;margin:0;font-family:"Yu Mincho","Hiragino Mincho ProN",serif;font-weight:400;letter-spacing:.02em;line-height:1.3;white-space:nowrap}
 .yuramekiPage .ykHead h1 em{color:var(--beni-deep);font-style:normal}
-.yuramekiPage .ykName{flex:1;font-family:"Yu Mincho","Hiragino Mincho ProN",serif;font-size:16px;font-weight:500;letter-spacing:.2em}
-.yuramekiPage .ykStudio .ykBack{width:40px;height:44px;margin-left:-14px;font-size:27px;line-height:1;color:var(--sumi-soft)}
-.yuramekiPage .ykSwap{position:relative;padding:12px 0;font-size:13.5px;color:var(--sumi-soft);cursor:pointer}
+.yuramekiPage .ykStudio .ykBack{flex:none;width:36px;height:44px;font-size:27px;line-height:1;color:var(--sumi-soft)}
+.yuramekiPage .ykStudio .ykUndo{flex:none;display:flex;align-items:center;gap:4px;height:44px;padding:0 8px 0 4px;font-size:14px;font-weight:700}
+.yuramekiPage :is(.ykUndo,.ykPause) svg{width:20px;height:20px}
+.yuramekiPage .ykSwap{position:relative;margin-left:auto;padding:12px 6px;font-size:13px;color:var(--sumi-soft);white-space:nowrap;cursor:pointer}
+.yuramekiPage .ykStudio .ykPause{flex:none;width:44px;height:44px;display:grid;place-items:center;color:var(--sumi-soft)}
+.yuramekiPage .ykStudio .ykSave{flex:none;min-width:68px;height:38px;padding:0 14px;border-radius:7px;background:var(--beni);color:#fff;font-size:15px;font-weight:700}
+.yuramekiPage .ykStudio .ykSave.on{background:var(--washi-deep);color:var(--sumi)}
+.yuramekiPage .ykStudio[data-step="work"] .ykHead:not(:has(.ykSwap)) .ykPause{margin-left:auto}
 
+/* The picture */
 .yuramekiPage .ykFrame{position:relative;width:var(--pic);aspect-ratio:1;margin:0 auto;overflow:hidden;background:var(--washi-deep)}
 .yuramekiPage .ykFrame canvas{display:block;width:100%;height:100%;transform-origin:0 0;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
-.yuramekiPage .ykStudio :is(.ykUndo,.ykPause){flex:none;width:44px;height:44px;display:grid;place-items:center;color:var(--sumi-soft)}
-.yuramekiPage .ykStudio .ykUndo{margin-right:-10px;color:var(--sumi)}
-.yuramekiPage .ykStudio .ykUndo:disabled{opacity:.24}
-.yuramekiPage .ykStudio .ykPause{margin-right:4px}
-.yuramekiPage :is(.ykUndo,.ykPause) svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
 .yuramekiPage .ykStudio .ykWhole{position:absolute;right:8px;top:8px;height:38px;padding:0 14px;border-radius:19px;background:rgba(253,251,246,.9);font-size:13.5px;font-weight:700}
+.yuramekiPage .ykReading{position:absolute;inset:auto 0 0;height:4px;background:rgba(253,251,246,.55)}
+.yuramekiPage .ykReading i{display:block;height:100%;background:var(--beni);transition:width .2s}
+/* Reading takes as long as it takes and does not say how far it has come. The
+ * bar goes on creeping, so that it is seen to be alive. */
+.yuramekiPage .ykStudio i.ykCreep{width:96%;transition:none;animation:ykCreep 26s cubic-bezier(.12,.62,.3,1)}
+@keyframes ykCreep{from{width:4%}to{width:96%}}
 
+/* What can be laid over it */
 .yuramekiPage .ykPanel{min-width:0;padding:0 16px}
-.yuramekiPage .ykModes{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
-.yuramekiPage .ykModes button{min-width:0;text-align:center;font-size:13.5px;font-weight:700;line-height:1.3;color:var(--sumi-soft);white-space:nowrap}
-.yuramekiPage .ykModes img{display:block;width:100%;height:auto;margin-bottom:5px;border-radius:5px;opacity:.74}
-.yuramekiPage .ykModes button[aria-pressed="true"]{color:var(--accent)}
-.yuramekiPage .ykModes button[aria-pressed="true"] img{opacity:1;box-shadow:0 0 0 3px var(--accent)}
+.yuramekiPage .ykShelf{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin:0 -8px}
+.yuramekiPage .ykStudio .ykShelf button{min-width:0;padding:0;text-align:center;font-size:clamp(10.5px,3.1vw,13px);font-weight:700;line-height:17px;letter-spacing:-.02em;color:var(--sumi-soft);white-space:nowrap}
+.yuramekiPage .ykThumb{position:relative;display:block;margin-bottom:4px;border-radius:5px}
+.yuramekiPage .ykThumb img{display:block;width:100%;height:auto;border-radius:5px;opacity:.62}
+.yuramekiPage .ykLaid .ykThumb img,.yuramekiPage .ykShelf button[aria-pressed="true"] img{opacity:1}
+.yuramekiPage .ykThumb svg{position:absolute;right:-3px;top:-5px;width:18px;height:18px;padding:2px;border-radius:50%;background:var(--sumi);color:#fff;stroke-width:3.4;box-shadow:0 0 0 2px var(--washi)}
+.yuramekiPage .ykStudio .ykShelf button.ykLaid{color:var(--sumi)}
+.yuramekiPage .ykStudio .ykShelf button[aria-pressed="true"]{color:var(--beni)}
+.yuramekiPage .ykShelf button[aria-pressed="true"] .ykThumb{box-shadow:0 0 0 3px var(--beni)}
+.yuramekiPage .ykShelf button[aria-pressed="true"] .ykThumb svg{background:var(--beni)}
+
+/* Buttons and words used all over */
 .yuramekiPage .ykMain,.yuramekiPage .ykStudio button.ykMain{position:relative;display:flex;align-items:center;justify-content:center;width:100%;min-height:54px;border-radius:8px;background:var(--beni);color:#fff;font-size:18px;font-weight:700;letter-spacing:.05em;cursor:pointer}
-.yuramekiPage .ykStudio button.ykSave{background:var(--sumi)}
+.yuramekiPage .ykStudio button.ykDark{background:var(--sumi)}
 .yuramekiPage .ykNote{margin:0;text-align:center;font-size:13px;line-height:20px;color:var(--sumi-soft)}
 .yuramekiPage .ykStudio .ykText{min-height:36px;padding:0 2px;font-size:13.5px;font-weight:700;color:var(--sumi);white-space:nowrap}
-.yuramekiPage .ykLinks{display:flex;justify-content:center;gap:clamp(12px,5.6vw,26px);min-height:36px}
-.yuramekiPage .ykStudio .ykSwitch{display:inline-flex;align-items:center;gap:8px}
-.yuramekiPage .ykSwitch i{position:relative;width:36px;height:22px;border-radius:11px;background:rgba(33,30,26,.26);transition:background .18s}
-.yuramekiPage .ykSwitch i::after{content:"";position:absolute;left:3px;top:3px;width:16px;height:16px;border-radius:50%;background:#fff;transition:transform .18s}
-.yuramekiPage .ykSwitch[aria-checked="true"] i{background:var(--beni)}
-.yuramekiPage .ykSwitch[aria-checked="true"] i::after{transform:translateX(14px)}
-.yuramekiPage .ykAsk{margin:0;font-size:14.5px;font-weight:700;line-height:20px}
+.yuramekiPage .ykStudio .ykText[aria-pressed="true"]{color:var(--beni)}
+.yuramekiPage .ykStudio :is(.ykChips button,.ykPick button,.ykSoft,.ykGo){min-width:0;height:36px;border:1px solid var(--line);border-radius:7px;background:var(--kinari);font-size:13px;font-weight:700;letter-spacing:0;white-space:nowrap}
+.yuramekiPage .ykStudio :is(.ykChips,.ykPick,.ykRail) button[aria-pressed="true"]{border-color:var(--sumi);background:var(--sumi);color:var(--kinari)}
+.yuramekiPage .ykPick{flex:1;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(max-content,1fr);gap:5px}
+.yuramekiPage .ykPick button{padding:0 5px!important}
 
+/* The one that is held */
+.yuramekiPage .ykHeld{height:140px;padding-top:10px}
+.yuramekiPage .ykSpots{display:flex;align-items:center;gap:14px;height:36px}
+.yuramekiPage .ykSpots p{flex:1;margin:0;font-size:14px;font-weight:700}
+.yuramekiPage .ykRail{position:relative;flex:1;min-width:0;display:flex;gap:7px;overflow-x:auto;scrollbar-width:none;padding:2px 0}
+.yuramekiPage .ykStudio .ykRail button{flex:0 0 32px;height:32px;border:1px solid var(--line);border-radius:16px;background:var(--kinari);font-size:14px;font-weight:700}
+.yuramekiPage .ykStudio .ykRail .ykMore{flex:0 0 auto;padding:0 12px;border-style:dashed;border-color:var(--sumi-soft);background:none;font-size:13px}
+.yuramekiPage .ykChips{position:relative;display:flex;gap:6px;margin:8px -16px 0;padding:0 16px;overflow-x:auto;scrollbar-width:none}
+.yuramekiPage .ykStudio .ykChips button{flex:1 0 auto;padding:0 12px}
+.yuramekiPage :is(.ykRail,.ykChips)::-webkit-scrollbar{display:none}
+.yuramekiPage .ykDials{margin-top:4px}
+.yuramekiPage .ykDial:not(.on),.yuramekiPage .ykTiming:not(.on),.yuramekiPage .ykDialName,.yuramekiPage .ykDial output{display:none}
+.yuramekiPage .ykDialRow{display:grid;grid-template-columns:4.1em minmax(0,1fr) 4.1em;align-items:center;gap:8px;height:42px;font-size:13.5px;font-weight:700}
+.yuramekiPage .ykDialRow i{font-style:normal;white-space:nowrap}
+.yuramekiPage .ykDialRow i:last-child{text-align:right}
+.yuramekiPage .ykDialRow input{width:100%;height:42px;margin:0;accent-color:var(--sumi);touch-action:none}
+.yuramekiPage .ykTiming{display:flex;padding-top:3px}
+.yuramekiPage .ykIdle{margin:26px 0 0;text-align:center;font-size:13.5px;color:var(--sumi-soft)}
+.yuramekiPage .ykNoteRow{display:flex;align-items:center;justify-content:center;gap:14px;height:24px;margin-bottom:9px}
+.yuramekiPage .ykStudio .ykNoteRow .ykText{min-height:24px;text-decoration:underline;text-underline-offset:3px}
+.yuramekiPage .ykPlace{display:grid;justify-items:center;align-content:start;gap:6px;padding-top:2px}
+.yuramekiPage .ykPlace h2{margin:0;font-family:"Yu Mincho","Hiragino Mincho ProN",serif;font-size:21px;font-weight:500;letter-spacing:.02em;line-height:34px}
+.yuramekiPage .ykRow{display:flex;justify-content:center;gap:8px;min-height:36px;width:100%}
+.yuramekiPage .ykStudio :is(.ykSoft,.ykGo){padding:0 14px}
+.yuramekiPage .ykStudio .ykGo{flex:1.3;border-color:var(--beni);background:var(--beni);color:#fff}
+
+/* Saving */
+.yuramekiPage .ykSheet{display:grid;grid-template-columns:3.2em minmax(0,1fr);align-items:center;gap:7px 8px;padding-top:10px}
+.yuramekiPage .ykSheet>b{font-size:13px;font-weight:700}
+.yuramekiPage .ykSheet>:is(.ykOut,.ykMaking,.ykNote){grid-column:1/-1}
+.yuramekiPage .ykOut{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:10px;margin-top:3px}
+.yuramekiPage .ykMaking{position:relative;height:54px;margin-top:3px;border-radius:8px;overflow:hidden;background:var(--washi-deep)}
+.yuramekiPage .ykMaking i{position:absolute;inset:0 auto 0 0;background:rgba(200,57,42,.22);transition:width .2s}
+.yuramekiPage .ykMaking span{position:relative;display:grid;place-items:center;height:100%;font-size:15px;font-weight:700}
+
+/* The opening screen */
 .yuramekiPage .ykOpen{display:grid;gap:12px;padding:12px 0 18px}
 .yuramekiPage .ykOpen .ykMain{margin-top:2px}
 .yuramekiPage .ykOpen .ykText{justify-self:center;margin-top:-8px;text-decoration:underline;text-underline-offset:4px;color:var(--sumi-soft)}
 .yuramekiPage .ykDropWord{display:none}
-.yuramekiPage .ykPlace{display:grid;gap:9px;padding-top:11px}
-
-.yuramekiPage .ykBody{height:186px;padding-top:10px}
-.yuramekiPage .ykDone{display:grid;gap:6px}
-.yuramekiPage .ykOut{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:10px}
-.yuramekiPage .ykMaking{position:relative;height:54px;border-radius:8px;overflow:hidden;background:var(--washi-deep)}
-.yuramekiPage .ykMaking i{position:absolute;inset:0 auto 0 0;background:rgba(200,57,42,.22);transition:width .2s}
-/* Reading takes as long as it takes and does not say how far it has come. The
- * bar goes on creeping, so that it is seen to be alive. */
-.yuramekiPage .ykMaking i.ykCreep{width:96%;transition:none;animation:ykCreep 26s cubic-bezier(.12,.62,.3,1)}
-@keyframes ykCreep{from{width:4%}to{width:96%}}
-.yuramekiPage .ykMaking span{position:relative;display:grid;place-items:center;height:100%;font-size:15px;font-weight:700}
-.yuramekiPage .ykDial{display:block}
-.yuramekiPage .ykDialName{display:none}
-.yuramekiPage .ykDialRow{display:grid;grid-template-columns:4.1em minmax(0,1fr) 4.1em;align-items:center;gap:8px;height:44px;font-size:13.5px;font-weight:700}
-.yuramekiPage .ykDialRow i{font-style:normal;white-space:nowrap}
-.yuramekiPage .ykDialRow i:last-child{text-align:right}
-.yuramekiPage .ykDialRow input{width:100%;height:44px;margin:0;accent-color:var(--sumi);touch-action:none}
-.yuramekiPage .ykSpots{display:flex;align-items:center;gap:14px;height:36px}
-.yuramekiPage .ykRail{flex:1;min-width:0;display:flex;gap:7px;overflow-x:auto;scrollbar-width:none;padding:2px}
-.yuramekiPage .ykStudio .ykRail button{flex:0 0 32px;height:32px;border:1px solid var(--line);border-radius:50%;background:var(--kinari);font-size:14px;font-weight:700}
-.yuramekiPage .ykChips{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:6px}
-.yuramekiPage .ykStudio :is(.ykChips,.ykPair,.ykFour,.ykThree) button{min-width:0;height:38px;border:1px solid var(--line);border-radius:7px;background:var(--kinari);font-size:13px;font-weight:700;letter-spacing:0;white-space:nowrap}
-.yuramekiPage .ykStudio :is(.ykChips,.ykPair,.ykFour,.ykThree,.ykRail) button[aria-pressed="true"]{border-color:var(--sumi);background:var(--sumi);color:var(--kinari)}
-.yuramekiPage .ykDials{margin-top:6px}
-.yuramekiPage .ykDials .ykDial:not(.on),.yuramekiPage .ykDials .ykTiming:not(.on){display:none}
-.yuramekiPage .ykPair{display:grid;grid-template-columns:1fr 1fr;gap:6px}
-.yuramekiPage .ykFour{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
-.yuramekiPage .ykThree{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
-.yuramekiPage .ykSize{display:grid;gap:8px}
-.yuramekiPage .ykSize .ykNote{margin-top:4px}
-.yuramekiPage .ykTabs{display:grid;grid-template-columns:repeat(3,1fr);height:50px;margin:0 -16px;border-top:1px solid var(--line)}
-.yuramekiPage .ykStudio .ykTabs button{font-size:14px;font-weight:700;color:var(--sumi-soft)}
-.yuramekiPage .ykStudio .ykTabs button[aria-pressed="true"]{color:var(--beni);background:linear-gradient(var(--beni),var(--beni)) top/100% 3px no-repeat}
 
 .yuramekiPage .ykCare{margin:34px 18px 0;display:grid;gap:12px}
 .yuramekiPage .ykCare>div{margin:0;padding:14px 16px}
@@ -97,23 +108,30 @@
 /* Opening screen, narrow: the button to begin has to be on the first screen,
  * so the sample gives up height rather than pushing it down. */
 @media(max-width:900px){
+ .yuramekiPage .ykStudio[data-step="work"] .ykThumb{max-width:56px;margin-inline:auto}
  .yuramekiPage .ykStudio[data-step="open"] .ykHead{height:auto;padding:11px 16px 12px}
  .yuramekiPage .ykStudio[data-step="open"] .ykHead h1{font-size:min(29px,7.6vw)}
  .yuramekiPage .ykStudio[data-step="open"] .ykFrame{width:100%;aspect-ratio:auto;height:min(100vw,calc(100svh - 382px));min-height:190px}
  .yuramekiPage .ykStudio[data-step="open"] canvas{object-fit:cover;object-position:50% 22%;touch-action:auto}
- .yuramekiPage .ykStudio:not([data-step="open"]){display:flex;flex-direction:column;min-height:100svh}
- .yuramekiPage .ykStudio:not([data-step="open"]) .ykPanel{flex:1;display:flex;flex-direction:column}
- .yuramekiPage .ykTabs{margin-top:auto}
+ .yuramekiPage .ykStudio[data-step="work"]{display:flex;flex-direction:column;min-height:100svh}
+ .yuramekiPage .ykStudio[data-step="work"] .ykPanel{flex:1;width:100%;max-width:640px;margin:0 auto}
 }
-@media(max-width:430px){.yuramekiPage .ykName{font-size:15px;letter-spacing:.1em}}
-@media(max-width:350px){.yuramekiPage .ykStudio .ykName{width:0;min-width:0;overflow:hidden;opacity:0;white-space:nowrap}.yuramekiPage .ykStudio:not([data-step="open"]) .ykHead h1{font-size:16px}}
-@media(max-width:374px){.yuramekiPage .ykStudio .ykModes button{font-size:12px;letter-spacing:-.02em}.yuramekiPage .ykStudio :is(.ykChips) button{font-size:12px}.yuramekiPage .ykHead h1{font-size:17.5px}.yuramekiPage .ykSpots{gap:10px}}
+@media(max-width:350px){
+ .yuramekiPage .ykUndo span{display:none}
+ .yuramekiPage .ykStudio .ykSave{min-width:60px;padding:0 10px}
+ .yuramekiPage .ykStudio :is(.ykPick,.ykChips) button{font-size:12px}
+ .yuramekiPage .ykPick{gap:4px}
+ .yuramekiPage .ykPlace h2{font-size:19px}
+ .yuramekiPage .ykSpots{gap:10px}
+}
 
 @media(min-width:901px){
  .yuramekiPage .ykStudio{--pic:min(680px,54vw,calc(100svh - 128px));display:grid;grid-template-columns:var(--pic) minmax(0,520px);grid-template-rows:auto minmax(0,1fr);column-gap:clamp(36px,4.6vw,64px);justify-content:center;padding:26px 24px 34px}
  .yuramekiPage .ykFrame{grid-column:1;grid-row:1/3;margin:0}
  .yuramekiPage .ykHead{grid-column:2;grid-row:1;padding:0}
- .yuramekiPage .ykHead h1{font-size:27px}
+ .yuramekiPage .ykStudio .ykBack{margin-left:-10px}
+ .yuramekiPage .ykSwap{font-size:14px;padding:12px 10px}
+ .yuramekiPage .ykStudio .ykSave{min-width:92px;height:42px;font-size:16px}
  .yuramekiPage .ykPanel{grid-column:2;grid-row:2;padding:0;height:calc(var(--pic) - var(--bar));display:flex;flex-direction:column}
  .yuramekiPage .ykStudio[data-step="open"]{align-content:center}
  .yuramekiPage .ykStudio[data-step="open"] .ykHead{height:auto;padding-top:calc((var(--pic) - 540px)/2)}
@@ -122,26 +140,27 @@
  .yuramekiPage .ykStudio[data-step="open"] .ykPanel{height:auto}
  .yuramekiPage .ykOpen{gap:18px;padding-top:28px}
  .yuramekiPage .ykOpen .ykMain{min-height:72px;font-size:21px}
- .yuramekiPage .ykModes{gap:12px}
- .yuramekiPage .ykModes button{font-size:15px}
  .yuramekiPage .ykDropWord{display:inline}
  .yuramekiPage .ykNote{font-size:14px}
- .yuramekiPage .ykPlace{gap:16px;padding-top:26px}
- .yuramekiPage .ykTabs{order:-1;flex:none;margin:0;border-top:0;border-bottom:1px solid var(--line)}
- .yuramekiPage .ykStudio .ykTabs button{font-size:15px}
- .yuramekiPage .ykStudio .ykTabs button[aria-pressed="true"]{background-position:bottom}
- .yuramekiPage .ykBody{flex:1;height:auto;min-height:0;overflow-y:auto;padding:20px 4px 4px}
- .yuramekiPage .ykDone{gap:16px}
- .yuramekiPage .ykOut .ykMain,.yuramekiPage .ykMaking{min-height:62px}
+ .yuramekiPage .ykShelf{gap:10px;margin:0}
+ .yuramekiPage .ykStudio .ykShelf button{font-size:13.5px}
+ .yuramekiPage .ykStudio[data-step="work"] .ykShelf{order:-1;flex:none;padding:14px 3px 16px;border-bottom:1px solid var(--line)}
+ .yuramekiPage .ykHeld{flex:1;height:auto;min-height:0;overflow-y:auto;padding:16px 4px 4px 0}
+ .yuramekiPage .ykNoteRow{flex:none;height:34px}
  .yuramekiPage .ykChips{display:none}
- .yuramekiPage .ykDials{display:grid;margin-top:10px}
- .yuramekiPage .ykDials .ykDial:not(.on){display:block}
- .yuramekiPage .ykDials .ykTiming:not(.on),.yuramekiPage .ykTiming{display:grid;margin-top:12px}
- .yuramekiPage .ykDialName{display:flex;justify-content:space-between;font-size:14px;font-weight:700;line-height:20px}
- .yuramekiPage .ykDialName output{font-variant-numeric:tabular-nums;color:var(--sumi-soft)}
- .yuramekiPage .ykDialRow{height:32px;font-size:13px;font-weight:400;color:var(--sumi-soft)}
- .yuramekiPage .ykDialRow input{height:28px}
- .yuramekiPage .ykSize{gap:14px}
- .yuramekiPage .ykStudio :is(.ykPair,.ykFour,.ykThree) button{height:46px;font-size:14.5px}
+ .yuramekiPage .ykDials{margin-top:14px;display:grid;gap:2px}
+ .yuramekiPage .ykDial:not(.on),.yuramekiPage .ykDial{display:grid;grid-template-columns:5.6em minmax(0,1fr) 3.4em;align-items:center}
+ .yuramekiPage .ykDialName{display:block;font-size:14px;font-weight:700}
+ .yuramekiPage .ykDial output{display:block;text-align:right;font-size:13px;font-variant-numeric:tabular-nums;color:var(--sumi-soft)}
+ .yuramekiPage .ykDialRow{height:36px;font-size:13px;font-weight:400;color:var(--sumi-soft)}
+ .yuramekiPage .ykDialRow input{height:32px}
+ .yuramekiPage .ykTiming:not(.on),.yuramekiPage .ykTiming{display:grid;grid-template-columns:5.6em minmax(0,1fr);align-items:center;padding-top:6px}
+ .yuramekiPage .ykPlace{gap:18px;padding-top:24px}
+ .yuramekiPage .ykPlace h2{font-size:27px;line-height:40px}
+ .yuramekiPage .ykSheet{gap:14px 12px;padding-top:26px}
+ .yuramekiPage .ykSheet>b{font-size:14px}
+ .yuramekiPage .ykSheet .ykPick button{height:46px;font-size:14.5px}
+ .yuramekiPage .ykOut,.yuramekiPage .ykMaking{margin-top:12px}
+ .yuramekiPage .ykOut .ykMain,.yuramekiPage .ykMaking{min-height:62px}
  .yuramekiPage .ykCare{grid-template-columns:1fr 1fr;margin:20px clamp(20px,4vw,72px) 0}
 }
