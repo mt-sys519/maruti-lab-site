@@ -39,7 +39,7 @@ export default function YuramekiGuide() {
         <dl className="guideFacts">
           <div>
             <dt>動きの種類</dt>
-            <dd>呼吸・たなびき・灯り・波紋の4種類。範囲はいくつでも置けて、場所ごとに速さや深さを変えられます。</dd>
+            <dd>呼吸・たなびき・灯り・波紋・雪の5種類。範囲はいくつでも置けて、場所ごとに速さや深さを変えられます。雪は囲まなくても、絵の奥と手前に降ります。</dd>
           </div>
           <div>
             <dt>書き出せる形式</dt>

@@ -3,6 +3,12 @@
 /color-refine-app/models/*
   Cache-Control: public, max-age=31536000, immutable
 
+# YURAMEKI's snow reads distances with a 20MB model that never changes.
+/yurameki/depth/model_q4f16.onnx
+  Cache-Control: public, max-age=31536000, immutable
+/yurameki/depth/model_q4f16.onnx_data
+  Cache-Control: public, max-age=31536000, immutable
+
 # PICLEA: let phones keep the multi-MB fonts for a week.
 /piclea/fonts/*
   Cache-Control: public, max-age=604800

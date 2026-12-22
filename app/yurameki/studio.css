@@ -10,6 +10,7 @@
 .yuramekiPage .ykStudio[data-effect="light"],.yuramekiPage .ykModes button[data-mode="light"]{--accent:var(--akari)}
 .yuramekiPage .ykStudio[data-effect="flutter"],.yuramekiPage .ykModes button[data-mode="flutter"]{--accent:var(--tanabiki)}
 .yuramekiPage .ykModes button[data-mode="breath"]{--accent:var(--kokyu)}
+.yuramekiPage .ykStudio[data-effect="snow"],.yuramekiPage .ykModes button[data-mode="snow"]{--accent:#46678c}
 .yuramekiPage .ykStudio button{border:0;background:none;padding:0;cursor:pointer;letter-spacing:.02em}
 .yuramekiPage .ykStudio button:disabled{opacity:.38;cursor:default}
 .yuramekiPage .ykStudio input[type="file"]{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
@@ -29,8 +30,8 @@
 .yuramekiPage .ykStudio .ykWhole{position:absolute;right:8px;top:8px;height:38px;padding:0 14px;border-radius:19px;background:rgba(253,251,246,.9);font-size:13.5px;font-weight:700}
 
 .yuramekiPage .ykPanel{min-width:0;padding:0 16px}
-.yuramekiPage .ykModes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
-.yuramekiPage .ykModes button{min-width:0;text-align:center;font-size:14px;font-weight:700;line-height:1.3;color:var(--sumi-soft)}
+.yuramekiPage .ykModes{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px}
+.yuramekiPage .ykModes button{min-width:0;text-align:center;font-size:13.5px;font-weight:700;line-height:1.3;color:var(--sumi-soft);white-space:nowrap}
 .yuramekiPage .ykModes img{display:block;width:100%;height:auto;margin-bottom:5px;border-radius:5px;opacity:.74}
 .yuramekiPage .ykModes button[aria-pressed="true"]{color:var(--accent)}
 .yuramekiPage .ykModes button[aria-pressed="true"] img{opacity:1;box-shadow:0 0 0 3px var(--accent)}
@@ -91,7 +92,7 @@
  .yuramekiPage .ykStudio:not([data-step="open"]) .ykPanel{flex:1;display:flex;flex-direction:column}
  .yuramekiPage .ykTabs{margin-top:auto}
 }
-@media(max-width:374px){.yuramekiPage .ykStudio :is(.ykChips) button{font-size:12px}.yuramekiPage .ykHead h1{font-size:17.5px}.yuramekiPage .ykSpots{gap:10px}}
+@media(max-width:374px){.yuramekiPage .ykStudio .ykModes button{font-size:12px;letter-spacing:-.02em}.yuramekiPage .ykStudio :is(.ykChips) button{font-size:12px}.yuramekiPage .ykHead h1{font-size:17.5px}.yuramekiPage .ykSpots{gap:10px}}
 
 @media(min-width:901px){
  .yuramekiPage .ykStudio{--pic:min(680px,54vw,calc(100svh - 128px));display:grid;grid-template-columns:var(--pic) minmax(0,520px);grid-template-rows:auto minmax(0,1fr);column-gap:clamp(36px,4.6vw,64px);justify-content:center;padding:26px 24px 34px}
