@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import Script from "next/script";
 import "./globals.css";
+import { FreshLoad } from "./FreshLoad";
 import { VisitStamp } from "./VisitStamp";
 
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "https://marutilab.com";
@@ -50,6 +51,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
   return (
     <html lang="ja">
       <body>
+        <FreshLoad />
         {/* React 19 hoists these into <head> regardless of where they render - used for
             the "MarutiBit" wordmark (header + home hero), which switched from a serif
             fallback stack to Inter. The next/next/no-page-custom-font rule assumes the
