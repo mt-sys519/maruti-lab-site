@@ -26,8 +26,11 @@
 
 .yuramekiPage .ykFrame{position:relative;width:var(--pic);aspect-ratio:1;margin:0 auto;overflow:hidden;background:var(--washi-deep)}
 .yuramekiPage .ykFrame canvas{display:block;width:100%;height:100%;transform-origin:0 0;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
-.yuramekiPage .ykStudio .ykPause{width:44px;height:44px;margin-right:4px;display:grid;place-items:center;color:var(--sumi-soft)}
-.yuramekiPage .ykPause svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.yuramekiPage .ykStudio :is(.ykUndo,.ykPause){flex:none;width:44px;height:44px;display:grid;place-items:center;color:var(--sumi-soft)}
+.yuramekiPage .ykStudio .ykUndo{margin-right:-10px;color:var(--sumi)}
+.yuramekiPage .ykStudio .ykUndo:disabled{opacity:.24}
+.yuramekiPage .ykStudio .ykPause{margin-right:4px}
+.yuramekiPage :is(.ykUndo,.ykPause) svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
 .yuramekiPage .ykStudio .ykWhole{position:absolute;right:8px;top:8px;height:38px;padding:0 14px;border-radius:19px;background:rgba(253,251,246,.9);font-size:13.5px;font-weight:700}
 
 .yuramekiPage .ykPanel{min-width:0;padding:0 16px}
@@ -102,6 +105,8 @@
  .yuramekiPage .ykStudio:not([data-step="open"]) .ykPanel{flex:1;display:flex;flex-direction:column}
  .yuramekiPage .ykTabs{margin-top:auto}
 }
+@media(max-width:430px){.yuramekiPage .ykName{font-size:15px;letter-spacing:.1em}}
+@media(max-width:350px){.yuramekiPage .ykStudio .ykName{width:0;min-width:0;overflow:hidden;opacity:0;white-space:nowrap}.yuramekiPage .ykStudio:not([data-step="open"]) .ykHead h1{font-size:16px}}
 @media(max-width:374px){.yuramekiPage .ykStudio .ykModes button{font-size:12px;letter-spacing:-.02em}.yuramekiPage .ykStudio :is(.ykChips) button{font-size:12px}.yuramekiPage .ykHead h1{font-size:17.5px}.yuramekiPage .ykSpots{gap:10px}}
 
 @media(min-width:901px){
