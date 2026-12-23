@@ -23,8 +23,7 @@ export type Moment = {
   /* How many rounds a place has made, and how many the snow has. */
   turnOf: (kind: Kind, place: Place) => number; snowLoop?: number;
   gaze: Gaze; depth: number; fine: number;
-  /* How much the picture is enlarged while its depth is still being read. */
-  closeness?: number; finger?: Finger | null;
+  finger?: Finger | null;
 };
 export type Painter = { paint: (g: CanvasRenderingContext2D, moment: Moment) => void; ready: (layers: PeekLayers) => boolean; forget: () => void; close: () => void };
 
@@ -116,7 +115,7 @@ export function openPainter(): Painter {
   const ready = (layers: PeekLayers) => { if (peek?.layers === layers) return true; forget(); const screen = openPeek(layers); if (screen) peek = { layers, screen }; return Boolean(screen); };
   return {
     ready, forget,
-    paint(g, { image, source, scene, ground, turnOf, snowLoop = LOOP_SECONDS, gaze, depth, fine, closeness = 1, finger = null }) {
+    paint(g, { image, source, scene, ground, turnOf, snowLoop = LOOP_SECONDS, gaze, depth, fine, finger = null }) {
       const { breath, flutter, ripple, light, mirror, snow } = scene.layers, cover = scene.fit === "cover", side = g.canvas.width, area = image ? areaOf(image, cover, side) : null, bounds = image ? areaOf(image, cover, SIDE) : { x: 0, y: 0, width: SIDE, height: SIDE }, own = ground && ground.image === image ? ground : null;
       /* Light falls on the picture, not on the paper round it. */
       const inPicture = (work: () => void) => { g.save(); g.beginPath(); g.rect(bounds.x, bounds.y, bounds.width, bounds.height); g.clip(); work(); g.restore(); };
@@ -141,11 +140,7 @@ export function openPainter(): Painter {
         if (looking) flakes = list; else if (!onStage(stage => stage.snow(g, area, own.snow.open ? own.snow.map : null, list))) drawSnow(g, own.snow, area, turn, snowLoop, dials);
       }
       /* The motion is finished; now the eye moves. */
-      if (looking && area) { if (!looking.screen.draw(g, area, gaze, depth, fine, flakes, far?.g.canvas, closeness)) { looking.screen.close(); const screen = openPeek(looking.layers); peek = screen ? { layers: looking.layers, screen } : null; } }
-      else if (closeness > 1.0005 && area) {
-        const x = Math.max(0, area.x), y = Math.max(0, area.y), w = Math.min(side, area.x + area.width) - x, h = Math.min(side, area.y + area.height) - y, sw = w / closeness, sh = h / closeness;
-        g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.imageSmoothingQuality = "high"; g.drawImage(g.canvas, x + (w - sw) / 2, y + (h - sh) / 2, sw, sh, x, y, w, h); g.restore();
-      }
+      if (looking && area) { if (!looking.screen.draw(g, area, gaze, depth, fine, flakes, far?.g.canvas)) { looking.screen.close(); const screen = openPeek(looking.layers); peek = screen ? { layers: looking.layers, screen } : null; } }
     },
     close() { forget(); stage?.close(); stage = undefined; },
   };

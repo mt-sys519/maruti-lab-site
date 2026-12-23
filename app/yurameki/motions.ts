@@ -54,20 +54,14 @@ const POND: Place = { id: 1, x: 418, y: 355, amplitude: 2.6, stiffness: 42, damp
 /* Snow is not put anywhere in particular, so it has one place that never shows
  * and only carries the dials: how much, how large, which way the wind goes. */
 export const SNOWFALL: Place = { id: 1, x: 360, y: 360, amplitude: 50, stiffness: 48, damping: 62, radius: 90, feather: 12, outer: 0, whole: 50, speed: 50, phaseOffset: 0, impact: 50 };
-/* The light goes up the paper screen, just where the cat is looking, and down
- * again over the sleeve. */
-const GLINT: Place = { id: 1, x: 565, y: 310, amplitude: 34, stiffness: 30, damping: 62, radius: 74, feather: 14, outer: 0, whole: 16, speed: 50, phaseOffset: 0, impact: 28, path: ring(372, 208, 455, 176, 540, 250, 584, 372, 505, 505) };
+/* The light keeps to the empty doors, just out of the boy's reach. */
+const GLINT: Place = { id: 1, x: 300, y: 215, amplitude: 34, stiffness: 12, damping: 62, radius: 62, feather: 12, outer: 0, whole: 18, speed: 50, phaseOffset: 0, impact: 28, path: ring(214, 352, 232, 262, 282, 206, 352, 196, 336, 262) };
 
-/* The first picture shows what the studio is for: four quiet things at once in
- * one garden, and the eye moving in front of them. */
-const LANTERN: Place = { id: 1, x: 128, y: 350, amplitude: 30, stiffness: 78, damping: 74, radius: 66, feather: 34, outer: 0, whole: 20, speed: 36, phaseOffset: 0, lightAspect: 1.15, lightAngle: 0 };
-const VISITOR = region(1, ring(396, 372, 432, 330, 500, 322, 552, 356, 568, 452, 520, 520, 430, 508, 388, 446), { amplitude: 3.2, speed: 30, feather: 18, outer: 8 });
-const GARDEN_CAT = region(2, ring(150, 520, 196, 500, 232, 528, 236, 590, 200, 636, 146, 632, 128, 584), { amplitude: 2.6, speed: 38, feather: 14, outer: 4, phaseOffset: 2.2 });
-
+/* A sample shows its own motion and no other. */
 export type Sample = { image: string; depth: string; scene: Scene };
-const sample = (name: string, layers: Partial<Record<Kind, Place[]>>, look: Partial<Look> = {}): Sample => ({ image: `/yurameki/demo-${name}.webp`, depth: `/yurameki/demo-${name}-depth.png`, scene: { layers: { ...emptyLayers(), ...layers }, look: { ...FIRST_LOOK, ...look }, fit: "contain" } });
+const sample = (name: string, layers: Partial<Record<Kind, Place[]>>, look: Partial<Look> = {}): Sample => ({ image: `/yurameki/demo-${name}.webp`, depth: `/yurameki/demo-${name}-depth.png`, scene: { layers: { ...emptyLayers(), ...layers }, look: { ...NO_LOOK, ...look }, fit: "contain" } });
 export const SAMPLES: Record<Focus, Sample> = {
-  look: sample("snow", { snow: [SNOWFALL], light: [LANTERN], breath: [VISITOR, GARDEN_CAT] }),
+  look: sample("look", {}, FIRST_LOOK),
   snow: sample("snow", { snow: [SNOWFALL] }),
   breath: sample("breath", { breath: [WOMAN, CAT] }),
   flutter: sample("flutter", { flutter: [BLUE_KOI, RED_KOI] }),
@@ -133,7 +127,7 @@ export function newRegion(kind: Kind, polygon: Vec[], curve: boolean, before: Pl
 export function newSpot(kind: Kind, spot: Vec, path: Vec[] | undefined, before: Place[]): Place {
   const base = { id: newId(), ...(path ? middleOf(path) : spot), outer: 0, speed: paceOf(before), phaseOffset: later(before) }, first = before[0];
   if (kind === "light") return { ...base, amplitude: 34, stiffness: 72, damping: 64, radius: 142, feather: 30, whole: 18, lightAspect: 1, lightAngle: 0 };
-  if (kind === "mirror") return { ...base, amplitude: 34, stiffness: 30, damping: 62, radius: 74, feather: 14, whole: first?.whole ?? 16, impact: first?.impact ?? 28, path };
+  if (kind === "mirror") return { ...base, amplitude: 34, stiffness: 12, damping: 62, radius: 74, feather: 14, whole: first?.whole ?? 16, impact: first?.impact ?? 28, path };
   return { ...base, amplitude: 2.6, stiffness: 42, damping: 72, radius: 118, feather: 26, whole: 8, gap: first?.gap ?? 3.4, impact: 25 };
 }
 /* Drops that fall in turn are spread evenly over the time between two of them. */

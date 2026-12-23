@@ -3,12 +3,13 @@
  * with what may lie behind them, and works out which way each part faces. Runs
  * beside the page, on the device. */
 const SPREAD = 0.1; // a step in depth this large counts as an edge
+const EVEN = 4, RIM = 5; // how far about an edge is evened out, and how much round a thing goes with it
 
 function prepare(rgb, d, w, h) {
-  const n = w * h, long = Math.max(w, h), D = settle(rgb, d, w, h), relief = facing(D, w, h);
+  const n = w * h, long = Math.max(w, h), D = even(settle(rgb, d, w, h), w, h), relief = facing(D, w, h);
   /* To be moved, the drawn outline belongs to the thing it outlines. To be lit
    * it does not: that thin rim is still the floor. */
-  { const wide = most(D, w, h, 3); for (let i = 0; i < n; i++) if (wide[i] - D[i] > SPREAD) D[i] = wide[i]; }
+  { const wide = most(D, w, h, RIM), slim = least(D, w, h, RIM); for (let i = 0; i < n; i++) if (wide[i] - slim[i] > SPREAD) D[i] = wide[i]; }
   plates(D, w, h);
   const { back, behind } = scenery(rgb, D, w, h);
   /* The third number is the nearest thing within reach of each place and the
@@ -47,6 +48,22 @@ function settle(rgb, d, w, h) {
     for (const i of band) was[i] = D[i];
   }
   return D;
+}
+
+/* An edge that runs in and out from one point to the next would drag crumbs of
+ * the scenery along with the thing in front, and leave dots of its outline
+ * behind. Every place by an edge goes with the greater part of those about it. */
+function even(D, w, h) {
+  const n = w * h, r = EVEN, side = 2 * r + 1, near = new Float32Array(side * side), hi = most(D, w, h, r), lo = least(D, w, h, r), band = []; let was = D.slice(), now = D.slice();
+  for (let i = 0; i < n; i++) if (hi[i] - lo[i] > SPREAD) band.push(i);
+  for (let pass = 0; pass < 3; pass++) {
+    for (const i of band) { const x = i % w, y = (i / w) | 0; let k = 0; for (let v = Math.max(-r, -y); v <= r && y + v < h; v++) for (let u = Math.max(-r, -x); u <= r && x + u < w; u++) near[k++] = was[i + v * w + u]; now[i] = nth(near, k, k >> 1); }
+    for (const i of band) was[i] = now[i];
+  }
+  /* What was cut away and is more than a crumb is a tip, and is put back. */
+  const cut = new Float32Array(n); for (const i of band) if (D[i] - now[i] > SPREAD * 0.7) cut[i] = 1;
+  const core = least(cut, w, h, 1), whole = most(core, w, h, 3); for (const i of band) if (cut[i] && whole[i] > 0) now[i] = D[i];
+  return now;
 }
 
 /* The value that would stand at `want` if the first `count` were in order. */
@@ -95,7 +112,7 @@ function scenery(rgb, D, w, h) {
   }
   /* The scenery is folded over the edge like a mirror: it keeps its grain,
    * where a blur would leave a smear. */
-  let fill = new Float32Array(n * 3), behind = D.slice(); const hole = new Uint8Array(n), holes = [], clear = 5;
+  let fill = new Float32Array(n * 3), behind = D.slice(); const hole = new Uint8Array(n), holes = [], clear = 9;
   for (let i = 0; i < n; i++) { fill[i * 3] = rgb[i * 4]; fill[i * 3 + 1] = rgb[i * 4 + 1]; fill[i * 3 + 2] = rgb[i * 4 + 2]; if (from[i] >= 0 && dist[i] > 0) { hole[i] = 1; holes.push(i); } }
   for (const i of holes) {
     const s = from[i], x = i % w, y = (i / w) | 0, sx = s % w, sy = (s / w) | 0, len = Math.max(1, dist[i]), ux = (sx - x) / len, uy = (sy - y) / len; let best = s;
@@ -153,7 +170,26 @@ function plates(D, w, h) {
   /* A piece that also holds things far behind it has leaked out through a soft
    * edge, and is let be. */
   const flat = new Map(); for (const [, list] of groups) { const set = new Set(list), share = stands(l => set.has(l)), total = new Uint32Array(256); for (const l of list) bins.get(l).forEach((v, k) => total[k] += v); const m = middle(total); if (share > 0.7 && m - level(total, 0.04) < 0.36) for (const l of list) flat.set(l, m); }
-  if (flat.size) for (let i = 0; i < n; i++) { const m = flat.get(label[i]); if (m !== undefined) D[i] = m + (D[i] - m) * FLAT; }
+  if (!flat.size) return;
+  const held = new Float32Array(n).fill(-1);
+  for (let i = 0; i < n; i++) { const m = flat.get(label[i]); if (m !== undefined) { D[i] = m + (D[i] - m) * FLAT; held[i] = m; } }
+  tips(D, held, w, h);
+}
+
+/* An ear, a ribbon's end or a tuft of hair is often read as lying somewhere
+ * between its owner and the scenery, and would be pulled out long as the eye
+ * moves. A small thing that touches a figure, and stands well clear of what is
+ * behind, belongs to it. */
+function tips(D, held, w, h) {
+  const n = w * h, far = least(D, w, h, Math.round(Math.max(w, h) / 32)), seen = new Uint8Array(n), stack = new Int32Array(n), near4 = [1, -1, w, -w], small = n * 0.0035;
+  for (let i = 0; i < n; i++) {
+    if (seen[i] || held[i] >= 0 || D[i] - far[i] < SPREAD) continue;
+    let top = 0, size = 0, touch = 0, drop = 0, level = 0, floor = 0, owner = 0; const list = []; seen[i] = 1; stack[top++] = i;
+    while (top) { const c = stack[--top], x = c % w; size++; level += D[c]; floor += far[c]; if (size <= small) list.push(c); for (let k = 0; k < 4; k++) { const o = near4[k], j = c + o; if (j < 0 || j >= n || (o === 1 && x === w - 1) || (o === -1 && x === 0)) continue; if (held[j] >= 0) { touch++; owner += held[j]; continue; } if (D[j] - far[j] < SPREAD) { drop++; continue; } if (!seen[j]) { seen[j] = 1; stack[top++] = j; } } }
+    if (size > small || !touch) continue;
+    owner /= touch; level /= size; floor /= size;
+    if (touch > drop * 0.15 && (level - floor) / Math.max(0.01, owner - floor) > 0.3) for (const c of list) D[c] = owner;
+  }
 }
 
 /* Running mean over a square, both ways in one pass each. */
