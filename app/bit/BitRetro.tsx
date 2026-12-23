@@ -3,7 +3,8 @@ import { RetroCart } from "./retro/RetroCart";
 
 // The RETRO series on the MarutiBit page: its own world (the dark bar, cream stock with a
 // halftone, the handheld's type), set in right under the hero. The newest cartridge is
-// the one shown; the rest of the series waits on the shelf beside it as blank cartridges.
+// the one shown; the rest of the series stands on the shelf beside it, with a blank
+// cartridge for what is still to come.
 // The same block closes a LabNote about a cartridge (given its id) and sits under the
 // home page's hero, so the series is visible from the front door too.
 // Styles are in retro/retro.css, under .rtBit.
@@ -33,8 +34,14 @@ export function BitRetro({ id }: { id?: string } = {}) {
             PLAY ▶
           </a>
         </div>
-        <div className="rtBitShelf" aria-hidden="true">
-          <RetroCart soon="COMING SOON" />
+        <div className="rtBitShelf">
+          {retroGames
+            .filter((cart) => cart.id !== game.id)
+            .map((cart) => (
+              <a key={cart.id} className="rtBitCart" href={cart.href} aria-label={`${cart.name}で遊ぶ`}>
+                <RetroCart label={cart.label} alt={`${cart.name} のカートリッジ`} />
+              </a>
+            ))}
           <RetroCart soon="COMING SOON" />
         </div>
       </div>

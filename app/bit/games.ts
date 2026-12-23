@@ -52,6 +52,15 @@ export type BitGameId = (typeof bitGames)[number]["id"];
 // cartridge is shown first, above the rest.
 export const retroGames = [
   {
+    id: "nighttowngo",
+    serial: "RETRO 02",
+    name: "NIGHT TOWN GO",
+    kind: "夜の町の連打ゲーム",
+    href: "/bit/nighttowngo",
+    label: "/bit/retro/nighttowngo-label.jpg",
+    description: "町に灯りをともし、花火を打ち上げ、流れ星を撮って、夜汽車の屋根から大ジャンプ。",
+  },
+  {
     id: "hyperprop",
     serial: "RETRO 01",
     name: "HYPER PROP",
@@ -67,4 +76,4 @@ export const retroGames = [
 // sticker that is on everything says nothing. Whatever is named here - a mini
 // game or a RETRO cartridge - wears the sticker, and nothing else does; the
 // next release moves it by changing this one word.
-export const newestRelease: string = "billiards";
+export const newestRelease: string = "nighttowngo";

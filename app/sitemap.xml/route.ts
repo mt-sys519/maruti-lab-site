@@ -43,6 +43,7 @@ const pages = [
   "/bit/airhockey",
   "/bit/billiards",
   "/bit/hyperprop",
+  "/bit/nighttowngo",
   "/blog",
   "/about",
   "/privacy",

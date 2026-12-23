@@ -16,11 +16,11 @@
 /* ---- the bar ---- */
 .rtBar { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 16px; background: #1d1a26; color: #cfc9e2; }
 .rtLogo { display: flex; align-items: baseline; gap: 8px; min-width: 0; }
-.rtHome { font-family: var(--dot); font-size: 11px; letter-spacing: .12em; color: #948db0; text-decoration: none; white-space: nowrap; }
+.rtHome { font-family: var(--dot); word-spacing: -.18em; font-size: 11px; letter-spacing: .12em; color: #948db0; text-decoration: none; white-space: nowrap; }
 .rtHome:hover { color: var(--shell); }
-.rtLogo strong { font-family: var(--px); font-size: 14px; letter-spacing: .08em; color: var(--shell); font-weight: 400; }
+.rtLogo strong { font-family: var(--px); word-spacing: -.5em; font-size: 14px; letter-spacing: .08em; color: var(--shell); font-weight: 400; }
 .rtLogo i { display: inline-block; width: 26px; height: 5px; margin-left: 2px; vertical-align: 3px; background: linear-gradient(var(--red) 0 2px, transparent 2px 3px, var(--teal) 3px 5px); }
-.rtRight { display: flex; align-items: center; gap: 10px; font-family: var(--px); font-size: 8px; letter-spacing: .1em; color: #948db0; white-space: nowrap; }
+.rtRight { display: flex; align-items: center; gap: 10px; font-family: var(--px); word-spacing: -.5em; font-size: 8px; letter-spacing: .1em; color: #948db0; white-space: nowrap; }
 .rtLang { display: inline-flex; border: 2px solid #4b4660; border-radius: 4px; overflow: hidden; }
 .rtLang button { border: 0; padding: 5px 7px; font: inherit; font-size: 8px; letter-spacing: .1em; color: #948db0; background: transparent; cursor: pointer; }
 .rtLang button[aria-pressed="true"] { background: var(--shell); color: var(--ink); }
@@ -34,21 +34,21 @@
 .rtStage { display: flex; flex-direction: column; align-items: center; }
 .rtSide { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: start; gap: 12px 18px; width: min(100vw - 20px, 460px); padding: 6px 0 26px; }
 /* the cartridge's number and name, over both it and its data */
-.rtSideTitle { grid-column: 1 / -1; margin: 0; font-family: var(--px); font-size: 11px; line-height: 1.6; letter-spacing: .1em; color: var(--ink); }
+.rtSideTitle { grid-column: 1 / -1; margin: 0; font-family: var(--px); word-spacing: -.5em; font-size: 11px; line-height: 1.6; letter-spacing: .1em; color: var(--ink); }
 .rtSideTitle span { margin-left: 1.2em; }
 /* beside the cartridge, unframed: its number and name, then the data a magazine ran */
 .rtInfo { min-width: 0; }
 .rtSpec { margin: 0; }
 .rtSpec div { padding: 4px 0; }
 .rtSpec div + div { border-top: 1px dashed #0000002a; }
-.rtSpec dt { font-family: var(--px); font-size: 7px; letter-spacing: .08em; color: var(--red); margin-bottom: 3px; }
-.rtSpec dd { margin: 0; font-size: 13px; line-height: 1.35; color: var(--ink); }
+.rtSpec dt { font-family: var(--px); word-spacing: -.5em; font-size: 7px; letter-spacing: .08em; color: var(--red); margin-bottom: 3px; }
+.rtSpec dd { word-spacing: -.18em; margin: 0; font-size: 13px; line-height: 1.35; color: var(--ink); }
 /* the X share, in the page's own type and ink rather than the mini games' grey pill */
 .rtShare { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
-.rtShare button { padding: 7px 10px; border: 2px solid var(--ink); border-radius: 4px; background: transparent; color: var(--ink); font-family: var(--px); font-size: 8px; letter-spacing: .1em; }
+.rtShare button { padding: 7px 10px; border: 2px solid var(--ink); border-radius: 4px; background: transparent; color: var(--ink); font-family: var(--px); word-spacing: -.5em; font-size: 8px; letter-spacing: .1em; }
 .rtShare button:hover, .rtShare button:focus-visible { background: var(--ink); color: var(--shell); }
-.rtPage[lang="ja"] .rtSpec dt { font-family: var(--dot); font-size: 11px; letter-spacing: 0; }
-.rtPage[lang="en"] .rtSpec dd { font-family: var(--px); font-size: 8px; line-height: 1.7; }
+.rtPage[lang="ja"] .rtSpec dt { font-family: var(--dot); word-spacing: -.18em; font-size: 11px; letter-spacing: 0; }
+.rtPage[lang="en"] .rtSpec dd { font-family: var(--px); word-spacing: -.5em; font-size: 8px; line-height: 1.7; }
 @media (min-width: 820px) {
   .rtStage { flex-direction: row; justify-content: center; align-items: center; gap: 30px; padding-right: 20px; }
   .rtSide { width: auto; padding: 0; }
@@ -67,37 +67,37 @@
 .rtCartLabel { position: relative; aspect-ratio: 1; border-radius: 4px; overflow: hidden; background: var(--shell); box-shadow: 0 0 0 2px #0003, 0 1px 0 2px #fff2;
   display: flex; flex-direction: column; align-items: center; justify-content: center; }
 .rtCartLabel img { width: 100%; height: 100%; display: block; }
-.rtCartArrow { position: absolute; left: 0; right: 7px; bottom: 13px; text-align: center; font-family: var(--px); font-size: 9px; color: #0006; }
+.rtCartArrow { position: absolute; left: 0; right: 7px; bottom: 13px; text-align: center; font-family: var(--px); word-spacing: -.5em; font-size: 9px; color: #0006; }
 .rtCartBlank .rtCartLabel { background: #d8d2c0; }
-.rtCartQ { font-family: var(--px); font-size: 22px; color: #0003; }
-.rtCartSoon { position: absolute; bottom: 10px; font-family: var(--px); font-size: 8px; color: #0005; }
+.rtCartQ { font-family: var(--px); word-spacing: -.5em; font-size: 22px; color: #0003; }
+.rtCartSoon { position: absolute; bottom: 10px; font-family: var(--px); word-spacing: -.5em; font-size: 8px; color: #0005; }
 
 /* ---- the back of the box ---- */
 .rtBack { max-width: 980px; margin: 0 10px 14px; background: var(--slateD); color: var(--shell); border: 3px solid var(--ink); border-radius: 10px; padding: 20px; }
 @media (min-width: 1000px) { .rtBack { margin: 0 auto 14px; } }
-.rtBack h1 { font-family: var(--px); font-size: 16px; line-height: 1.5; margin: 0 0 4px; color: #fff; font-weight: 400; letter-spacing: .04em; }
-.rtKind { margin: 0 0 12px; font-size: 13px; color: #cbc4e2; }
-.rtLead { font-size: 15px; line-height: 1.75; margin: 0 0 6px; }
-.rtGoal { font-size: 13px; line-height: 1.7; margin: 0 0 14px; color: #cbc4e2; }
+.rtBack h1 { font-family: var(--px); word-spacing: -.5em; font-size: 16px; line-height: 1.5; margin: 0 0 4px; color: #fff; font-weight: 400; letter-spacing: .04em; }
+.rtKind { word-spacing: -.1em; margin: 0 0 12px; font-size: 13px; color: #cbc4e2; }
+.rtLead { word-spacing: -.1em; font-size: 15px; line-height: 1.75; margin: 0 0 6px; }
+.rtGoal { word-spacing: -.1em; font-size: 13px; line-height: 1.7; margin: 0 0 14px; color: #cbc4e2; }
 .rtFeat { display: flex; gap: 6px; flex-wrap: wrap; margin: 0 0 16px; padding: 0; list-style: none; }
-.rtFeat li { font-family: var(--px); font-size: 8px; line-height: 1; padding: 6px 7px; background: var(--shell); color: var(--slateD); border-radius: 3px; }
+.rtFeat li { font-family: var(--px); word-spacing: -.5em; font-size: 8px; line-height: 1; padding: 6px 7px; background: var(--shell); color: var(--slateD); border-radius: 3px; }
 .rtShots { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .rtShots img { width: 100%; height: auto; display: block; border: 2px solid var(--ink); image-rendering: pixelated; }
 .rtHow { margin: 16px 0 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 8px; }
-.rtHow li { background: #ffffff12; border-radius: 5px; padding: 9px 11px; font-size: 14px; line-height: 1.55; }
-.rtCare { margin: 12px 0 0; font-size: 12px; line-height: 1.7; color: #cbc4e2; }
-.rtCare::before { content: "!"; display: inline-block; width: 15px; height: 15px; margin-right: 7px; border-radius: 50%; background: var(--gold); color: #1d1a2e; font-family: var(--px); font-size: 8px; line-height: 15px; text-align: center; vertical-align: 1px; }
-.rtHow b { display: block; font-family: var(--px); font-size: 8px; font-weight: 400; color: var(--gold); margin-bottom: 5px; letter-spacing: .08em; }
+.rtHow li { word-spacing: -.1em; background: #ffffff12; border-radius: 5px; padding: 9px 11px; font-size: 14px; line-height: 1.55; }
+.rtCare { word-spacing: -.1em; margin: 12px 0 0; font-size: 12px; line-height: 1.7; color: #cbc4e2; }
+.rtCare::before { content: "!"; display: inline-block; width: 15px; height: 15px; margin-right: 7px; border-radius: 50%; background: var(--gold); color: #1d1a2e; font-family: var(--px); word-spacing: -.5em; font-size: 8px; line-height: 15px; text-align: center; vertical-align: 1px; }
+.rtHow b { display: block; font-family: var(--px); word-spacing: -.5em; font-size: 8px; font-weight: 400; color: var(--gold); margin-bottom: 5px; letter-spacing: .08em; }
 
 /* ---- the shelf of the series: the same cartridge, scaled whole ---- */
 .rtShelf { max-width: 980px; margin: 0 auto; padding: 18px 16px 40px; }
-.rtShelf h2 { font-family: var(--px); font-size: 9px; font-weight: 400; letter-spacing: .14em; color: var(--slate); margin: 0 0 14px; }
+.rtShelf h2 { font-family: var(--px); word-spacing: -.5em; font-size: 9px; font-weight: 400; letter-spacing: .14em; color: var(--slate); margin: 0 0 14px; }
 .rtRow { display: flex; gap: 18px; overflow-x: auto; padding: 0 6px 10px 0; }
 .rtRow .rtCart { zoom: .73; }
 
 /* ---- foot ---- */
 .rtFoot { display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: center; justify-content: space-between; padding: 18px 16px 26px; background: #1d1a26; color: #948db0;
-  font-family: var(--px); font-size: 8px; letter-spacing: .08em; }
+  font-family: var(--px); word-spacing: -.5em; font-size: 8px; letter-spacing: .08em; }
 .rtFoot nav { display: flex; flex-wrap: wrap; gap: 8px 14px; }
 .rtFoot a { color: #cfc9e2; text-decoration: none; }
 .rtFoot a:hover { color: #fff; }
@@ -105,21 +105,21 @@
 /* ---- the series on the MarutiBit page (BitRetro), under its hero ---- */
 .rtPage.rtBit { min-height: 0; }
 .rtBitBar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 18px; padding: 13px max(clamp(20px, 6vw, 90px), calc((100% - 1280px) / 2)); background: #1d1a26; box-shadow: 0 4px 0 var(--red), 0 7px 0 var(--teal); }
-.rtBitBrand { margin: 0; font-family: var(--px); font-size: 10px; letter-spacing: .1em; color: #948db0; }
+.rtBitBrand { margin: 0; font-family: var(--px); word-spacing: -.5em; font-size: 10px; letter-spacing: .1em; color: #948db0; }
 .rtBitBrand b { margin-left: 8px; font-weight: 400; font-size: 16px; color: var(--shell); }
-.rtBitNote { margin: 0; font-size: 12px; color: #cfc9e2; }
+.rtBitNote { word-spacing: -.18em; margin: 0; font-size: 12px; color: #cfc9e2; }
 .rtBitBody { display: flex; flex-wrap: wrap; align-items: center; gap: 26px clamp(26px, 4vw, 60px); padding: clamp(34px, 4vw, 56px) max(clamp(20px, 6vw, 90px), calc((100% - 1280px) / 2)) clamp(38px, 4.4vw, 62px); }
 .rtBitCart { flex: 0 0 auto; display: block; text-decoration: none; transition: transform .14s ease; }
 .rtBitCart:hover, .rtBitCart:focus-visible { transform: translate(-2px, -4px); outline: 0; }
 .rtBitInfo { flex: 1 1 260px; min-width: 0; max-width: 470px; }
-.rtBitSerial { display: flex; align-items: center; gap: 10px; margin: 0; font-family: var(--px); font-size: 10px; letter-spacing: .12em; color: var(--slate); }
+.rtBitSerial { display: flex; align-items: center; gap: 10px; margin: 0; font-family: var(--px); word-spacing: -.5em; font-size: 10px; letter-spacing: .12em; color: var(--slate); }
 .rtBitSerial span { padding: 4px 6px 3px; background: var(--red); color: #fff; font-size: 8px; }
-.rtBitInfo h2 { margin: 16px 0 0; font-family: var(--px); font-weight: 400; font-size: clamp(24px, 3vw, 36px); line-height: 1.25; color: var(--ink); text-shadow: 3px 3px 0 var(--red); }
-.rtBitKind { margin: 14px 0 0; font-size: 18px; color: var(--ink); }
-.rtBitText { margin: 10px 0 0; font-size: 14px; line-height: 1.85; color: #4b465e; }
-.rtBitPlay { display: inline-flex; align-items: center; min-height: 46px; margin-top: 22px; padding: 0 24px; background: var(--red); border: 3px solid var(--ink); box-shadow: 5px 5px 0 var(--ink); color: #fff; font-family: var(--px); font-size: 12px; letter-spacing: .1em; text-decoration: none; transition: transform .14s ease, box-shadow .14s ease; }
+.rtBitInfo h2 { margin: 16px 0 0; font-family: var(--px); word-spacing: -.5em; font-weight: 400; font-size: clamp(24px, 3vw, 36px); line-height: 1.25; color: var(--ink); text-shadow: 3px 3px 0 var(--red); }
+.rtBitKind { word-spacing: -.18em; margin: 14px 0 0; font-size: 18px; color: var(--ink); }
+.rtBitText { word-spacing: -.18em; margin: 10px 0 0; font-size: 14px; line-height: 1.85; color: #4b465e; }
+.rtBitPlay { display: inline-flex; align-items: center; min-height: 46px; margin-top: 22px; padding: 0 24px; background: var(--red); border: 3px solid var(--ink); box-shadow: 5px 5px 0 var(--ink); color: #fff; font-family: var(--px); word-spacing: -.5em; font-size: 12px; letter-spacing: .1em; text-decoration: none; transition: transform .14s ease, box-shadow .14s ease; }
 .rtBitPlay:hover, .rtBitPlay:focus-visible { transform: translate(-2px, -2px); box-shadow: 7px 7px 0 var(--ink); outline: 0; }
-/* the rest of the series still to come, as blank cartridges on the far side */
+/* the rest of the series on the far side; on a phone only the ones there are to play */
 .rtBitShelf { display: flex; gap: 16px; margin-left: auto; }
 .rtBitShelf .rtCart { zoom: .62; }
-@media (max-width: 900px) { .rtBitShelf { display: none; } }
+@media (max-width: 900px) { .rtBitShelf { margin-left: 0; } .rtBitShelf .rtCartBlank { display: none; } }

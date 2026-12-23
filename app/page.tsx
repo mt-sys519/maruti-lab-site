@@ -29,12 +29,13 @@ function Dev({ d }: { d?: string }) {
 }
 
 const square: Record<string, string> = { mixpop: "mixpop-v2", neonbreak: "neonbreak-v3", hyperprop: "hyperprop-v2" };
-const shadow: Record<string, string> = { airhockey: "#2bb3a3", billiards: "#f6c445", hyperprop: "#f29bbb", aogane: "#1d6fa5" };
+const shadow: Record<string, string> = { airhockey: "#2bb3a3", billiards: "#f6c445", hyperprop: "#f29bbb", nighttowngo: "#6f63d9", aogane: "#1d6fa5" };
 // The podium's one-liners where the catalog's description is too long for it.
 const podiumCopy: Record<string, string> = {
   airhockey: "ゲームセンターのエアホッケーを、指一本で。",
   billiards: "7フィートの台で、ナインボール。",
   hyperprop: "ペダルを連打して、湖の向こうへ。",
+  nighttowngo: "灯して、打ち上げて、夜汽車から跳ぶ。",
 };
 
 const games: Item[] = [
@@ -59,6 +60,7 @@ const apps = [
 
 // Newest first; the top one also dates the page's "last updated".
 const news = [
+  { date: "2026-12-23", text: "RETRO の2本目、NIGHT TOWN GO を公開" },
   { date: "2026-12-06", text: "トップページを、遊ばれた・使われた順のランキングに" },
   { date: "2026-12-06", text: "INPUT RAIN にランキング" },
   { date: "2026-12-05", text: "FILMEA の台紙に正方形と4:5" },

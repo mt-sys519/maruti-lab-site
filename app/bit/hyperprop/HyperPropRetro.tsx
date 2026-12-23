@@ -5,6 +5,7 @@ import { HyperPropGame } from "../HyperPropGame";
 import { RetroBar, RetroFooter } from "../retro/RetroBar";
 import { WorkNotes } from "../../blog/NoteWork";
 import { RetroCart } from "../retro/RetroCart";
+import { RetroShelf } from "../retro/RetroShelf";
 import { useRetroLang } from "../retro/retroLang";
 import { ShareButton } from "../shared/ShareButton";
 import { XShareButton } from "../shared/XShareButton";
@@ -37,7 +38,6 @@ const TEXT = {
     shots: ["6面、スフィンクスの上を飛ぶところ", "8面、夜の街で吊り荷の下をくぐるところ"],
     label: "HYPER PROP のカートリッジ",
     share: "MarutiBit RETRO 01「HYPER PROP」\n高台を走って、飛び乗って、漕いで空へ。ペダル連打の人力飛行ゲーム",
-    soon: "COMING SOON",
   },
   en: {
     kind: "A human-powered flight game",
@@ -60,7 +60,6 @@ const TEXT = {
     shots: ["Stage 6, flying over the Sphinx", "Stage 8, under a hanging girder in the city at night"],
     label: "The HYPER PROP cartridge",
     share: "MarutiBit RETRO 01 \"HYPER PROP\"\nRun, jump aboard, pedal into the air. A human-powered flight game about drumming the pedals.",
-    soon: "COMING SOON",
   },
 } as const;
 
@@ -121,14 +120,7 @@ export function HyperPropRetro() {
         <p className="rtCare">{t.care}</p>
       </section>
 
-      <section className="rtShelf">
-        <h2>RETRO SERIES</h2>
-        <div className="rtRow">
-          <RetroCart label={LABEL} alt={t.label} />
-          <RetroCart soon={t.soon} />
-          <RetroCart soon={t.soon} />
-        </div>
-      </section>
+      <RetroShelf here="hyperprop" lang={lang} />
 
       <HyperPropGuide />
       <PrAds kind="a8" />

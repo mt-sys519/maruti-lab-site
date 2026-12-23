@@ -186,10 +186,18 @@ const retroCopy: Record<string, { serial: string; name: string; kind: string; li
     serial: "RETRO 01",
     name: "HYPER PROP",
     kind: "HUMAN-POWERED FLIGHT",
-    line: "その指で、空を飛べ。 Pedal into the sky.",
+    line: "その指で、空を飛べ。Pedal into the sky.",
     label: "/bit/retro/hyperprop-label.jpg",
     // no stage count: stages get added, and a picture cannot be updated with them
     spec: [["GENRE", "FLIGHT ACTION"], ["PLAYERS", "1"], ["SYSTEM", "MB-01 RETRO"], ["PRICE", "FREE"]],
+  },
+  nighttowngo: {
+    serial: "RETRO 02",
+    name: "NIGHT TOWN GO",
+    kind: "FOUR EVENTS IN ONE NIGHT",
+    line: "その指で、夜を灯せ。Light up the night.",
+    label: "/bit/retro/nighttowngo-label.jpg",
+    spec: [["GENRE", "RAPID-TAP ACTION"], ["PLAYERS", "1"], ["SYSTEM", "MB-01 RETRO"], ["PRICE", "FREE"]],
   },
 };
 
