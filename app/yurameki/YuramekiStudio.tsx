@@ -12,15 +12,16 @@
  * depth needs nobody to show it anything. */
 
 import { sendUsage } from "@/lib/sendUsage";
-import { type CSSProperties, ChangeEvent, PointerEvent as ReactPointerEvent, useCallback, useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
+import { type CSSProperties, ChangeEvent, Fragment, PointerEvent as ReactPointerEvent, useCallback, useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import YuramekiGuide from "./YuramekiGuide";
 import { makeFile, typeOf } from "./film";
-import { type Grip, drawGuides, gripAt, within } from "./guides";
+import { type Grip, drawCentre, drawGuides, gripAt, within } from "./guides";
+import { type Lens, type LookKey, type LookWay, FIRST_LOOK, LENS_KEYS, WAYS, depthOf, gazeAt, lensOf, lookDials, lookRound, spanOf } from "./look";
 import { SIDE, type Vec } from "./mesh";
 import { type Finger, nearness, traceToPath } from "./mirror";
-import { type Focus, type Kind, type Place, type Scene, DIALS, FIRST_LOOK, KINDS, NAMES, PROMPTS, SAMPLES, SHARED, SHELF, SNOWFALL, addPlace, borrow, depthOf, emptyScene, inStep, inside, isRegion, isTraced, isUsed, keepStep, lookRound, moveKnot, needsDepth, newRegion, newSpot, reframe, roundOf, scaleOf, shapeOf } from "./motions";
+import { type Focus, type Kind, type Place, type Scene, DIALS, KINDS, NAMES, PROMPTS, SAMPLES, SHARED, SHELF, SNOWFALL, addPlace, borrow, emptyScene, inStep, inside, isRegion, isTraced, isUsed, keepStep, moveKnot, needsDepth, newRegion, newSpot, reframe, roundOf, scaleOf, shapeOf } from "./motions";
 import { type Ground, type Painter, openPainter } from "./paint";
-import { type LookWay, gazeAt, makeLayers } from "./peek";
+import { makeLayers, seenAt } from "./peek";
 import { type Framing, type Shape, SHAPES, areaOf, blank, cutOf, frameOf, holds, layOut, movedBy, ratioFor, sameFrame } from "./picture";
 import { depthFromPicture, readDepth, sceneFrom, stopReading } from "./snow";
 import { type FileKind, keyOf, planFile } from "./timing";
@@ -39,9 +40,6 @@ type Moment = { scene: Scene; focus: Focus; selected: number | null };
 
 const FORMATS: { kind: FileKind; name: string; note: string }[] = [{ kind: "mp4", name: "MP4", note: "SNSに上げるならこれ" }, { kind: "gif", name: "GIF", note: "どこでも動く画像" }, { kind: "apng", name: "APNG", note: "色がきれい。ファイルは大きめ" }, { kind: "webp", name: "WebP", note: "軽くてきれい。使えない投稿先もある" }];
 const SIZES = [[512, "軽い"], [720, "標準"], [1080, "高画質"]] as const;
-const WAYS: [LookWay, string][] = [["side", "左右"], ["up", "上下"], ["round", "ぐるっと"], ["dolly", "寄って引く"]];
-type LookDial = { key: "depth" | "speed"; name: string; lo: string; hi: string; min: number; max: number };
-const LOOK_DIALS: LookDial[] = [{ key: "depth", name: "深さ", lo: "浅い", hi: "深い", min: 0, max: 100 }, { key: "speed", name: "速さ", lo: "ゆっくり", hi: "はやい", min: 10, max: 200 }];
 
 const pad = (n: number) => String(n).padStart(2, "0");
 function datedName(file: FileKind) { const d = new Date(); return `yurameki-${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}-${pad(d.getHours())}${pad(d.getMinutes())}${pad(d.getSeconds())}.${file}`; }
@@ -71,8 +69,8 @@ export default function YuramekiStudio() {
   const imageRef = useRef<HTMLImageElement | null>(null), sourceRef = useRef<{ image: HTMLImageElement | null; frame: Framing; side: number; canvas: HTMLCanvasElement } | null>(null), painterRef = useRef<Painter | null>(null), groundRef = useRef<Ground | null>(null), readingRef = useRef<{ image: HTMLImageElement } | null>(null), refusedRef = useRef(false);
   const sceneRef = useRef<Scene>(SAMPLES.look.scene), clocksRef = useRef(new Map<string, number>()), historyRef = useRef<Moment[]>([]), turnRef = useRef<{ was: Moment | null; held: boolean; at: number }>({ was: null, held: false, at: 0 }), revisionRef = useRef(0), liftedRef = useRef<{ way: LookWay; snow: Place[] }>({ way: FIRST_LOOK.way, snow: [SNOWFALL] }), readyRef = useRef<ReadyFile | null>(null);
   const draftRef = useRef<Vec[]>([]), strokeRef = useRef(false), tapRef = useRef<{ x: number; y: number; at: number } | null>(null), dragRef = useRef<(Grip & { x: number; y: number; fromX: number; fromY: number; started: boolean }) | null>(null), heldRef = useRef(new Map<number, Vec>()), pinchRef = useRef<{ distance: number; x: number; y: number } | null>(null), viewRef = useRef({ k: 1, x: 0, y: 0 }), slideRef = useRef<{ fingers: Map<number, Vec>; from: Framing; at: Vec; gap: number; started: boolean } | null>(null), wheeledRef = useRef(0);
-  const eyeRef = useRef({ x: 0, y: 0, push: 0, toX: 0, toY: 0, restX: 0, restY: 0, restPush: 0, free: 1, clock: 0, depth: 0, aim: 0, rise: 0 }), grabRef = useRef<{ x: number; y: number; fromX: number; fromY: number; span: number; at: number; lastX: number; lastY: number; vx: number; vy: number } | null>(null), fingerRef = useRef<Finger & { toX: number; toY: number }>({ x: 0, y: 0, toX: 0, toY: 0, depth: 0.5, hold: 0, on: false });
-  const flashRef = useRef(0), seenRef = useRef(true), scrollingRef = useRef(false), exportingRef = useRef(false), paceRef = useRef({ level: 0, slow: 16, count: 0 }), shownRef = useRef<unknown[]>([]), dragDepthRef = useRef(0);
+  const eyeRef = useRef({ x: 0, y: 0, push: 0, toX: 0, toY: 0, toPush: 0, restX: 0, restY: 0, restPush: 0, free: 1, clock: 0, depth: 0, aim: 0, rise: 0 }), lensRef = useRef<Lens | null>(null), aimRef = useRef<{ x: number; y: number; moved: boolean } | null>(null), grabRef = useRef<{ x: number; y: number; fromX: number; fromY: number; span: number; at: number; lastX: number; lastY: number; vx: number; vy: number } | null>(null), fingerRef = useRef<Finger & { toX: number; toY: number }>({ x: 0, y: 0, toX: 0, toY: 0, depth: 0.5, hold: 0, on: false });
+  const flashRef = useRef(0), seenRef = useRef(true), scrollingRef = useRef(false), exportingRef = useRef(false), paceRef = useRef({ level: 0, slow: 16, count: 0 }), shownRef = useRef<unknown[]>([]), dragDepthRef = useRef(0), wideRef = useRef(1);
   const [scene, setScene] = useState<Scene>(SAMPLES.look.scene), [focus, setFocus] = useState<Focus>("look"), [selected, setSelected] = useState<number | null>(null), [step, setStep] = useState<"open" | "work">("open"), [placing, setPlacing] = useState<Placing>(null), [shaping, setShaping] = useState(false), [aside, setAside] = useState<"frame" | "save" | null>(null), [draft, setDraft] = useState<Vec[]>([]), [curve, setCurve] = useState(true), [dialOn, setDialOn] = useState(""), [sliding, setSliding] = useState(false), [auto, setAuto] = useState(true), [zoomed, setZoomed] = useState(false);
   const [sample, setSample] = useState<Focus | null>("look"), [reading, setReading] = useState<Reading>("none"), [share, setShare] = useState(0), [status, setStatus] = useState(""), [historySize, setHistorySize] = useState(0), [file, setFile] = useState<FileKind>("mp4"), [size, setSize] = useState<512 | 720 | 1080>(720), [exporting, setExporting] = useState(false), [progress, setProgress] = useState(0), [ready, setReady] = useState<ReadyFile | null>(null), [isDragging, setIsDragging] = useState(false), [own, setOwn] = useState(1);
   const shareable = useSyncExternalStore(noSubscription, canShareFiles, () => true);
@@ -85,8 +83,10 @@ export default function YuramekiStudio() {
    * picture, so while they are up the picture lies flat. They step aside while a
    * dial is being turned, because what the dial did is under them. */
   const lying = step === "work" && !aside && (placing !== null || shaping), marked = lying && !sliding;
-  const uiRef = useRef({ focus, selected, lying, marked, shaping, auto, step, placing, aside });
-  useEffect(() => { uiRef.current = { focus, selected: chosen?.id ?? null, lying, marked, shaping, auto, step, placing, aside }; });
+  /* While the middle is being chosen, a finger on the picture means that. */
+  const aiming = step === "work" && !aside && !placing && focus === "look" && scene.look.way !== "none" && dialOn === "centre";
+  const uiRef = useRef({ focus, selected, lying, marked, aiming, shaping, auto, step, placing, aside });
+  useEffect(() => { wideRef.current = Math.max(1, spanOf(scene.look)); uiRef.current = { focus, selected: chosen?.id ?? null, lying, marked, aiming, shaping, auto, step, placing, aside }; });
 
   const painter = useCallback(() => painterRef.current ??= openPainter(), []);
   useEffect(() => () => { painterRef.current?.close(); painterRef.current = null; readingRef.current = null; }, []);
@@ -105,7 +105,7 @@ export default function YuramekiStudio() {
   const settle = () => { clearDraft(); setPlacing(null); };
 
   /* Depth ------------------------------------------------------------------- */
-  const restartEye = useCallback((fresh: boolean) => { const eye = eyeRef.current; Object.assign(eye, { restX: eye.x, restY: eye.y, restPush: eye.push, free: 0, clock: 0 }); if (fresh) Object.assign(eye, { x: 0, y: 0, push: 0, toX: 0, toY: 0, restX: 0, restY: 0, restPush: 0, free: 1, depth: 0, aim: 0, rise: 0 }); }, []);
+  const restartEye = useCallback((fresh: boolean) => { const eye = eyeRef.current; Object.assign(eye, { restX: eye.x, restY: eye.y, restPush: eye.push, free: 0, clock: 0 }); if (fresh) lensRef.current = aimRef.current = null; if (fresh) Object.assign(eye, { x: 0, y: 0, push: 0, toX: 0, toY: 0, toPush: 0, restX: 0, restY: 0, restPush: 0, free: 1, depth: 0, aim: 0, rise: 0 }); }, []);
   const readGround = useCallback(async (image: HTMLImageElement, depthUrl: string | null) => {
     if (readingRef.current?.image === image) return;
     const work = { image }; readingRef.current = work; painter().forget(); setShare(depthUrl ? 1 : 0); setReading("reading");
@@ -169,10 +169,15 @@ export default function YuramekiStudio() {
     const side = level ? SIDE : Math.min(1080, Math.max(SIDE, Math.ceil(wide * (window.devicePixelRatio || 1) / 60) * 60)); if (canvas.width !== side) canvas.width = canvas.height = side;
     const known = sourceRef.current; if (!known || known.image !== image || known.frame !== frame || known.side !== side) { sourceRef.current = { image, frame, side, canvas: image ? layOut(image, frame, side, true) : blank(side) }; if (known) known.canvas.width = known.canvas.height = 1; }
     const g = canvas.getContext("2d")!; g.setTransform(side / SIDE, 0, 0, side / SIDE, 0, 0);
-    painter().paint(g, { image, source: sourceRef.current!.canvas, scene: now, ground: groundRef.current, turnOf: (of, place) => clocksRef.current.get(keyOf(of, place.id)) ?? 0, gaze: eye, depth: eye.depth, fine: level > 1 ? 0.75 : level ? 1 : Math.max(1, Math.min(2, (touch ? 1080 : 1440) / side)), finger: fingerRef.current });
-    if (ui.focus === "look" || ui.step !== "work") return;
+    painter().paint(g, { image, source: sourceRef.current!.canvas, scene: now, ground: groundRef.current, turnOf: (of, place) => clocksRef.current.get(keyOf(of, place.id)) ?? 0, gaze: eye, lens: lensRef.current, depth: eye.depth, fine: level > 1 ? 0.75 : level ? 1 : Math.max(1, Math.min(2, (touch ? 1080 : 1440) / side)), finger: fingerRef.current });
+    if (ui.step !== "work") return;
+    const unit = (touch ? 375 / Math.max(200, wide) : 1) / viewRef.current.k;
+    if (ui.focus === "look") {
+      const lens = lensRef.current, strength = ui.aiming ? 1 : now.look.at && now.look.way !== "none" ? ease(flashRef.current / 0.7) : 0; if (!strength || !image) return;
+      const area = areaOf(image, frame, SIDE), at = aimRef.current?.moved ? now.look.at : lens; if (at) drawCentre(g, { x: area.x + at.x * area.width, y: area.y + at.y * area.height }, unit, touch, strength); return;
+    }
     const strength = ui.marked ? 1 : ease(flashRef.current / 0.7); if (!strength) return;
-    drawGuides(g, { kind: ui.focus, frame: frameOf(image, frame, SIDE), places: now.layers[ui.focus], selected: ui.placing ? null : ui.selected, draft: draftRef.current.length ? { line: draftRef.current, drawing: strokeRef.current } : null, unit: (touch ? 375 / Math.max(200, wide) : 1) / viewRef.current.k, touch, handles: ui.marked && ui.shaping, strength });
+    drawGuides(g, { kind: ui.focus, frame: frameOf(image, frame, SIDE), places: now.layers[ui.focus], selected: ui.placing ? null : ui.selected, draft: draftRef.current.length ? { line: draftRef.current, drawing: strokeRef.current } : null, unit, touch, handles: ui.marked && ui.shaping, strength });
   }, [painter, isSmall]);
   /* Where the eye is, and how far into the picture it looks. A finger pulls the
    * near things along with it; let go, and the eye rests a moment, then drifts
@@ -182,13 +187,16 @@ export default function YuramekiStudio() {
     finger.hold += ((finger.on ? 1 : 0) - finger.hold) * toward(finger.on ? 14 : 3, elapsed); if (!finger.on && finger.hold < 0.002) finger.hold = 0;
     if (finger.on) { const k = toward(24, elapsed); finger.x += (finger.toX - finger.x) * k; finger.y += (finger.toY - finger.y) * k; if (image && deep) finger.depth += (nearness(ground!.layers, areaOf(image, now.frame, SIDE), finger) - finger.depth) * toward(12, elapsed); }
     if (deep) eye.rise = Math.min(1, eye.rise + elapsed / 1.8);
-    const want = deep && on && !ui.lying ? depthOf(look) * ease(eye.rise) : 0; eye.aim += (want - eye.aim) * toward(9, elapsed); eye.depth += (eye.aim - eye.depth) * toward(9, elapsed); if (!want && eye.depth < 0.003) eye.depth = eye.aim = 0;
+    /* The middle is moved about on the flat picture, where it is what it is. */
+    const want = deep && on && !ui.lying && !aimRef.current ? depthOf(look) * ease(eye.rise) : 0; eye.aim += (want - eye.aim) * toward(9, elapsed); eye.depth += (eye.aim - eye.depth) * toward(9, elapsed); if (!want && eye.depth < 0.003) eye.depth = eye.aim = 0;
+    /* What the picture is looked at through changes as gently as the eye moves. */
+    if (image && on) { const next = lensOf(look, deep ? ground!.layers : null, areaOf(image, now.frame, SIDE), frameOf(image, now.frame, SIDE)), lens = lensRef.current; if (!lens || !deep) lensRef.current = next; else { const k = toward(8, elapsed); for (const key of LENS_KEYS) lens[key] = Math.abs(next[key] - lens[key]) < 1e-5 ? next[key] : lens[key] + (next[key] - lens[key]) * k; } }
     if (!on || !deep) return;
     if (!grabRef.current && ui.auto) {
       eye.clock += elapsed / lookRound(look); eye.free = Math.min(1, eye.free + elapsed / 1.6);
-      const way = gazeAt(look.way, eye.clock), k = ease(eye.free); eye.toX = eye.restX + (way.x - eye.restX) * k; eye.toY = eye.restY + (way.y - eye.restY) * k; eye.push = eye.restPush + (way.push - eye.restPush) * k;
+      const way = gazeAt(look, eye.clock), k = ease(eye.free); eye.toX = eye.restX + (way.x - eye.restX) * k; eye.toY = eye.restY + (way.y - eye.restY) * k; eye.toPush = eye.restPush + (way.push - eye.restPush) * k;
     }
-    const k = toward(14, elapsed); eye.x += (eye.toX - eye.x) * k; eye.y += (eye.toY - eye.y) * k;
+    const k = toward(14, elapsed); eye.x += (eye.toX - eye.x) * k; eye.y += (eye.toY - eye.y) * k; eye.push += (eye.toPush - eye.push) * k;
   }, []);
   useEffect(() => {
     let frame = 0, last = performance.now();
@@ -212,7 +220,7 @@ export default function YuramekiStudio() {
       /* Stopped, the picture is only drawn again when something about it changes. */
       if (ui.auto) shownRef.current = [];
       else {
-        const eye = eyeRef.current, finger = fingerRef.current, near = (value: number) => Math.round(value * 2000), shown = shownRef.current, state = [now, ui.focus, ui.selected, ui.marked, ui.shaping, draftRef.current, draftRef.current.length, imageRef.current, groundRef.current, viewRef.current.k, canvasRef.current?.clientWidth, pace.level, near(flashRef.current), ...[eye.x, eye.y, eye.push, eye.depth, finger.hold, finger.x, finger.y, finger.depth].map(near)];
+        const eye = eyeRef.current, finger = fingerRef.current, near = (value: number) => Math.round(value * 2000), shown = shownRef.current, state = [now, ui.focus, ui.selected, ui.marked, ui.shaping, draftRef.current, draftRef.current.length, imageRef.current, groundRef.current, viewRef.current.k, canvasRef.current?.clientWidth, pace.level, near(flashRef.current), ui.aiming, ...LENS_KEYS.map(key => near(lensRef.current?.[key] ?? 0)), ...[eye.x, eye.y, eye.push, eye.depth, finger.hold, finger.x, finger.y, finger.depth].map(near)];
         if (shown.length === state.length && state.every((value, i) => value === shown[i])) return;
         shownRef.current = state;
       }
@@ -279,6 +287,10 @@ export default function YuramekiStudio() {
     startPlacing(next); setSelected(null);
   };
   const setWay = (way: LookWay) => { const now = sceneRef.current; if (way === now.look.way) return; remember(); restartEye(false); put({ ...now, look: { ...now.look, way } }); if (way !== "none") { refusedRef.current = false; wantDepth(); } };
+  /* What is looked at. While a finger moves it only the picture is drawn again. */
+  const aimAt = (at: Vec) => { const now = sceneRef.current; sceneRef.current = { ...now, look: { ...now.look, at } }; revisionRef.current += 1; };
+  const placeUnder = (q: Vec): Vec => { const image = imageRef.current!, now = sceneRef.current, lens = lensRef.current, eye = eyeRef.current, area = areaOf(image, now.frame, SIDE), at = lens ? seenAt(groundRef.current?.layers ?? null, area, frameOf(image, now.frame, SIDE), SIDE, eye, lens, eye.depth, q) : { x: (q.x - area.x) / area.width, y: (q.y - area.y) / area.height }; return at; };
+  const freeCentre = () => { const now = sceneRef.current; if (!now.look.at) return; remember(); put({ ...now, look: { ...now.look, at: undefined } }); };
   const takeOff = () => { if (!kind || !chosen || places.length < 2) { lift(focus); return; } remember(); const next = places.filter(place => place.id !== chosen.id); putPlaces(kind, next); setSelected(next[0].id); flash(); };
   const borrowFrom = kind && isRegion(kind) ? (["breath", "flutter"] as const).find(other => other !== kind && scene.layers[other].length) : undefined;
   const useSame = () => { if (!kind || !borrowFrom) return; remember(); const made = [...sceneRef.current.layers[kind], ...borrow(kind, sceneRef.current.layers[borrowFrom])]; putPlaces(kind, made); settle(); setSelected(made[made.length - 1].id); };
@@ -303,6 +315,7 @@ export default function YuramekiStudio() {
       /* A second finger means "closer", not "here". Whatever the first one had
        * begun is taken back before the picture starts to move. */
       if (strokeRef.current) { strokeRef.current = false; draftRef.current = []; }
+      const aimed = aimRef.current; aimRef.current = null; if (aimed) { const before = historyRef.current.pop(); if (before) { put(before.scene); setHistorySize(historyRef.current.length); } }
       const drag = dragRef.current; tapRef.current = null; grabRef.current = null; fingerRef.current.on = false; dragRef.current = null;
       if (drag?.started) { const before = historyRef.current.pop(); if (before) { put(before.scene); setHistorySize(historyRef.current.length); } }
       const [a, b] = [...held.values()]; pinchRef.current = { distance: Math.max(1, Math.hypot(a.x - b.x, a.y - b.y)), x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 }; return;
@@ -317,23 +330,25 @@ export default function YuramekiStudio() {
       return;
     }
     tapRef.current = { x: event.clientX, y: event.clientY, at: event.timeStamp };
+    if (aiming) { remember(); aimRef.current = { x: event.clientX, y: event.clientY, moved: false }; aimAt(placeUnder(q)); return; }
     /* The eye is taken up exactly where it is. With the mirror in hand it is the
      * light that follows the finger instead. */
     const eye = eyeRef.current, looking = scene.look.way !== "none" && groundRef.current?.layers;
     if (scene.layers.mirror.length && (kind === "mirror" || !looking)) { const finger = fingerRef.current, image = imageRef.current; finger.toX = q.x; finger.toY = q.y; if (finger.hold < 0.02) { finger.x = q.x; finger.y = q.y; finger.depth = image ? nearness(groundRef.current?.layers ?? null, areaOf(image, scene.frame, SIDE), q) : 0.5; } finger.on = true; canvas.style.cursor = "grabbing"; }
-    else if (looking) { grabRef.current = { x: event.clientX, y: event.clientY, fromX: bend(eye.x), fromY: bend(eye.y / 0.6), span: Math.max(200, canvas.clientWidth), at: event.timeStamp, lastX: event.clientX, lastY: event.clientY, vx: 0, vy: 0 }; eye.toX = eye.x; eye.toY = eye.y; canvas.style.cursor = "grabbing"; }
+    else if (looking) { grabRef.current = { x: event.clientX, y: event.clientY, fromX: bend(eye.x / wideRef.current), fromY: bend(eye.y / 0.6 / wideRef.current), span: Math.max(200, canvas.clientWidth), at: event.timeStamp, lastX: event.clientX, lastY: event.clientY, vx: 0, vy: 0 }; eye.toX = eye.x; eye.toY = eye.y; canvas.style.cursor = "grabbing"; }
   };
   const move = (event: ReactPointerEvent<HTMLCanvasElement>) => {
     const canvas = event.currentTarget, held = heldRef.current, pinch = pinchRef.current, slide = slideRef.current; if (slide) { if (slide.fingers.has(event.pointerId)) { slide.fingers.set(event.pointerId, pos(event)); slidePicture(slide, 3 * unitOf(canvas)); } return; } if (held.has(event.pointerId)) held.set(event.pointerId, { x: event.clientX, y: event.clientY });
     if (pinch) { if (held.size < 2) return; const [a, b] = [...held.values()], distance = Math.max(1, Math.hypot(a.x - b.x, a.y - b.y)), x = (a.x + b.x) / 2, y = (a.y + b.y) / 2; viewRef.current.x += x - pinch.x; viewRef.current.y += y - pinch.y; zoomAt(x, y, distance / pinch.distance); pinchRef.current = { distance, x, y }; return; }
     const grab = grabRef.current, eye = eyeRef.current;
-    if (grab) { const gap = Math.max(1, event.timeStamp - grab.at); grab.vx += ((event.clientX - grab.lastX) / gap - grab.vx) * 0.4; grab.vy += ((event.clientY - grab.lastY) / gap - grab.vy) * 0.4; grab.at = event.timeStamp; grab.lastX = event.clientX; grab.lastY = event.clientY; eye.toX = Math.tanh(grab.fromX - (event.clientX - grab.x) / grab.span * 2.6); eye.toY = Math.tanh(grab.fromY - (event.clientY - grab.y) / grab.span * 2.6) * 0.6; return; }
+    if (grab) { const gap = Math.max(1, event.timeStamp - grab.at); grab.vx += ((event.clientX - grab.lastX) / gap - grab.vx) * 0.4; grab.vy += ((event.clientY - grab.lastY) / gap - grab.vy) * 0.4; grab.at = event.timeStamp; grab.lastX = event.clientX; grab.lastY = event.clientY; eye.toX = Math.tanh(grab.fromX - (event.clientX - grab.x) / grab.span * 2.6) * wideRef.current; eye.toY = Math.tanh(grab.fromY - (event.clientY - grab.y) / grab.span * 2.6) * 0.6 * wideRef.current; return; }
+    const aim = aimRef.current; if (aim) { if (!aim.moved && Math.hypot(event.clientX - aim.x, event.clientY - aim.y) < 6) return; aim.moved = true; const image = imageRef.current; if (image) { const area = areaOf(image, sceneRef.current.frame, SIDE), v = within(pos(event), frameOf(image, sceneRef.current.frame, SIDE), 4); aimAt({ x: (v.x - area.x) / area.width, y: (v.y - area.y) / area.height }); } return; }
     const q = pos(event), finger = fingerRef.current; if (finger.on) { finger.toX = q.x; finger.toY = q.y; return; }
     /* A quick finger is told of only now and then; what lay between is asked for,
      * so that a curve drawn fast does not come out with corners. */
     if (strokeRef.current) { const line = draftRef.current, box = canvas.getBoundingClientRect(), all = event.nativeEvent.getCoalescedEvents?.() ?? []; for (const { clientX, clientY } of all.length ? all : [event]) { const v = { x: (clientX - box.left) * SIDE / box.width, y: (clientY - box.top) * SIDE / box.height }, last = line[line.length - 1]; if (!last || Math.hypot(v.x - last.x, v.y - last.y) > 3 * unitOf(canvas)) line.push(v); } return; }
     const drag = dragRef.current;
-    if (!drag) { canvas.style.cursor = step === "open" || saving ? "default" : framing ? loose ? "grab" : "default" : placing ? "crosshair" : shaping && kind ? gripAt(q, kind, frameOf(imageRef.current, scene.frame, SIDE), places, chosen?.id ?? null, reach(canvas)) ? "grab" : "default" : scene.look.way !== "none" || scene.layers.mirror.length ? "grab" : "default"; return; }
+    if (!drag) { canvas.style.cursor = step === "open" || saving ? "default" : framing ? loose ? "grab" : "default" : placing || aiming ? "crosshair" : shaping && kind ? gripAt(q, kind, frameOf(imageRef.current, scene.frame, SIDE), places, chosen?.id ?? null, reach(canvas)) ? "grab" : "default" : scene.look.way !== "none" || scene.layers.mirror.length ? "grab" : "default"; return; }
     if (!kind) return;
     if (!drag.started) { if (Math.hypot(event.clientX - drag.fromX, event.clientY - drag.fromY) < (drag.what === "whole" ? 6 : 2)) return; remember(); drag.started = true; canvas.style.cursor = "grabbing"; }
     const frame = frameOf(imageRef.current, scene.frame, SIDE);
@@ -348,9 +363,10 @@ export default function YuramekiStudio() {
   const up = (event: ReactPointerEvent<HTMLCanvasElement>) => {
     const canvas = event.currentTarget, held = heldRef.current, cancelled = event.type === "pointercancel", eye = eyeRef.current, grab = grabRef.current, tap = tapRef.current, q = pos(event); if (slideRef.current) { const slide = slideRef.current; if (!slide.fingers.delete(event.pointerId)) return; if (slide.fingers.size) { takeHold(slide); return; } if (slide.started) put(sceneRef.current); slideRef.current = null; canvas.style.cursor = sceneRef.current.frame.zoom > 1.001 || loose ? "grab" : "default"; return; } held.delete(event.pointerId); tapRef.current = null;
     if (pinchRef.current) { if (!held.size) pinchRef.current = null; return; }
+    if (aimRef.current) { aimRef.current = null; put(sceneRef.current); restartEye(false); return; }
     const tapped = Boolean(tap && !cancelled && Math.hypot(event.clientX - tap.x, event.clientY - tap.y) < 10);
     /* Let go in passing, the eye glides on a little. */
-    if (grab) { grabRef.current = null; canvas.style.cursor = "grab"; if (!cancelled && !tapped && event.timeStamp - grab.at < 90) { eye.toX = Math.tanh(bend(eye.toX) - grab.vx * 110 / grab.span * 2.6); eye.toY = Math.tanh(bend(eye.toY / 0.6) - grab.vy * 110 / grab.span * 2.6) * 0.6; } Object.assign(eye, { restX: eye.toX, restY: eye.toY, restPush: eye.push, free: tapped ? 0 : -0.25 }); }
+    if (grab) { grabRef.current = null; canvas.style.cursor = "grab"; if (!cancelled && !tapped && event.timeStamp - grab.at < 90) { const wide = wideRef.current; eye.toX = Math.tanh(bend(eye.toX / wide) - grab.vx * 110 / grab.span * 2.6) * wide; eye.toY = Math.tanh(bend(eye.toY / 0.6 / wide) - grab.vy * 110 / grab.span * 2.6) * 0.6 * wide; } Object.assign(eye, { restX: eye.toX, restY: eye.toY, restPush: eye.toPush, free: tapped ? 0 : -0.25 }); }
     if (fingerRef.current.on) { fingerRef.current.on = false; canvas.style.cursor = "grab"; }
     dragRef.current = null;
     if (strokeRef.current && kind) {
@@ -371,7 +387,7 @@ export default function YuramekiStudio() {
   /* A dial is remembered as it was when it was taken hold of, and only once it
    * has turned: a touch that changes nothing leaves nothing to take back. From
    * the keyboard, a run of presses is one turn. */
-  const startSlide = () => { turnRef.current = { was: momentNow(), held: true, at: 0 }; setSliding(true); }, endSlide = () => { turnRef.current.was = null; turnRef.current.held = false; setSliding(false); };
+  const startSlide = () => { if (aiming) setDialOn(""); turnRef.current = { was: momentNow(), held: true, at: 0 }; setSliding(true); }, endSlide = () => { turnRef.current.was = null; turnRef.current.held = false; setSliding(false); };
   const turned = (at: number) => { const turn = turnRef.current; if (turn.was) { remember(turn.was); turn.was = null; } else if (!turn.held && at - turn.at > 800) remember(); turn.at = at; };
   const turnDial = (key: string, value: number, at: number) => {
     const now = sceneRef.current, dial = kind && DIALS[kind].find(known => known.key === key);
@@ -404,7 +420,7 @@ export default function YuramekiStudio() {
   /* One press takes back the last thing done, whatever it was. A place that has
    * only been begun is simply left again. */
   const undo = () => {
-    if (exporting || dragRef.current || strokeRef.current || grabRef.current || slideRef.current) return;
+    if (exporting || dragRef.current || strokeRef.current || grabRef.current || slideRef.current || aimRef.current) return;
     if (placing) { if (draftRef.current.length) { const next = draftRef.current.slice(0, -1); draftRef.current = next; setDraft(next); } else stopPlacing(); return; }
     const last = historyRef.current.pop(); if (!last) return;
     setHistorySize(historyRef.current.length); if (last.scene.look.way !== sceneRef.current.look.way) restartEye(false); put(last.scene); wantDepth();
@@ -455,10 +471,10 @@ export default function YuramekiStudio() {
 
   /* What is on the panel ------------------------------------------------------ */
   const used = SHELF.filter(value => isUsed(scene, value)), together = places.length > 1 ? inStep(places) : null, prompt = placing && kind && kind !== "snow" ? PROMPTS[kind] : null, canUndo = historySize > 0 || placing !== null;
-  const dials = kind ? chosen ? DIALS[kind].map(dial => { const held = Number(chosen[dial.key] ?? 0) / (dial.key === "radius" ? scaleOf(chosen) : 1), value = dial.show ? dial.show(held) : held; return { id: String(dial.key), name: dial.name, lo: dial.lo, hi: dial.hi, min: dial.min, max: dial.max, step: dial.step, value, shown: `${dial.step ? value.toFixed(1) : Math.round(value)}${dial.unit ?? ""}` }; }) : [] : scene.look.way === "none" ? [] : LOOK_DIALS.map(({ key, ...dial }) => ({ ...dial, id: key as string, step: undefined, value: scene.look[key], shown: String(Math.round(scene.look[key])) }));
-  const onDial = dials.some(dial => dial.id === dialOn) || (dialOn === "timing" && together !== null) ? dialOn : dials[0]?.id ?? "";
+  const dials = kind ? chosen ? DIALS[kind].map(dial => { const held = Number(chosen[dial.key] ?? 0) / (dial.key === "radius" ? scaleOf(chosen) : 1), value = dial.show ? dial.show(held) : held; return { id: String(dial.key), name: dial.name, lo: dial.lo, hi: dial.hi, min: dial.min, max: dial.max, step: dial.step, value, shown: `${dial.step ? value.toFixed(1) : Math.round(value)}${dial.unit ?? ""}` }; }) : [] : scene.look.way === "none" ? [] : lookDials(scene.look).map(({ key, unit, ...dial }) => ({ ...dial, id: key as string, value: scene.look[key as LookKey], shown: dial.step ? `${scene.look[key as LookKey].toFixed(1)}${unit ?? ""}` : String(Math.round(scene.look[key as LookKey])) }));
+  const onDial = dials.some(dial => dial.id === dialOn) || (dialOn === "timing" && together !== null) || aiming ? dialOn : dials[0]?.id ?? "";
   const pressable = KINDS.reduce((sum, value) => value === "snow" ? sum : sum + scene.layers[value].length, 0) > 1;
-  const note = status || (waiting && custom ? share < 1 ? "はじめの1回だけ、約25MBを読み込みます" : "絵の奥行きを読んでいます" : framing ? <><span className="ykTouch">{loose ? "1本指でずらし、2本指で拡大できます" : "2本指で拡大できます"}</span><span className="ykMouse">{loose ? "ドラッグでずらし、ホイールで拡大できます" : "ホイールで拡大できます"}</span></> : reading === "failed" && (kind === "snow" || kind === "mirror" || focus === "look") ? kind === "snow" ? "奥行きを読めなかったので、手前にだけ降らせています" : kind === "mirror" ? "奥行きを読めなかったので、平らに照らしています" : "この絵の奥行きは読めませんでした" : prompt ? placing === "points" ? draft.length < 3 ? `絵をタップして、あと${3 - draft.length}点打ってください` : "続けて打つか、この形で決めてください" : prompt.hint : shaping ? `点で${kind === "ripple" ? "大きさ" : "形"}が、番号で場所が変わります` : !used.length || (used.length === 1 && focus === "look") ? "動きを押すと、絵に重なります" : kind === "mirror" ? "絵をなぞると、光がついてきます" : focus === "look" && used.includes("look") ? "絵をなぞると、のぞき込めます" : pressable ? "絵の中を押しても選べます" : "ほかの動きも、押すと重なります");
+  const note = status || (waiting && custom ? share < 1 ? "はじめの1回だけ、約25MBを読み込みます" : "絵の奥行きを読んでいます" : framing ? <><span className="ykTouch">{loose ? "1本指でずらし、2本指で拡大できます" : "2本指で拡大できます"}</span><span className="ykMouse">{loose ? "ドラッグでずらし、ホイールで拡大できます" : "ホイールで拡大できます"}</span></> : reading === "failed" && (kind === "snow" || kind === "mirror" || focus === "look") ? kind === "snow" ? "奥行きを読めなかったので、手前にだけ降らせています" : kind === "mirror" ? "奥行きを読めなかったので、平らに照らしています" : "この絵の奥行きは読めませんでした" : prompt ? placing === "points" ? draft.length < 3 ? `絵をタップして、あと${3 - draft.length}点打ってください` : "続けて打つか、この形で決めてください" : prompt.hint : shaping ? `点で${kind === "ripple" ? "大きさ" : "形"}が、番号で場所が変わります` : aiming ? "目や顔を押すと、そこだけ動かなくなります" : !used.length || (used.length === 1 && focus === "look") ? "動きを押すと、絵に重なります" : kind === "mirror" ? "絵をなぞると、光がついてきます" : focus === "look" && used.includes("look") ? "絵をなぞると、のぞき込めます" : pressable ? "絵の中を押しても選べます" : "ほかの動きも、押すと重なります");
   const format = FORMATS.find(value => value.kind === file)!;
   const picker = (className: string, label: ReactNode) => <label className={className}><input type="file" accept="image/*" onChange={upload} />{label}</label>;
   const shelf = (samples: boolean) => <div className="ykShelf" role="group" aria-label={samples ? "お手本" : "重ねる動き"}>{SHELF.map(value => { const laid = !samples && used.includes(value), held = samples ? sample === value : !aside && focus === value && (laid || placing !== null), lifting = laid && held && !placing; return <button type="button" key={value} data-kind={value} className={laid ? "ykLaid" : undefined} aria-pressed={held} aria-label={lifting ? `${NAMES[value]}を外す` : laid ? `${NAMES[value]}（重ねています）` : NAMES[value]} disabled={exporting} onClick={() => samples ? setSample(value) : press(value)}><span className="ykThumb"><img src={`/yurameki/thumb-${value}.webp`} width={240} height={192} alt="" />{laid && icon(lifting ? "M7 7l10 10M17 7 7 17" : "M6 12.5l4 4 8-9")}</span>{NAMES[value]}</button>; })}</div>;
@@ -506,8 +522,8 @@ export default function YuramekiStudio() {
             {!isUsed(scene, focus) ? <p className="ykIdle">まだ何も重ねていません</p> : <><div className="ykSpots">{focus === "look" ? <><Pick label="奥行きの動き方" list={WAYS} now={scene.look.way} onPick={setWay} /><button type="button" className="ykText" onClick={takeOff}>外す</button></> : focus === "snow" ? <><p>絵の奥と手前に降っています</p><button type="button" className="ykText" onClick={takeOff}>外す</button></> : <>
               <div className="ykRail" ref={railRef}>{places.map((place, index) => <button type="button" key={place.id} aria-label={`${index + 1}か所目を選ぶ`} aria-pressed={place.id === chosen?.id} onClick={() => { setSelected(place.id); flash(); }}>{index + 1}</button>)}<button type="button" className="ykMore" onClick={() => { if (kind) startPlacing(kind); }}>＋ 足す</button></div>
               <button type="button" className="ykText" aria-pressed={shaping} onClick={() => setShaping(value => !value)}>{shaping ? "直しおわる" : "形を直す"}</button><button type="button" className="ykText" onClick={takeOff}>{places.length > 1 ? `${places.findIndex(place => place.id === chosen?.id) + 1}を外す` : "外す"}</button></>}</div>
-            <div className="ykChips" ref={chipsRef} role="group" aria-label="調整するもの">{dials.map(dial => <button type="button" key={dial.id} aria-pressed={onDial === dial.id} onClick={() => setDialOn(dial.id)}>{dial.name}</button>)}{together !== null && <button type="button" aria-pressed={onDial === "timing"} onClick={() => setDialOn("timing")}>タイミング</button>}</div>
-              <div className="ykDials">{dials.map(({ id, ...dial }) => <Slider key={id} {...dial} on={onDial === id} onStart={startSlide} onEnd={endSlide} onValue={(value, at) => turnDial(id, value, at)} />)}{together !== null && <div className={`ykTiming${onDial === "timing" ? " on" : ""}`}><span className="ykDialName">タイミング</span><Pick label="タイミング" list={[["same", "そろえる"], ["apart", "ずらす"]] as const} now={together ? "same" : "apart"} onPick={value => setTogether(value === "same")} /></div>}</div></>}
+            <div className="ykChips" ref={chipsRef} role="group" aria-label="調整するもの">{dials.map((dial, i) => <Fragment key={dial.id}>{focus === "look" && i === 2 && <button type="button" aria-pressed={aiming} onClick={() => setDialOn("centre")}>中心</button>}<button type="button" aria-pressed={onDial === dial.id} onClick={() => setDialOn(dial.id)}>{dial.name}</button></Fragment>)}{together !== null && <button type="button" aria-pressed={onDial === "timing"} onClick={() => setDialOn("timing")}>タイミング</button>}</div>
+              <div className="ykDials">{dials.map(({ id, ...dial }, i) => <Fragment key={id}>{focus === "look" && i === 2 && <div className={`ykTiming ykAim${aiming ? " on" : ""}`}><span className="ykDialName">中心</span><span><button type="button" className="ykSoft ykChoose" aria-pressed={aiming} onClick={() => setDialOn(aiming ? "" : "centre")}>絵の中で選ぶ</button><button type="button" className="ykSoft" disabled={!scene.look.at} onClick={freeCentre}>真ん中に戻す</button></span></div>}<Slider {...dial} on={onDial === id} onStart={startSlide} onEnd={endSlide} onValue={(value, at) => turnDial(id, value, at)} /></Fragment>)}{together !== null && <div className={`ykTiming${onDial === "timing" ? " on" : ""}`}><span className="ykDialName">タイミング</span><Pick label="タイミング" list={[["same", "そろえる"], ["apart", "ずらす"]] as const} now={together ? "same" : "apart"} onPick={value => setTogether(value === "same")} /></div>}</div></>}
           </>}</div>
           <div className="ykNoteRow"><p className="ykNote" aria-live="polite">{note}</p>{waiting && custom && !status && <button type="button" className="ykText" onClick={refuse}>やめる</button>}</div>
           {shelf(false)}

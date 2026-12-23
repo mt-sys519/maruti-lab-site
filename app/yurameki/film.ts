@@ -3,11 +3,11 @@
 
 import { BufferTarget, CanvasSource, Mp4OutputFormat, Output, QUALITY_HIGH, canEncodeVideo } from "mediabunny";
 import { type Frames, evenDelays, makeApng, makeGif, makeWebp, turns } from "./encode";
+import { depthOf, gazeAt, largest, lensOf } from "./look";
 import { SIDE } from "./mesh";
-import { type Scene, depthOf } from "./motions";
+import type { Scene } from "./motions";
 import type { Ground, Painter } from "./paint";
-import { gazeAt } from "./peek";
-import { blank, cutOf, layOut } from "./picture";
+import { areaOf, blank, cutOf, frameOf, layOut } from "./picture";
 import { type FileKind, keyOf, planFile } from "./timing";
 
 export type FileOrder = { file: FileKind; size: number; image: HTMLImageElement | null; scene: Scene; ground: Ground | null; painter: Painter; tell: (share: number, sheet: HTMLCanvasElement) => void };
@@ -22,14 +22,19 @@ async function encodeMp4(source: HTMLCanvasElement, seconds: number, frames: num
   return new Blob([target.buffer], { type: "video/mp4" });
 }
 
+/* Where the eye comes close, the picture is drawn larger than the file will be,
+ * as far as the photograph has more to show: what is enlarged stays clear. */
+const LARGEST = 1800;
+
 export async function makeFile({ file, size, image, scene, ground, painter, tell }: FileOrder): Promise<Blob> {
-  const { side, crop } = cutOf(image, scene.frame, size, file === "mp4"), source = image ? layOut(image, scene.frame, side) : blank(side), looking = scene.look.way !== "none" && Boolean(ground?.layers), plan = planFile(looking ? scene : { ...scene, look: { ...scene.look, way: "none" } }, file), { frames, seconds } = plan;
+  const { side: plain, crop } = cutOf(image, scene.frame, size, file === "mp4"), looking = scene.look.way !== "none" && Boolean(ground?.layers), lens = looking && image ? lensOf(scene.look, ground!.layers, areaOf(image, scene.frame, SIDE), frameOf(image, scene.frame, SIDE)) : null;
+  const nearer = lens && image ? Math.min(2, largest(scene.look, lens), LARGEST / plain, image.width / areaOf(image, scene.frame, plain).width) : 1, side = nearer > 1.2 ? Math.round(plain * nearer) : plain, k = side / plain, source = image ? layOut(image, scene.frame, side) : blank(side), plan = planFile(looking ? scene : { ...scene, look: { ...scene.look, way: "none" } }, file), { frames, seconds } = plan;
   const sheet = document.createElement("canvas"), cut = document.createElement("canvas"); sheet.width = sheet.height = side; cut.width = crop.width; cut.height = crop.height;
-  const g = sheet.getContext("2d")!, out = cut.getContext("2d", { willReadFrequently: file !== "mp4" })!; g.scale(side / SIDE, side / SIDE);
+  const g = sheet.getContext("2d")!, out = cut.getContext("2d", { willReadFrequently: file !== "mp4" })!; g.scale(side / SIDE, side / SIDE); if (k > 1) out.imageSmoothingQuality = "high";
   const paint = (i: number) => {
     const t = i / frames;
-    painter.paint(g, { image, source, scene, ground, turnOf: (kind, place) => (plan.rounds.get(keyOf(kind, place.id)) ?? 0) * t, snowLoop: plan.snowLoop, gaze: gazeAt(scene.look.way, plan.look * t), depth: looking ? depthOf(scene.look) : 0, fine: side > 1080 ? 1.3 : side > 720 ? 1.6 : 2 });
-    out.drawImage(sheet, crop.x, crop.y, crop.width, crop.height, 0, 0, crop.width, crop.height);
+    painter.paint(g, { image, source, scene, ground, turnOf: (kind, place) => (plan.rounds.get(keyOf(kind, place.id)) ?? 0) * t, snowLoop: plan.snowLoop, gaze: gazeAt(scene.look, plan.look * t), lens, depth: looking ? depthOf(scene.look) : 0, fine: side > 1080 ? 1.3 : side > 720 ? 1.6 : 2 });
+    out.drawImage(sheet, crop.x * k, crop.y * k, crop.width * k, crop.height * k, 0, 0, crop.width, crop.height);
   };
   const turn = turns(), pause = (done: number) => turn(() => tell(done / frames, sheet)), job = (delays: number[]): Frames => ({ count: frames, width: crop.width, height: crop.height, delays, draw: i => { paint(i); return cut; }, pause });
   try {

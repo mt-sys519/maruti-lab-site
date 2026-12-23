@@ -8,7 +8,7 @@
 
 import { type Vec, SIDE } from "./mesh";
 import { MIRROR_SECONDS, curveOf } from "./mirror";
-import { type LookWay, SWAY_SECONDS } from "./peek";
+import { type Look, FIRST_LOOK, NO_LOOK } from "./look";
 import { type Box, type Framing, PLAIN, areaOf } from "./picture";
 import { LOOP_SECONDS } from "./snow";
 import { type Outline, ringArea } from "./trace";
@@ -27,7 +27,6 @@ export type Place = {
   scale?: number;
 };
 export const scaleOf = (place: Place) => place.scale ?? 1;
-export type Look = { way: LookWay; depth: number; speed: number };
 export type Scene = { layers: Record<Kind, Place[]>; look: Look; frame: Framing };
 
 export const KINDS: Kind[] = ["breath", "ripple", "light", "flutter", "snow", "mirror"];
@@ -40,8 +39,6 @@ export const isTraced = (kind: Focus) => isRegion(kind) || kind === "mirror";
 /* Those that need to know how far away things are. */
 export const needsDepth = (scene: Scene) => scene.look.way !== "none" || scene.layers.snow.length > 0 || scene.layers.mirror.length > 0;
 
-const NO_LOOK: Look = { way: "none", depth: 50, speed: 50 };
-export const FIRST_LOOK: Look = { way: "side", depth: 50, speed: 50 };
 export const emptyLayers = (): Record<Kind, Place[]> => ({ breath: [], ripple: [], light: [], flutter: [], snow: [], mirror: [] });
 export const emptyScene = (look: boolean): Scene => ({ layers: emptyLayers(), look: look ? FIRST_LOOK : NO_LOOK, frame: PLAIN });
 export const isUsed = (scene: Scene, focus: Focus) => focus === "look" ? scene.look.way !== "none" : scene.layers[focus].length > 0;
@@ -152,10 +149,6 @@ export const keepStep = (places: Place[], together: boolean, pace: number): Plac
 
 /* Seconds in which a place comes round to where it began. */
 export const roundOf = (kind: Kind, place: Place) => kind === "ripple" ? Math.max(0.4, place.gap ?? 3.4) : (kind === "snow" ? LOOP_SECONDS : kind === "mirror" ? MIRROR_SECONDS : 1.5) * 50 / Math.max(1, place.speed);
-export const lookRound = (look: Look) => SWAY_SECONDS * 50 / Math.max(1, look.speed);
-/* The middle of the slider is the depth as it is; the ends are a hint of it, and
- * as much as the scenery painted in behind things can bear. */
-export const depthOf = (look: Look) => look.depth <= 50 ? 0.25 + 0.75 * look.depth / 50 : 1 + (look.depth - 50) / 50 * 0.7;
 
 /* Shapes ---------------------------------------------------------------- */
 

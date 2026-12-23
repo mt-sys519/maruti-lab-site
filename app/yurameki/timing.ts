@@ -5,7 +5,8 @@
  * for in which every motion can make whole rounds with its own speed changed as
  * little as may be, and it is kept short where that costs nothing. */
 
-import { type Kind, type Scene, KINDS, lookRound, roundOf } from "./motions";
+import { lookRound } from "./look";
+import { type Kind, type Scene, KINDS, roundOf } from "./motions";
 import { LOOP_SECONDS, snowStrain } from "./snow";
 
 export type Timing = { seconds: number; frames: number; rounds: Map<string, number>; look: number; snowLoop: number };

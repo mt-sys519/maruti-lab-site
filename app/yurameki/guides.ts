@@ -49,6 +49,15 @@ export function drawGuides(g: CanvasRenderingContext2D, { kind, frame, places, s
   });
   g.restore();
 }
+/* The place that is looked at: a ring, so that the eye or the flower that was
+ * chosen can still be seen in it. */
+export function drawCentre(g: CanvasRenderingContext2D, at: Vec, u: number, touch: boolean, strength: number) {
+  const radius = (touch ? 25 : 14) * u, line = (from: number, to: number) => { g.beginPath(); for (const [x, y] of [[1, 0], [0, 1], [-1, 0], [0, -1]]) { g.moveTo(at.x + x * from, at.y + y * from); g.lineTo(at.x + x * to, at.y + y * to); } };
+  g.save(); g.globalAlpha = strength; g.lineCap = "round"; g.setLineDash([]);
+  for (const [colour, width] of [["rgba(20,21,15,.45)", touch ? 8 : 4.6], [WHITE, touch ? 4.6 : 2.6]] as const) { g.strokeStyle = colour; g.lineWidth = width * u; g.beginPath(); g.arc(at.x, at.y, radius, 0, Math.PI * 2); g.stroke(); line(radius, radius * 1.42); g.stroke(); }
+  g.beginPath(); g.arc(at.x, at.y, (touch ? 5 : 2.8) * u, 0, Math.PI * 2); g.fillStyle = RED; g.fill(); g.strokeStyle = WHITE; g.lineWidth = (touch ? 2.6 : 1.5) * u; g.stroke();
+  g.restore();
+}
 /* What a finger has hold of. */
 export type Grip = { id: number; what: "whole" | "handle" | "knot"; knot?: number };
 export function gripAt(q: Vec, kind: Kind, frame: Box, places: Place[], selected: number | null, near: { knot: number; number: number; handle: number }): Grip | null {

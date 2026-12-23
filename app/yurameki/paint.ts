@@ -9,7 +9,8 @@
 import { SIDE, edgeHold, gripOf, netOf, paintNet } from "./mesh";
 import { type Finger, dimness, mirrorSide, spotsAt } from "./mirror";
 import { type Kind, type Place, type Scene, scaleOf, shapeOf } from "./motions";
-import { type Gaze, type Peek, type PeekLayers, openPeek } from "./peek";
+import type { Gaze, Lens } from "./look";
+import { type Peek, type PeekLayers, openPeek } from "./peek";
 import { type Behind, type Box, areaOf, frameOf, layBehind } from "./picture";
 import { type SnowScene, LOOP_SECONDS, drawSnow, snowList } from "./snow";
 import { type Stage, openStage } from "./stage";
@@ -22,7 +23,8 @@ export type Moment = {
   image: HTMLImageElement | null; source: HTMLCanvasElement; scene: Scene; ground: Ground | null;
   /* How many rounds a place has made, and how many the snow has. */
   turnOf: (kind: Kind, place: Place) => number; snowLoop?: number;
-  gaze: Gaze; depth: number; fine: number;
+  /* Where the eye is and what it looks through; without a lens the picture is flat. */
+  gaze: Gaze; lens: Lens | null; depth: number; fine: number;
   finger?: Finger | null;
 };
 export type Painter = { paint: (g: CanvasRenderingContext2D, moment: Moment) => void; ready: (layers: PeekLayers) => boolean; forget: () => void; close: () => void };
@@ -118,11 +120,11 @@ export function openPainter(): Painter {
   const ready = (layers: PeekLayers) => { if (peek?.layers === layers) return true; forget(); const screen = openPeek(layers); if (screen) peek = { layers, screen }; return Boolean(screen); };
   return {
     ready, forget,
-    paint(g, { image, source, scene, ground, turnOf, snowLoop = LOOP_SECONDS, gaze, depth, fine, finger = null }) {
+    paint(g, { image, source, scene, ground, turnOf, snowLoop = LOOP_SECONDS, gaze, lens, depth, fine, finger = null }) {
       const { breath, flutter, ripple, light, mirror, snow } = scene.layers, side = g.canvas.width, area = image ? areaOf(image, scene.frame, side) : null, bounds = image ? areaOf(image, scene.frame, SIDE) : { x: 0, y: 0, width: SIDE, height: SIDE }, own = ground && ground.image === image ? ground : null;
       /* Light falls on the picture, not on the paper round it. */
       const inPicture = (work: () => void) => { g.save(); g.beginPath(); g.rect(bounds.x, bounds.y, bounds.width, bounds.height); g.clip(); work(); g.restore(); };
-      const looking = depth > 0.003 && own?.layers && peek?.layers === own.layers ? peek : null; let flakes: Float32Array | null = null, far: Behind | null = null, moved = false;
+      const looking = lens && depth > 0.003 && own?.layers && peek?.layers === own.layers ? peek : null; let flakes: Float32Array | null = null, far: Behind | null = null, moved = false;
       if (looking && area && (mirror.length || light.length)) {
         behind = layBehind(behind, looking.layers, area, side);
         far = behind; far.g.drawImage(far.base, 0, 0, SIDE, SIDE);
@@ -143,7 +145,7 @@ export function openPainter(): Painter {
         if (looking) flakes = list; else if (!onStage(stage => stage.snow(g, area, own.snow.open ? own.snow.map : null, list))) drawSnow(g, own.snow, area, turn, snowLoop, dials);
       }
       /* The motion is finished; now the eye moves. */
-      if (looking && area) { if (!looking.screen.draw(g, area, frameOf(image, scene.frame, side), gaze, depth, fine, flakes, far?.g.canvas)) { looking.screen.close(); const screen = openPeek(looking.layers); peek = screen ? { layers: looking.layers, screen } : null; } }
+      if (looking && area && lens) { if (!looking.screen.draw(g, area, frameOf(image, scene.frame, side), gaze, lens, depth, fine, flakes, far?.g.canvas)) { looking.screen.close(); const screen = openPeek(looking.layers); peek = screen ? { layers: looking.layers, screen } : null; } }
     },
     close() { forget(); stage?.close(); stage = undefined; },
   };
