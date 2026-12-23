@@ -238,9 +238,9 @@ export function createGfx(canvas, img) {
 
 // every picture the game needs, and the two sheets' tables
 export async function loadArt(base) {
-  const pics = ['ramps', 'cast', 'sets', ...['hill', 'river', 'view', 'far', 'mid'].flatMap((n) => [n + '_dark', n + '_lit', n + '_map'])], img = {};
+  const pics = ['ramps', 'cast', 'sets', 'ufo', ...['hill', 'river', 'view', 'far', 'mid'].flatMap((n) => [n + '_dark', n + '_lit', n + '_map'])], img = {};
   const one = (n) => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => no(new Error('no picture ' + n)); i.src = `${base}${n}.png`; });
-  await Promise.all([...pics.map(async (n) => { img[n] = await one(n); }), (async () => { const [c, s] = await Promise.all(['cast', 'sets'].map((n) => fetch(`${base}${n}.json`).then((r) => r.json()))); img.meta = { cast: c, sets: s }; })()]);
+  await Promise.all([...pics.map(async (n) => { img[n] = await one(n); }), (async () => { const [c, s, u] = await Promise.all(['cast', 'sets', 'ufo'].map((n) => fetch(`${base}${n}.json`).then((r) => r.json()))); img.meta = { cast: c, sets: s, ufo: u }; })()]);
   const meta = img.meta; delete img.meta; Object.defineProperty(img, 'meta', { value: meta, enumerable: false });
   return img;
 }

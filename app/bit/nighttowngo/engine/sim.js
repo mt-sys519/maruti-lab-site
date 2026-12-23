@@ -10,11 +10,11 @@ export const rng = (seed) => { let s = seed >>> 0 || 1; return () => { s = (s + 
 const night = (n) => Math.min(1, (n - 1) / 6);           // 0 the first night .. 1 from the seventh on
 
 // How fast the red buttons are being drummed, presses a second: the average of the last few
-// gaps, falling away by itself when no press comes. The two sides must alternate - the same
-// side twice counts for a third - so one finger can not do the work of two.
+// gaps, falling away by itself when no press comes. A press is a press whichever button it
+// lands on: two fingers in turn or three rolling over the pair, only how many there are counts.
 export function drum() {
-  const d = { rate: 0, last: 0, side: 0, t: 0, n: 0, best: 0, log: [] };
-  d.tap = (side) => { const w = side === d.side ? 0.34 : 1, gap = Math.max(0.018, d.t - d.last); d.side = side; if (d.n) { const r = Math.min(30, 1 / gap) * w; d.rate += (r - d.rate) * (d.n < 3 ? 0.6 : 0.24); } d.last = d.t; d.n++; d.best = Math.max(d.best, d.rate); d.log.push(d.t); return w; };
+  const d = { rate: 0, last: 0, t: 0, n: 0, best: 0, log: [] };
+  d.tap = () => { const gap = Math.max(0.018, d.t - d.last); if (d.n) { const r = Math.min(30, 1 / gap); d.rate += (r - d.rate) * (d.n < 3 ? 0.6 : 0.24); } d.last = d.t; d.n++; d.best = Math.max(d.best, d.rate); d.log.push(d.t); };
   d.step = (dt) => { d.t += dt; const idle = d.t - d.last; if (idle > 0.14) d.rate = Math.min(d.rate, Math.max(0, d.rate - dt * d.rate * 5)); };
   return d;
 }
@@ -27,7 +27,7 @@ export const LIGHTS = { time: 10, push: 0.0222, leak: 3.2, need: (n) => [0.44, 0
 export function lights(n) {
   const s = { kind: 'lights', n, time: LIGHTS.time, level: 0.006, power: 0, crank: 0, drum: drum(), need: LIGHTS.need(n), events: [], over: false, pass: false, score: 0, started: false, place: 0, wait: 0 };
   s.step = (dt, inp) => {
-    if (s.over) return; for (const side of inp.taps) { if (!s.started) { s.started = true; s.events.push({ e: 'go' }); } const w = s.drum.tap(side); s.level += LIGHTS.push * w; s.crank += w; s.events.push({ e: 'pedal' }); }
+    if (s.over) return; for (let i = inp.taps.length; i--;) { if (!s.started) { s.started = true; s.events.push({ e: 'go' }); } s.drum.tap(); s.level += LIGHTS.push; s.crank += 1; s.events.push({ e: 'pedal' }); }
     s.drum.step(dt); s.power += (clamp(s.drum.rate / 13, 0, 1.3) - s.power) * Math.min(1, dt * 9);
     if (!s.started) { s.wait += dt; return; }
     s.level = clamp(s.level - dt * s.level / LIGHTS.leak, 0.004, 1.0); s.time -= dt;
@@ -102,10 +102,13 @@ export function stars(n, seed = 1) {
 // at that angle, with her own speed and the train's. Past the front with the button still
 // down, or without a jump at all, is a foul. Measured from the front of the train, so what is
 // left of the roof is lost. Three goes, the best one counts.
-export const LEAP = { m: 18, roof: 36, train: 15, g: 11.5, tap: 0.36, drag: 0.45, open: 100, need: (n) => [34, 39, 43, 47, 51, 55, 59][Math.min(6, n - 1)] };
+// The secret: the gauge in the red when the button goes down, and held till the angle will
+// open no further. She goes straight up out of the picture, meets something, and comes down
+// with it - as far along as that jump would have carried her anyway.
+export const LEAP = { m: 18, roof: 36, train: 15, g: 11.5, tap: 0.36, drag: 0.45, open: 100, steep: 82, red: 10.4, hit: 1.3, down: 1.6, long: 3.9, out: 1.7, need: (n) => [34, 39, 43, 47, 51, 55, 59][Math.min(6, n - 1)] };
 export function leap(n, seed = 1) {
   const s = { kind: 'leap', n, tries: [], best: 0, need: LEAP.need(n), events: [], over: false, pass: false, score: 0, wind: 0 }, r = rng(seed * 15485863 + n);
-  s.reset = () => Object.assign(s, { phase: 'ready', t: 0, x: -LEAP.roof, v: 0, angle: 0, h: 0, vx: 0, vh: 0, drum: drum(), wait: 0, dist: undefined, far: 0, stride: 0, wind: n < 3 ? 0 : (r() - 0.5) * 2 * Math.min(3, n * 0.6) });
+  s.reset = () => Object.assign(s, { phase: 'ready', t: 0, x: -LEAP.roof, v: 0, angle: 0, h: 0, vx: 0, vh: 0, drum: drum(), wait: 0, dist: undefined, ufo: false, hot: false, far: 0, stride: 0, wind: n < 3 ? 0 : (r() - 0.5) * 2 * Math.min(3, n * 0.6) });
   s.reset();
   // x is metres past the front edge (minus: still on the roof), h metres above the roof
   s.fly = (angle, v, x) => { const a = angle * Math.PI / 180, vv = 6 + v * 1.15, vx = LEAP.train * 0.62 + vv * Math.cos(a) + s.wind, vh = vv * Math.sin(a) * 1.18 + 1.2, d = 0.9, T = (vh + Math.sqrt(vh * vh + 2 * LEAP.g * d)) / LEAP.g; return { T, x: x + vx * T, vx, vh }; };
@@ -114,16 +117,19 @@ export function leap(n, seed = 1) {
   s.step = (dt, inp) => {
     if (s.over) return; s.t += dt; s.drum.step(dt);
     if (s.phase === 'ready' || s.phase === 'run' || s.phase === 'hold') {
-      for (const side of inp.taps) { if (s.phase === 'hold') break; const w = s.drum.tap(side); if (s.phase === 'ready') { s.phase = 'run'; s.events.push({ e: 'run' }); } s.v += LEAP.tap * w; s.events.push({ e: 'step' }); }
+      for (let i = inp.taps.length; i--;) { if (s.phase === 'hold') break; s.drum.tap(); if (s.phase === 'ready') { s.phase = 'run'; s.events.push({ e: 'run' }); } s.v += LEAP.tap; s.events.push({ e: 'step' }); }
       if (s.phase !== 'hold') s.v = Math.max(s.phase === 'run' ? 1.2 : 0, s.v - dt * s.v * LEAP.drag); else s.v -= dt * 0.5; if (s.phase !== 'ready') { s.x += s.v * dt; s.stride += s.v * dt; }
-      if (s.phase === 'run' && inp.upHit) { s.phase = 'hold'; s.angle = 4; s.events.push({ e: 'hold' }); }
-      else if (s.phase === 'hold') { s.angle = Math.min(82, s.angle + LEAP.open * dt); if (inp.upLet || !inp.up) { const f = s.fly(s.angle, s.v, s.x); s.phase = 'air'; s.x0 = s.x; s.vx = f.vx; s.vh = f.vh; s.h = 0; s.air = 0; s.T = f.T; s.events.push({ e: 'jump', angle: s.angle, lost: -s.x }); } }
+      if (s.phase === 'run' && inp.upHit) { s.phase = 'hold'; s.angle = 4; s.hot = s.v >= LEAP.red; s.events.push({ e: 'hold' }); }
+      else if (s.phase === 'hold') { s.angle = Math.min(LEAP.steep, s.angle + LEAP.open * dt); if (inp.upLet || !inp.up) { const f = s.fly(s.angle, s.v, s.x); s.phase = 'air'; s.x0 = s.x; s.vx = f.vx; s.vh = f.vh; s.h = 0; s.air = 0; s.T = f.T; if (s.hot && s.angle >= LEAP.steep) { s.ufo = true; s.T = LEAP.long; s.vx = (f.x - s.x) / s.T; } s.events.push({ e: 'jump', angle: s.angle, lost: -s.x }); } }
       if (s.phase !== 'air' && s.x > 0.12) { s.phase = 'fall'; s.vh = 1.5; s.vx = s.v * 0.5; s.air = 0; s.tries.push('F'); s.events.push({ e: 'foul' }); }
     } else if (s.phase === 'air') {
-      s.air += dt; s.x += s.vx * dt; s.vh -= LEAP.g * dt; s.h += s.vh * dt; s.dist = Math.max(0, s.x); s.top = Math.max(s.top || 0, s.h);
-      if (s.h <= -0.9 && s.vh < 0) { s.phase = 'down'; s.h = -0.9; s.air = 0; const d = Math.max(0, Math.round(s.x * 10) / 10); s.dist = d; s.tries.push(d); const better = d > s.best; s.best = Math.max(s.best, d); s.events.push({ e: 'land', d, better, pass: d >= s.need }); }
-    } else { s.air += dt; if (s.phase === 'fall') { s.x += s.vx * dt; s.vh -= 26 * dt; s.h += s.vh * dt; } else { s.vx *= Math.pow(0.02, dt); s.x += s.vx * dt * 0.35; }
-      if (s.air > (s.phase === 'fall' ? 1.6 : 2.2)) { if (s.tries.length >= 3) { s.over = true; s.pass = s.best >= s.need; s.score = Math.round(s.best * 10); s.events.push({ e: 'end', pass: s.pass }); } else { s.reset(); s.events.push({ e: 'again', left: 3 - s.tries.length }); } } }
+      const was = s.air; s.air += dt; s.x += s.vx * dt;
+      if (!s.ufo || s.air < LEAP.hit) { s.vh -= LEAP.g * dt; s.h += s.vh * dt; }
+      else { if (was < LEAP.hit) s.events.push({ e: 'ufo' }); const u = clamp((s.air - LEAP.down) / (s.T - LEAP.down)); s.vh = -1; s.h = 8.6 - 9.5 * (0.6 * u + 0.4 * u * u); if (s.air >= s.T) s.h = -0.9; }
+      s.dist = Math.max(0, s.x); s.top = Math.max(s.top || 0, s.h);
+      if (s.h <= -0.9 && s.vh < 0) { s.phase = 'down'; s.h = -0.9; s.air = 0; const d = Math.max(0, Math.round(s.x * 10) / 10); s.dist = d; s.tries.push(d); const better = s.better = d > s.best; s.prev = s.best; s.best = Math.max(s.best, d); s.events.push({ e: s.ufo ? 'crash' : 'land', d, better, pass: d >= s.need }); }
+    } else { s.air += dt; if (s.phase === 'fall') { s.x += s.vx * dt; s.vh -= 26 * dt; s.h += s.vh * dt; } else { s.vx *= Math.pow(0.02, dt); s.x += s.vx * dt * (s.ufo ? 0.2 : 0.35); if (s.ufo) for (const [at, e] of [[LEAP.out, 'out'], [LEAP.out + 0.6, 'up']]) if (s.air >= at && s.air - dt < at) s.events.push({ e, d: s.dist, better: s.better, pass: s.dist >= s.need }); }
+      if (s.air > (s.phase === 'fall' ? 1.6 : s.ufo ? 4.4 : 2.2)) { if (s.tries.length >= 3) { s.over = true; s.pass = s.best >= s.need; s.score = Math.round(s.best * 10); s.events.push({ e: 'end', pass: s.pass }); } else { s.reset(); s.events.push({ e: 'again', left: 3 - s.tries.length }); } } }
   };
   return s;
 }

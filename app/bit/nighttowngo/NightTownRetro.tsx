@@ -23,7 +23,7 @@ const TEXT = {
     goal: "合格ラインを越えると次の種目へ。4種目とも越えると、合格ラインの上がった次の晩が始まります。",
     feat: ["1 PLAYER", "4 EVENTS", "RAPID TAP", "JP / EN"],
     how: [
-      ["TOWN LIGHTS", "赤いボタンを左右交互に連打。10秒でどこまで灯せるか"],
+      ["TOWN LIGHTS", "赤いボタンを連打。10秒でどこまで灯せるか"],
       ["FIREWORKS", "▲を長押しして、雲の切れ間の高さで離す"],
       ["SHOOTING STARS", "流れ星が枠に入ったら、その側の赤いボタンで撮る"],
       ["NIGHT TRAIN", "連打で走り、▲を長押し。屋根の端で離して跳ぶ"],
@@ -46,7 +46,7 @@ const TEXT = {
     goal: "Pass the mark and the next event begins. Pass all four and the next night starts, with the marks set higher.",
     feat: ["1 PLAYER", "4 EVENTS", "RAPID TAP", "JP / EN"],
     how: [
-      ["TOWN LIGHTS", "Drum the red buttons, left and right in turn. Ten seconds to light the town"],
+      ["TOWN LIGHTS", "Drum the red buttons. Ten seconds to light the town"],
       ["FIREWORKS", "Hold ▲, and let go at the height of a gap in the cloud"],
       ["SHOOTING STARS", "When a star is in a frame, press the red button on that side"],
       ["NIGHT TRAIN", "Drum to run, hold ▲, and let go at the end of the roof"],

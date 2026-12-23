@@ -143,6 +143,7 @@ export function drawTrain(g, h, s) {
   g.ambient([0.2, 0.22, 0.34], [-0.4, 0.75, 0.45, 0.36], [0.74, 0.82, 1]);
   const head = s.nose - cam; g.light(head - 6, ROOF_Y + cy + 14, 16, 60, 0.5, WARM);
   if (s.from != null && s.y > ROOF_Y - 60) g.light(lx + 20, LAND_Y + cy + 4, 30, 80, 0.35, WARM);
+  if (s.ufo) g.light(s.ufo.x - cam - 16, s.ufo.y + cy - 60, 34, 84, 0.75, [0.86, 0.84, 1]);
   g.sky({ cols: SKY.rail, t: s.t, moon: [198 - cam * 0.004, 40 + cy * 0.12, 13], stars: 0.8, horizon: 150 + cy * 0.2, scroll: [cam * 0.01, 0], glow: [0.26, 0.15, 0.11] });
   g.town('far', 0, 50 + Math.round(cy * 0.22), W, 110, cam * s.farK, 0, s.town ?? 1, s.t);
   g.rect(0, 160 + Math.round(cy * 0.22), W, 60, C('#0f1130'));
@@ -156,9 +157,10 @@ export function drawTrain(g, h, s) {
   for (let x = f - CAR; x > -CAR - 10; x -= CAR) g.sprite('sets', 'car', x, by);
   if (head < W + 40) { for (let i = 0; i < 5; i++) g.glow(head + 14 + i * 22, by - 17 + i * 3, 9 + i * 7, [1, 0.9, 0.66], 0.42 - i * 0.07); g.disc(head - 5, by - 17, 2.4, [1, 0.98, 0.88]); }
   for (const w of s.wind || []) g.addRect(w.x, w.y, w.w, 1, [0.6, 0.7, 1], w.a);
-  g.sprite('cast', s.pose, lx, ly);
+  if (s.pose && !s.ufo) g.sprite('cast', s.pose, lx, ly);
   if (s.from !== null && s.from !== undefined) for (let m = 10; m <= 120; m += 5) { const x = Math.round(s.from + m * PX_M - cam); if (x < -4 || x > W + 4 || x + cam < s.line) continue; const y = LAND_Y + cy + 1, ten = m % 10 === 0; g.rect(x, y - (ten ? 15 : 8), 1, ten ? 15 : 8, C('#d8e0ff')); if (ten) { g.rect(x - 9, y - 24, 19, 10, C('#0b0a1e')); g.rect(x - 8, y - 23, 17, 8, C('#24306a')); text(h, m, x + 1, y - 22, WHITE, { align: 'center', outline: false }); } }
   if (s.from !== null && s.from !== undefined) for (const [m, c, k] of [[s.need, '#7dffa0', 1], [s.best, '#ffcf4a', s.best > 0]]) if (k) { const x = Math.round(s.from + m * PX_M - cam); if (x > -10 && x < W + 10) { const y = LAND_Y + cy; g.rect(x, y - 44, 2, 44, C(c)); for (let q = 0; q < 12; q++) { const w = Math.sin(s.t * 6 + q * 0.7) * 1.2; g.rect(x + 2 + q, y - 44 + w, 1, 9, C(c)); } g.glow(x, y - 40, 16, C(c), 0.45); } }
+  if (s.ufo) { const x = Math.round(s.ufo.x - cam), y = Math.round(s.ufo.y + cy); g.sprite('ufo', s.ufo.name, x, y); if (s.pose) g.sprite('cast', s.pose, lx, ly); if (s.ufo.name[0] === 'd') g.glow(x, y - 42, 30, [0.8, 0.7, 1], 0.26); }
   if (s.brake) for (let i = 0; i < 14; i++) g.addRect(head - 30 - Math.random() * 130, by - 2 - Math.random() * 7, 2, 1, [1, 0.7, 0.3], 0.9 * s.brake);
   for (const p of s.puffs || []) g.disc(p.x - cam, p.y + cy, p.r, C(p.c || '#c8d0f0'), clamp(p.l));
   if (s.angle !== undefined) {   // the angle opening like a fan ahead of her, green where it carries furthest

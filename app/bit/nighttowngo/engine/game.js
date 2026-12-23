@@ -156,7 +156,14 @@ export function mountNight(root, art, onPlay = () => {}) {
         au.play('land'); if (e.better) au.play('best'); shout(`${e.d.toFixed(1)}M`, e.pass ? GOLD : WHITE, 1.9, 3);
         for (let i = 0; i < 16; i++) X.puffs.push({ x: X.px + (Math.random() - 0.5) * 20, y: V.LAND_Y - Math.random() * 4, vx: (Math.random() - 0.3) * 60, vy: -10 - Math.random() * 40, r: 2 + Math.random() * 3, l: 1, c: i % 3 ? '#e4dcf0' : '#f0a0a0' });
       }
-      if (e.e === 'again') { X.line = null; X.trainX = 0; X.camY = 0; X.phase = 0; X.puffs = []; fade = 0.7; }
+      if (e.e === 'ufo') { au.play('gong'); au.play('whistle', S.LEAP.down - sim.air, sim.T - S.LEAP.down); }
+      if (e.e === 'crash') {
+        au.play('crash');
+        for (let i = 0; i < 26; i++) X.puffs.push({ x: X.px + (Math.random() - 0.4) * 44, y: V.LAND_Y - Math.random() * 5, vx: (Math.random() - 0.4) * 110, vy: -14 - Math.random() * 50, r: 2 + Math.random() * 4, l: 1.1, c: ['#e4dcf0', '#8088b0', '#f0a0a0'][i % 3] });
+      }
+      if (e.e === 'out') au.play('pop');
+      if (e.e === 'up') { X.told = true; if (e.better) au.play('best'); shout(`${e.d.toFixed(1)}M`, e.pass ? GOLD : WHITE, 1.8, 3); }
+      if (e.e === 'again') { X.line = null; X.ufo = null; X.hide = X.told = false; X.trainX = 0; X.camY = 0; X.phase = 0; X.puffs = []; fade = 0.7; }
     },
   ];
   function news() { const list = sim.events.splice(0); for (const e of list) { NEWS[ev](e); if (e.e === 'end') finish(); } }
@@ -211,6 +218,21 @@ export function mountNight(root, art, onPlay = () => {}) {
     }
     if (ev === 3) train(dt);
   }
+  // The secret jump: up and out of the picture, then back down with her head in a saucer, over
+  // on its back on the arcade roof, and out she pops.
+  function saucer(dt) {
+    const a = sim.air, L = S.LEAP, smoke = (x, y, n) => { if (Math.random() < dt * n) X.puffs.push({ x: x + (Math.random() - 0.5) * 26, y, vx: 14 + Math.random() * 20, vy: -26 - Math.random() * 16, r: 1.6 + Math.random() * 2.6, l: 1.3, c: Math.random() < 0.5 ? '#6a7098' : '#9aa0c4' }); };
+    if (sim.phase === 'air') {
+      X.hide = a >= L.hit; X.pose = a < 0.1 ? 'air0' : 'air1'; X.ufo = null;
+      if (a > L.down) { X.ufo = { name: 'drop' + (Math.floor(a * 11) & 7), x: X.px + Math.sin(a * 3.4) * 7, y: X.py }; smoke(X.ufo.x, X.py - 46, 34); }
+      return;
+    }
+    const hop = a < 0.3 ? 9 * Math.sin(Math.PI * a / 0.3) : 0, tug = a > L.out - 0.55 && a < L.out ? Math.round(Math.sin(a * 60)) : 0, b = a - L.out;
+    X.ufo = { name: a < 0.09 ? 'tip0' : a < 0.2 ? 'tip1' : b < 0 ? 'lie' + (Math.floor(a * 9) & 3) : 'empty', x: X.px + 15 * clamp(a / 0.3) + tug, y: V.LAND_Y - hop }; smoke(X.ufo.x + 8, V.LAND_Y - 14, 7);
+    X.hide = b < 0; if (b < 0) return;
+    const u = clamp(b / 0.5); X.px += mix(-2, -36, u); X.py = V.LAND_Y - 26 * (1 - u) - 26 * Math.sin(Math.PI * u);
+    X.pose = u < 1 ? 'air2' : b < 0.68 ? 'land0' : sim.dist >= sim.need ? 'cheer0' : standing(X.t);
+  }
   // The train's front is at trainX along the line, in pixels; in the air she is measured from
   // where it was when she left it.
   function train(dt) {
@@ -226,11 +248,12 @@ export function mountNight(root, art, onPlay = () => {}) {
         if (Math.floor(X.phase * 2 + 0.55) !== b) { au.play('step', b & 1); X.puffs.push({ x: X.px - 8, y: V.ROOF_Y - 1, vx: sp - 30, vy: -8, r: 1.4, l: 0.4, c: '#8a94c0' }); }
         X.pose = gait + (Math.floor(X.phase * RUN_FRAMES) % RUN_FRAMES);
       }
-    } else if (sim.phase === 'air') { const u = sim.air / sim.T; X.pose = u < 0.1 ? 'air0' : u < 0.36 ? 'air1' : u < 0.74 ? 'air2' : 'air3'; }
+    } else if (sim.ufo) saucer(dt);
+    else if (sim.phase === 'air') { const u = sim.air / sim.T; X.pose = u < 0.1 ? 'air0' : u < 0.36 ? 'air1' : u < 0.74 ? 'air2' : 'air3'; }
     else if (sim.phase === 'down') X.pose = sim.air < 0.22 ? 'land0' : sim.air > 1 && sim.dist >= sim.need ? 'cheer0' : 'land1';
     else X.pose = 'fall' + (Math.floor(X.t * 7) & 1);
     const want = X.px - (roof ? 84 : 96); X.cam = roof ? want : mix(X.cam, want, 1 - Math.exp(-dt * 9)); if (sim.phase === 'fall') X.cam = Math.min(X.cam, X.line - 150);
-    X.camY = mix(X.camY, Math.max(0, 108 - X.py), 1 - Math.exp(-dt * 16));
+    X.camY = mix(X.camY, sim.ufo ? 0 : Math.max(0, 108 - X.py), 1 - Math.exp(-dt * 16));
     for (const p of X.puffs) { p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 60 * dt; p.l -= dt * 1.6; } X.puffs = X.puffs.filter((p) => p.l > 0);
     if ((sim.phase === 'air' || roof) && Math.random() < dt * (roof ? 7 : 22)) X.wind.push({ x: W + 10, y: 26 + Math.random() * 140, w: 16 + Math.random() * 40, a: 0.12 + Math.random() * 0.24, v: 380 + Math.random() * 300 });
     for (const w of X.wind) w.x -= w.v * dt; X.wind = X.wind.filter((w) => w.x > -80);
@@ -256,8 +279,8 @@ export function mountNight(root, art, onPlay = () => {}) {
       if (show) V.hudStars(h, { film: sim.film, hits: sim.hits, need: sim.need, combo: sim.combo });
     } else {
       const roof = sim.phase === 'ready' || sim.phase === 'run' || sim.phase === 'hold';
-      V.drawTrain(g, h, { t, cam: X.cam, camY: X.camY, nose: X.trainX, line: X.line === null ? 1e9 : X.arc, from: X.line, x: X.px, y: X.py, pose: X.pose || 'stand0', farK: 0.12, wind: X.wind, puffs: X.puffs, angle: sim.phase === 'hold' ? sim.angle : undefined, ideal: sim.phase === 'hold' ? sim.ideal() : 50, town: lit, need: sim.need, best: sim.best, brake: X.line !== null && X.brake > 4 ? X.brake / 72 : 0 });
-      if (show) V.hudTrain(h, { speed: sim.v / 12.5, tries: sim.tries, best: sim.best, need: sim.need, toEdge: roof && sim.phase !== 'ready' ? -sim.x : undefined, dist: sim.phase === 'air' ? sim.dist : undefined, wind: sim.wind });
+      V.drawTrain(g, h, { t, cam: X.cam, camY: X.camY, nose: X.trainX, line: X.line === null ? 1e9 : X.arc, from: X.line, x: X.px, y: X.py, pose: X.hide ? '' : X.pose || 'stand0', ufo: X.ufo, farK: 0.12, wind: X.wind, puffs: X.puffs, angle: sim.phase === 'hold' ? sim.angle : undefined, ideal: sim.phase === 'hold' ? sim.ideal() : 50, town: lit, need: sim.need, best: sim.phase === 'down' && X.ufo && !X.told ? sim.prev : sim.best, brake: X.line !== null && X.brake > 4 ? X.brake / 72 : 0 });
+      if (show) V.hudTrain(h, { speed: sim.v / 12.5, tries: sim.tries, best: sim.best, need: sim.need, toEdge: roof && sim.phase !== 'ready' ? -sim.x : undefined, dist: sim.phase === 'air' && !X.hide ? sim.dist : undefined, wind: sim.wind });
     }
     for (const p of pops) text(h, p.t, clamp(p.x, 34, W - 34), p.y - p.a * 12, p.col, { align: 'center' });
     if (phase === 'card') cardHud(); if (phase === 'result') resultHud();
@@ -324,7 +347,7 @@ export function mountNight(root, art, onPlay = () => {}) {
     if (phase === 'title') return [pick === 0 ? L('4種目で、ひと晩を越えろ', 'Four events, one night') : L('この種目だけ練習', 'Practise just this one'), picks() > 1 ? L(`${D}でえらび、${ST}で開始`, `${D} choose, ${ST} to begin`) : L(`${ST}で始める`, `${ST} to begin`)];
     if (phase === 'result') return [rest ? L('15分遊んだよ、指を休めよう', 'Fifteen minutes: rest your hands') : sim.pass ? [L('町に灯りが戻った！', 'The town is lit!'), L('みごとな花火！', 'What a show!'), L('いい写真が撮れた！', 'Lovely photographs!'), L('夜空を跳び越えた！', 'Clean over the town!')][ev] : L('あと少し届かなかった', 'Not quite this time'), canGo() ? L(`${ST}で${mode === 'one' ? 'もう一度' : sim.pass ? 'つぎへ' : 'タイトルへ'}`, `${ST} ${mode === 'one' ? 'to go again' : sim.pass ? 'to go on' : 'for the title'}`) : '\u00a0'];
     const how = [
-      [L('10秒でどこまで灯せるか', 'How far can ten seconds light?'), L(`${R}を左右交互に連打`, `Drum ${R}, left right left`)],
+      [L('10秒でどこまで灯せるか', 'How far can ten seconds light?'), L(`${t ? '赤いボタン' : R}を連打`, `Drum ${t ? 'the red buttons' : R}`)],
       [L('雲の切れ間に花火を咲かせる', 'Burst it in a gap in the cloud'), L(`${U}長押しで高さ、離すと発射`, `Hold ${U} for height, let go`)],
       [L('流れ星が枠に入ったら撮る', 'Shoot each star in its frame'), t ? L('左は左の赤、右は右の赤', 'Left red and right red') : L('左は←、右は→', '← for left, → for right')],
       [L('屋根の端で踏み切って跳ぶ', 'Leap from the end of the roof'), L(`${R}で走り、${U}長押しで角度`, `${R} to run, hold ${U} to jump`)],
@@ -334,7 +357,7 @@ export function mountNight(root, art, onPlay = () => {}) {
     if (ev === 1 && sim.hold > 0) how[0] = L('切れ間の高さで離す！', 'Let go at the gap’s height!'); else if (ev === 1 && Math.abs(sim.wind) > 0.42) how[0] = L(`${sim.wind > 0 ? '右' : '左'}へ強い風、先を読んで`, `Strong wind ${sim.wind > 0 ? 'right' : 'left'}: aim ahead`);
     if (ev === 3) {
       const p = sim.phase;
-      if (p === 'hold') how[0] = L('緑になったら離す！', 'Let go when it turns green!'); if (p === 'air') how[0] = L('どこまで飛ぶか…', 'How far...'); if (p === 'fall') how[0] = L('踏み外した！端の手前で離す', 'Off the end! Let go before it');
+      if (p === 'hold') how[0] = L('緑になったら離す！', 'Let go when it turns green!'); if (p === 'air') how[0] = sim.ufo && sim.air > S.LEAP.down ? L('なにか刺さった！', 'Stuck in something!') : L('どこまで飛ぶか…', 'How far...'); if (p === 'fall') how[0] = L('踏み外した！端の手前で離す', 'Off the end! Let go before it');
       if (p === 'down') how[0] = L(`${sim.tries.length}回目${sim.dist.toFixed(1)}m、最高${sim.best.toFixed(1)}m`, `Go ${sim.tries.length}: ${sim.dist.toFixed(1)}m, best ${sim.best.toFixed(1)}m`);
     }
     return how;
@@ -367,9 +390,10 @@ export function mountNight(root, art, onPlay = () => {}) {
   const press = (b) => { b.classList.add('on'); push(b.dataset.k); }, release = (b) => { b.classList.remove('on'); let_(b.dataset.k); };
   // Touches, read the way HYPER PROP had to learn to on iPhone: from touchstart with the
   // default cancelled, a finger still down never a new press, the same red button twice
-  // within 70ms one press, and every touch event checked against e.touches, because iOS
-  // drops a touchstart that lands in the instant another finger lifts - which is what
-  // drumming is. A touch within 1.3 radii of a red button is that button, the nearer one.
+  // within 30ms one press (two fingers may share a button, one after the other), and every
+  // touch event checked against e.touches, because iOS drops a touchstart that lands in the
+  // instant another finger lifts - which is what drumming is. A touch within 1.3 radii of a
+  // red button is that button, the nearer one.
   const down = new Map(), known = new Set(), last = { L: -1e9, R: -1e9 }, reds = [...root.querySelectorAll('[data-k="L"], [data-k="R"]')];
   const near = (x, y) => { let b = null, bd = 1.3; for (const p of reds) { const r = p.getBoundingClientRect(), d = Math.hypot(x - r.left - r.width / 2, y - r.top - r.height / 2) / (p.offsetWidth / 2); if (d < bd) { bd = d; b = p; } } return b; };
   const buttonOf = (t) => { const b = t.target instanceof Element ? t.target.closest('[data-k]') : null; return b && root.contains(b) ? b : near(t.clientX, t.clientY); };
@@ -378,7 +402,7 @@ export function mountNight(root, art, onPlay = () => {}) {
     const now = new Set(); for (const t of e.touches) { now.add(t.identifier); if (!known.has(t.identifier)) adopt(t, fresh); }
     for (const id of known) if (!now.has(id)) { known.delete(id); const b = down.get(id); if (b) { down.delete(id); release(b); } }
   }
-  function pressAll(fresh, ts) { for (const b of fresh) { const k = b.dataset.k; if (k === 'L' || k === 'R') { if (ts - last[k] < 70) { b.classList.add('on'); continue; } last[k] = ts; } press(b); } }
+  function pressAll(fresh, ts) { for (const b of fresh) { const k = b.dataset.k; if (k === 'L' || k === 'R') { if (ts - last[k] < 30) { b.classList.add('on'); continue; } last[k] = ts; } press(b); } }
   on(root, 'touchstart', (e) => { touchMode = true; let hit = false; const fresh = []; for (const t of e.changedTouches) { if (buttonOf(t)) hit = true; if (!known.has(t.identifier)) adopt(t, fresh); } sync(e, fresh); if (hit) e.preventDefault(); pressAll(fresh, e.timeStamp); }, { passive: false });
   const lift = (e) => { let hit = false; for (const t of e.changedTouches) { known.delete(t.identifier); const b = down.get(t.identifier); if (b) { hit = true; down.delete(t.identifier); release(b); } } const fresh = []; sync(e, fresh); if ((hit || fresh.length) && e.type === 'touchend' && e.cancelable) e.preventDefault(); pressAll(fresh, e.timeStamp); };
   on(root, 'touchend', lift, { passive: false }); on(root, 'touchcancel', lift);
