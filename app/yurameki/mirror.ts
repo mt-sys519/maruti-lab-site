@@ -80,3 +80,6 @@ export function spotsAt(points: MirrorPoint[], turns: number[], layers: PeekLaye
 /* Where the glass is held, to the left or the right of the eye and a little
  * below it, and how far that shifts near things against far ones. */
 export function mirrorSide(impact: number) { const a = (impact - 50) / 50 * 1.25; return { x: -Math.sin(a) * 0.17, y: -Math.cos(a) * 0.17 * 0.8 }; }
+/* How much of the picture's own light is left about the mirror's. At the end of
+ * the slider next to nothing is, and only what the mirror finds can be seen. */
+export const dimness = (whole: number) => 0.012 + 0.988 * Math.max(0, 1 - whole / 100) ** 1.15;

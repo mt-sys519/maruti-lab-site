@@ -7,7 +7,7 @@
  * does. */
 
 import { SIDE, edgeHold, gripOf, netOf, paintNet } from "./mesh";
-import { type Finger, mirrorSide, spotsAt } from "./mirror";
+import { type Finger, dimness, mirrorSide, spotsAt } from "./mirror";
 import { type Kind, type Place, type Scene, shapeOf } from "./motions";
 import { type Gaze, type Peek, type PeekLayers, openPeek } from "./peek";
 import { type Behind, type Box, areaOf, layBehind } from "./picture";
@@ -36,8 +36,11 @@ function wavesOf(place: Place, turn: number): Wave[] {
   return waves;
 }
 
+/* The net is as fine as this because what moves has to end where the line was
+ * drawn: a coarse one lets the movement run on past it, and hardly moves a lock
+ * of hair at all. */
 function bend(scene: Scene, bounds: Box, turnOf: Moment["turnOf"], waves: Wave[][]) {
-  const { breath, flutter, ripple } = scene.layers, net = netOf(ripple.length ? 80 : 50), hold = edgeHold(net, bounds), { rest, at, cells } = net, count = rest.length / 2;
+  const { breath, flutter, ripple } = scene.layers, net = netOf(80), hold = edgeHold(net, bounds), { rest, at, cells } = net, count = rest.length / 2;
   at.set(rest);
   for (const kind of ["breath", "flutter"] as const) for (const p of kind === "breath" ? breath : flutter) {
     const grip = gripOf(net, p, shapeOf(p)), phase = turnOf(kind, p) * TAU + p.phaseOffset, spring = (90 - p.stiffness) / 85 * (0.14 + (p.damping - 30) / 68 * 0.38), drift = Math.sin(phase) * p.whole;
@@ -131,7 +134,7 @@ export function openPainter(): Painter {
         inPicture(() => ripple.forEach((p, i) => gloss(g, p, waves[i]))); moved = true;
       }
       if (mirror.length && area) {
-        const spots = spotsAt(mirror, mirror.map(p => turnOf("mirror", p) + p.phaseOffset / TAU), own?.layers ?? null, bounds, finger), from = mirrorSide(mirror[0].impact ?? 28), around = 1 - mirror[0].whole / 60 * 0.62;
+        const spots = spotsAt(mirror, mirror.map(p => turnOf("mirror", p) + p.phaseOffset / TAU), own?.layers ?? null, bounds, finger), from = mirrorSide(mirror[0].impact ?? 28), around = dimness(mirror[0].whole);
         if (!onStage(stage => { stage.shine(g, moved ? g.canvas : source, area, own?.layers ?? null, spots, from, around, moved); if (far) stage.shine(far.g, far.base, area, far.layers, spots, from, around, false, true); })) plainShine(g, spots);
       }
       if (light.length) inPicture(() => { for (const p of light) { const phase = turnOf("light", p) * TAU + p.phaseOffset; glow(g, p, phase); if (far) glow(far.g, p, phase); } });

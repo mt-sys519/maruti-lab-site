@@ -18,13 +18,14 @@ import { makeFile, typeOf } from "./film";
 import { type Grip, drawGuides, gripAt, within } from "./guides";
 import { SIDE, type Vec } from "./mesh";
 import { type Finger, nearness, traceToPath } from "./mirror";
-import { type Focus, type Kind, type Place, type Scene, DIALS, FIRST_LOOK, KINDS, NAMES, PROMPTS, SAMPLES, SHARED, SHELF, SNOWFALL, addPlace, borrow, depthOf, emptyScene, inStep, inside, isRegion, isTraced, isUsed, keepStep, lookRound, middleOf, needsDepth, newRegion, newSpot, refit, roundOf, shapeOf, traceToRegion } from "./motions";
+import { type Focus, type Kind, type Place, type Scene, DIALS, FIRST_LOOK, KINDS, NAMES, PROMPTS, SAMPLES, SHARED, SHELF, SNOWFALL, addPlace, borrow, depthOf, emptyScene, inStep, inside, isRegion, isTraced, isUsed, keepStep, lookRound, moveKnot, needsDepth, newRegion, newSpot, refit, roundOf, shapeOf } from "./motions";
 import { type Ground, type Painter, openPainter } from "./paint";
 import { type LookWay, gazeAt, makeLayers } from "./peek";
 import { areaOf, blank, holds, layOut } from "./picture";
 import { depthFromPicture, readDepth, sceneFrom, stopReading } from "./snow";
 import { type FileKind, keyOf, planFile } from "./timing";
 import { supportUrl } from "./site-links";
+import { traceToRegion } from "./trace";
 import { PrAds } from "../PrAds";
 
 type SaveHandle = { createWritable(): Promise<{ write(data: Blob): Promise<void>; close(): Promise<void> }>; remove?: () => Promise<void> };
@@ -243,7 +244,7 @@ export default function YuramekiStudio() {
   /* What is held when nothing in particular is: the first thing that is there. */
   const anyFocus = () => SHELF.find(value => isUsed(sceneRef.current, value)) ?? "look";
   const stopPlacing = () => { settle(); setStatus(""); if (!isUsed(sceneRef.current, focus)) hold(anyFocus()); };
-  const finishPoints = () => { if (kind && draftRef.current.length >= 3) { placed(kind, newRegion(kind, draftRef.current.map(v => ({ ...v })), curve, sceneRef.current.layers[kind])); setShaping(true); } };
+  const finishPoints = () => { if (kind && draftRef.current.length >= 3) { placed(kind, newRegion(kind, { polygon: draftRef.current.map(v => ({ ...v })) }, curve, sceneRef.current.layers[kind])); setShaping(true); } };
   /* A motion taken off altogether. Whatever else is laid is held instead. The
    * depth and the snow have nothing drawn by hand in them, so they come back
    * with the dials as they were. */
@@ -312,7 +313,9 @@ export default function YuramekiStudio() {
     const grab = grabRef.current, eye = eyeRef.current;
     if (grab) { const gap = Math.max(1, event.timeStamp - grab.at); grab.vx += ((event.clientX - grab.lastX) / gap - grab.vx) * 0.4; grab.vy += ((event.clientY - grab.lastY) / gap - grab.vy) * 0.4; grab.at = event.timeStamp; grab.lastX = event.clientX; grab.lastY = event.clientY; eye.toX = Math.tanh(grab.fromX - (event.clientX - grab.x) / grab.span * 2.6); eye.toY = Math.tanh(grab.fromY - (event.clientY - grab.y) / grab.span * 2.6) * 0.6; return; }
     const q = pos(event), finger = fingerRef.current; if (finger.on) { finger.toX = q.x; finger.toY = q.y; return; }
-    if (strokeRef.current) { const line = draftRef.current, last = line[line.length - 1]; if (!last || Math.hypot(q.x - last.x, q.y - last.y) > 3 * unitOf(canvas)) line.push(q); return; }
+    /* A quick finger is told of only now and then; what lay between is asked for,
+     * so that a curve drawn fast does not come out with corners. */
+    if (strokeRef.current) { const line = draftRef.current, box = canvas.getBoundingClientRect(), all = event.nativeEvent.getCoalescedEvents?.() ?? []; for (const { clientX, clientY } of all.length ? all : [event]) { const v = { x: (clientX - box.left) * SIDE / box.width, y: (clientY - box.top) * SIDE / box.height }, last = line[line.length - 1]; if (!last || Math.hypot(v.x - last.x, v.y - last.y) > 3 * unitOf(canvas)) line.push(v); } return; }
     const drag = dragRef.current;
     if (!drag) { canvas.style.cursor = step === "open" || saving ? "default" : placing ? "crosshair" : shaping && kind ? gripAt(q, kind, places, chosen?.id ?? null, reach(canvas)) ? "grab" : "default" : scene.look.way !== "none" || scene.layers.mirror.length ? "grab" : "default"; return; }
     if (!kind) return;
@@ -320,7 +323,7 @@ export default function YuramekiStudio() {
     putPlaces(kind, sceneRef.current.layers[kind].map(place => {
       if (place.id !== drag.id) return place;
       if (drag.what === "handle") { const long = Math.hypot(q.x - place.x, q.y - place.y); return kind === "light" ? { ...place, lightAspect: Math.max(0.35, Math.min(2.5, long / Math.max(20, place.radius))), lightAngle: Math.atan2(q.y - place.y, q.x - place.x) } : { ...place, radius: Math.max(40, Math.min(320, long)) }; }
-      if (drag.what === "knot") { const swap = (list: Vec[]) => list.map((v, i) => i === drag.knot ? within(q) : v); if (place.path) { const path = swap(place.path); return { ...place, path, ...middleOf(path) }; } return { ...place, polygon: swap(place.polygon ?? []) }; }
+      if (drag.what === "knot") return moveKnot(place, drag.knot ?? 0, within(q));
       const to = within({ x: place.x + q.x - drag.x, y: place.y + q.y - drag.y }, 28), by = (v: Vec) => ({ x: v.x + to.x - place.x, y: v.y + to.y - place.y }); return { ...place, ...to, polygon: place.polygon?.map(by), path: place.path?.map(by) };
     }));
     drag.x = q.x; drag.y = q.y;
@@ -337,7 +340,7 @@ export default function YuramekiStudio() {
       strokeRef.current = false; const line = draftRef.current; draftRef.current = []; if (cancelled) return;
       const before = sceneRef.current.layers[kind];
       if (kind === "mirror") { if (line[0]) placed(kind, newSpot(kind, line[0], traceToPath(line, unitOf(canvas)) ?? undefined, before)); return; }
-      const shape = traceToRegion(line, unitOf(canvas)); if (shape) placed(kind, newRegion(kind, shape, true, before)); else setStatus("指を離さずに、ぐるっとなぞってください"); return;
+      const shape = traceToRegion(line, unitOf(canvas)); if (shape) placed(kind, newRegion(kind, shape, false, before)); else setStatus("指を離さずに、ぐるっとなぞってください"); return;
     }
     if (!tapped || !tap) return;
     const image = imageRef.current;

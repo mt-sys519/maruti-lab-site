@@ -6,7 +6,7 @@
 
 import { SIDE, type Vec } from "./mesh";
 import { closes, curveOf } from "./mirror";
-import { type Kind, type Place, lightHandle, pondHandle, shapeOf } from "./motions";
+import { type Kind, type Place, knotsOf, lightHandle, pondHandle, shapeOf } from "./motions";
 
 const WHITE = "#ffffff", RED = "#e0402a", GOLD = "#c07c1b", WATER = "#1d7e86";
 const INK: Record<Kind, { full: string; soft: string; pale: string }> = {
@@ -35,7 +35,7 @@ export function drawGuides(g: CanvasRenderingContext2D, { kind, places, selected
     if (shape) { trace(shape, true); if (mine) { g.fillStyle = "#e0402a26"; g.fill(); stroke(ink.full, 3); } else stroke(ink.soft, 1.5, [6, 6]); }
     if (place.path) { const round = closes(place.path); trace(curveOf(round ? place.path.slice(0, -1) : place.path, round)); if (mine) { stroke(WHITE, 5); stroke(ink.full, 2.6); } else stroke(ink.soft, 1.8, [7, 7]); }
   }
-  if (own && handles) for (const v of own.polygon ?? own.path ?? []) knob(v, touch ? 12.5 : 6);
+  if (own && handles) for (const v of knotsOf(own)) knob(v, touch ? 12.5 : 6);
   if (draft?.line.length) {
     trace(draft.line);
     if (draft.drawing) { stroke(WHITE, touch ? 13 : 8); stroke(ink.full, touch ? 7 : 4); }
@@ -54,7 +54,7 @@ export function gripAt(q: Vec, kind: Kind, places: Place[], selected: number | n
   const own = places.find(place => place.id === selected), gap = (v: Vec) => Math.hypot(q.x - v.x, q.y - v.y);
   if (own && kind === "light" && gap(lightHandle(own).at) < near.handle) return { id: own.id, what: "handle" };
   if (own && kind === "ripple" && gap(pondHandle(own).at) < near.handle) return { id: own.id, what: "handle" };
-  let knot = -1, least = near.knot; (own?.polygon ?? own?.path)?.forEach((v, i) => { if (gap(v) < least) { least = gap(v); knot = i; } });
+  let knot = -1, least = near.knot; if (own) knotsOf(own).forEach((v, i) => { if (gap(v) < least) { least = gap(v); knot = i; } });
   const place = [...places].reverse().find(place => gap(place) < near.number);
   if (own && knot >= 0 && (!place || least <= gap(place))) return { id: own.id, what: "knot", knot };
   return place ? { id: place.id, what: "whole" } : null;

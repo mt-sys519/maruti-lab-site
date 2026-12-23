@@ -10,6 +10,7 @@ import { type Vec, SIDE } from "./mesh";
 import { MIRROR_SECONDS, curveOf } from "./mirror";
 import { type LookWay, SWAY_SECONDS } from "./peek";
 import { LOOP_SECONDS } from "./snow";
+import { type Outline, ringArea } from "./trace";
 
 export type Kind = "breath" | "ripple" | "light" | "flutter" | "snow" | "mirror";
 export type Focus = Kind | "look";
@@ -17,16 +18,17 @@ export type Place = {
   id: number; x: number; y: number;
   amplitude: number; stiffness: number; damping: number; radius: number; feather: number; outer: number; whole: number;
   speed: number; phaseOffset: number; gap?: number; impact?: number;
-  curve?: boolean; polygon?: Vec[]; path?: Vec[]; lightAspect?: number; lightAngle?: number;
+  /* An outline of its own has far more points than could be taken hold of;
+   * `handles` says which of them can be. Without it every point can. */
+  curve?: boolean; polygon?: Vec[]; handles?: number[]; path?: Vec[]; lightAspect?: number; lightAngle?: number;
 };
 export type Look = { way: LookWay; depth: number; speed: number };
 export type Scene = { layers: Record<Kind, Place[]>; look: Look; fit: "contain" | "cover" };
 
 export const KINDS: Kind[] = ["breath", "ripple", "light", "flutter", "snow", "mirror"];
 export const NAMES: Record<Focus, string> = { look: "奥行き", breath: "呼吸", ripple: "波紋", light: "灯り", flutter: "たなびき", snow: "雪", mirror: "手鏡" };
-/* The order they stand in along the foot of the screen: first those that need
- * nothing but a press. */
-export const SHELF: Focus[] = ["look", "snow", "breath", "flutter", "light", "ripple", "mirror"];
+/* The order they stand in along the foot of the screen. */
+export const SHELF: Focus[] = ["look", "breath", "mirror", "flutter", "snow", "light", "ripple"];
 export const isRegion = (kind: Focus) => kind === "breath" || kind === "flutter";
 /* Those that are begun with a line rather than a touch. */
 export const isTraced = (kind: Focus) => isRegion(kind) || kind === "mirror";
@@ -88,7 +90,7 @@ export const DIALS: Record<Kind, Dial[]> = {
   light: [{ key: "amplitude", name: "明るさ", lo: "弱い", hi: "強い", min: 0, max: 60 }, speed(), { key: "radius", name: "大きさ", lo: "小さい", hi: "大きい", min: 30, max: 240 }, warmth, { key: "damping", name: "ゆらぎ", lo: "静か", hi: "ゆれる", min: 30, max: 98 }, { key: "whole", name: "照り返し", lo: "少ない", hi: "多い", min: 0, max: 60 }, blur()],
   ripple: [{ key: "amplitude", name: "強さ", lo: "弱い", hi: "強い", min: 0, max: 12, step: 0.1 }, { key: "gap", name: "雫の間", lo: "短い", hi: "長い", min: 0.4, max: 8, step: 0.1, unit: "秒" }, speed(), { key: "radius", name: "大きさ", lo: "小さい", hi: "大きい", min: 40, max: 320 }, { key: "stiffness", name: "輪の間隔", lo: "狭い", hi: "広い", min: 16, max: 90 }, { key: "impact", name: "雫の跡", lo: "弱い", hi: "強い", min: 0, max: 100 }, blur(4, 80)],
   snow: [{ key: "amplitude", name: "量", lo: "少ない", hi: "多い", min: 5, max: 100 }, speed(), { key: "whole", name: "粒の大きさ", lo: "小さい", hi: "大きい", min: 0, max: 100 }, { key: "impact", name: "風", lo: "左へ", hi: "右へ", min: 0, max: 100 }],
-  mirror: [{ key: "amplitude", name: "明るさ", lo: "弱い", hi: "強い", min: 0, max: 60 }, speed(), { key: "radius", name: "大きさ", lo: "小さい", hi: "大きい", min: 24, max: 200 }, { key: "impact", name: "鏡の位置", lo: "左", hi: "右", min: 0, max: 100 }, { key: "whole", name: "まわり", lo: "明るい", hi: "暗い", min: 0, max: 60 }, warmth, blur()],
+  mirror: [{ key: "amplitude", name: "明るさ", lo: "弱い", hi: "強い", min: 0, max: 60 }, speed(), { key: "radius", name: "大きさ", lo: "小さい", hi: "大きい", min: 24, max: 200 }, { key: "impact", name: "鏡の位置", lo: "左", hi: "右", min: 0, max: 100 }, { key: "whole", name: "まわり", lo: "明るい", hi: "暗い", min: 0, max: 100 }, warmth, blur()],
 };
 /* What belongs to the motion and not to one place of it. */
 export const SHARED: Partial<Record<Kind, (keyof Place)[]>> = { ripple: ["speed", "gap"], mirror: ["speed", "impact", "whole"] };
@@ -118,11 +120,13 @@ export function middleOf(path: Vec[]): Vec {
   return { x: (line[i].x + line[i + 1].x) / 2, y: (line[i].y + line[i + 1].y) / 2 };
 }
 
-export function newRegion(kind: Kind, polygon: Vec[], curve: boolean, before: Place[]): Place {
-  /* The same reach that suits a sleeve would tear a lock of hair out of the
-   * face beside it, so a small region starts with a small movement. */
-  const amplitude = Math.round((kind === "flutter" ? 12 : 7) * Math.max(0.2, Math.min(1, Math.sqrt(ringArea(polygon)) / 170)) * 10) / 10;
-  return region(newId(), polygon, { amplitude, damping: kind === "flutter" ? 68 : 62, feather: 14, outer: 2, speed: paceOf(before), phaseOffset: later(before), curve });
+export function newRegion(kind: Kind, { polygon, handles, seat }: Outline, curve: boolean, before: Place[]): Place {
+  /* The same reach that suits a sleeve would tear an eye out of the face about
+   * it, so a small region starts with a small movement. A long thin one, a lock
+   * of hair, is not small: it has the length to swing. */
+  const xs = polygon.map(v => v.x), ys = polygon.map(v => v.y), long = Math.max(Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys)), size = Math.sqrt(Math.sqrt(ringArea(polygon)) * long);
+  const amplitude = Math.round((kind === "flutter" ? 12 : 7) * Math.max(0.2, Math.min(1, size / 170)) * 10) / 10;
+  return region(newId(), polygon, { amplitude, damping: kind === "flutter" ? 68 : 62, feather: 14, outer: 2, speed: paceOf(before), phaseOffset: later(before), curve, handles, ...seat });
 }
 export function newSpot(kind: Kind, spot: Vec, path: Vec[] | undefined, before: Place[]): Place {
   const base = { id: newId(), ...(path ? middleOf(path) : spot), outer: 0, speed: paceOf(before), phaseOffset: later(before) }, first = before[0];
@@ -133,7 +137,7 @@ export function newSpot(kind: Kind, spot: Vec, path: Vec[] | undefined, before: 
 /* Drops that fall in turn are spread evenly over the time between two of them. */
 export const addPlace = (kind: Kind, before: Place[], place: Place) => { const next = [...before, place]; return kind === "ripple" ? next.map((value, i) => ({ ...value, phaseOffset: i / next.length * Math.PI * 2 })) : next; };
 /* The same places over again for another motion. */
-export const borrow = (kind: Kind, from: Place[]) => from.reduce<Place[]>((made, place) => place.polygon ? [...made, newRegion(kind, place.polygon.map(v => ({ ...v })), place.curve !== false, made)] : made, []);
+export const borrow = (kind: Kind, from: Place[]) => from.reduce<Place[]>((made, place) => place.polygon ? [...made, newRegion(kind, { polygon: place.polygon.map(v => ({ ...v })), handles: place.handles, seat: { x: place.x, y: place.y } }, place.curve !== false, made)] : made, []);
 
 /* Whether the places of a motion keep time together, and making them. */
 export const inStep = (places: Place[]) => places.every(place => place.phaseOffset === places[0].phaseOffset && place.speed === places[0].speed);
@@ -159,6 +163,17 @@ function smooth(points: Vec[]) {
 }
 const smoothed = new WeakMap<Vec[], Vec[]>();
 export function shapeOf(place: Place) { if (!place.polygon) return undefined; if (!place.curve) return place.polygon; let shape = smoothed.get(place.polygon); if (!shape) smoothed.set(place.polygon, shape = smooth(place.polygon)); return shape; }
+/* What a finger can take hold of on the outline of a place, or along its way. */
+export const knotsOf = (place: Place): Vec[] => place.polygon && place.handles ? place.handles.map(i => place.polygon![i]) : place.polygon ?? place.path ?? [];
+/* One of them moved. A fine outline comes along on both sides, less and less
+ * towards the next handle, and keeps its own small shape while it does. */
+export function moveKnot(place: Place, knot: number, to: Vec): Place {
+  const swap = (list: Vec[]) => list.map((v, i) => i === knot ? to : v), { polygon, handles } = place;
+  if (place.path) { const path = swap(place.path); return { ...place, path, ...middleOf(path) }; }
+  if (!polygon || !handles) return { ...place, polygon: swap(polygon ?? []) };
+  const n = polygon.length, at = handles[knot], x = to.x - polygon[at].x, y = to.y - polygon[at].y, back = (at - handles[(knot - 1 + handles.length) % handles.length] + n) % n || n, on = (handles[(knot + 1) % handles.length] - at + n) % n || n;
+  return { ...place, polygon: polygon.map((v, i) => { const after = (i - at + n) % n, before = (at - i + n) % n, far = after < on ? after / on : before < back ? before / back : 1; if (far >= 1) return v; const k = 0.5 + 0.5 * Math.cos(far * Math.PI); return { x: Math.max(0, Math.min(SIDE, v.x + x * k)), y: Math.max(0, Math.min(SIDE, v.y + y * k)) }; }) };
+}
 /* Where the handle that sizes a light or a pond is, on whichever side has room. */
 export function lightHandle(place: Place) {
   const aspect = Math.max(0.35, Math.min(2.5, place.lightAspect ?? 1)), angle = place.lightAngle ?? 0, reach = place.radius * aspect, a = { x: place.x + Math.cos(angle) * reach, y: place.y + Math.sin(angle) * reach }, b = { x: place.x - Math.cos(angle) * reach, y: place.y - Math.sin(angle) * reach };
@@ -166,30 +181,6 @@ export function lightHandle(place: Place) {
   return { aspect, angle, at: out(b) < out(a) ? b : a };
 }
 export function pondHandle(place: Place) { const radius = Math.max(28, place.radius), right = place.x + radius; return { radius, at: { x: right > SIDE - 18 && place.x - radius >= 18 ? place.x - radius : right, y: place.y } }; }
-
-/* A line drawn with a finger, turned into a region.
- *
- * People do not all draw the same thing when told to trace. Most go round the
- * edge, and often past where they started; some run once along a strand of
- * hair; some scrub over the whole sleeve. All three have to come out as a
- * region that moves, so a line that holds next to no area of its own is given
- * a little width and wrapped, rather than refused. */
-function ringArea(list: Vec[]) { let sum = 0; list.forEach((a, i) => { const b = list[(i + 1) % list.length]; sum += a.x * b.y - b.x * a.y; }); return Math.abs(sum) / 2; }
-function ringLength(list: Vec[]) { return list.reduce((sum, a, i) => { const b = list[(i + 1) % list.length]; return sum + Math.hypot(b.x - a.x, b.y - a.y); }, 0); }
-function hullOf(values: Vec[]) { const sorted = [...values].sort((a, b) => a.x - b.x || a.y - b.y), half = (list: Vec[]) => { const out: Vec[] = []; for (const p of list) { while (out.length > 1) { const a = out[out.length - 2], b = out[out.length - 1]; if ((b.x - a.x) * (p.y - a.y) - (b.y - a.y) * (p.x - a.x) > 0) break; out.pop(); } out.push(p); } out.pop(); return out; }; return [...half(sorted), ...half([...sorted].reverse())]; }
-function evenRing(list: Vec[], count: number) { const total = ringLength(list), out: Vec[] = []; let index = 0, walked = 0; for (let n = 0; n < count; n++) { const target = total * n / count; for (;;) { const a = list[index % list.length], b = list[(index + 1) % list.length], long = Math.hypot(b.x - a.x, b.y - a.y); if (walked + long >= target || index > list.length * 2) { const t = long ? (target - walked) / long : 0; out.push({ x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t }); break; } walked += long; index += 1; } } return out; }
-export function traceToRegion(path: Vec[], unit: number): Vec[] | null {
-  const xs = path.map(p => p.x), ys = path.map(p => p.y);
-  if (path.length < 3 || Math.max(Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys)) < 16 * unit) return null;
-  const walked = [0]; for (let i = 1; i < path.length; i++) walked.push(walked[i - 1] + Math.hypot(path[i].x - path[i - 1].x, path[i].y - path[i - 1].y));
-  let line = path, nearest = Infinity, cut = path.length - 1;
-  for (let i = 1; i < path.length; i++) { if (walked[i] < walked[walked.length - 1] * 0.6) continue; const gap = Math.hypot(path[i].x - path[0].x, path[i].y - path[0].y); if (gap < nearest) { nearest = gap; cut = i; } }
-  if (nearest < 40 * unit && cut > 2) line = path.slice(0, cut + 1);
-  const area = ringArea(line), hull = hullOf(line), hullArea = ringArea(hull);
-  if (area < hullArea * 0.42 || area / ringLength(line) < 10 * unit) line = hullOf(line.flatMap(p => [0, 1, 2, 3, 4, 5, 6, 7].map(n => ({ x: p.x + Math.cos(n * Math.PI / 4) * 14 * unit, y: p.y + Math.sin(n * Math.PI / 4) * 14 * unit }))));
-  else if (area > hullArea * 1.05) line = hull;
-  return evenRing(line, Math.max(6, Math.min(14, Math.round(ringLength(line) / 70)))).map(p => ({ x: Math.max(0, Math.min(SIDE, p.x)), y: Math.max(0, Math.min(SIDE, p.y)) }));
-}
 
 /* Filling the square enlarges the picture about its middle, so every place is
  * carried along with the thing it was drawn round. */
