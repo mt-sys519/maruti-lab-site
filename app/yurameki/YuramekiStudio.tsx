@@ -503,7 +503,7 @@ export default function YuramekiStudio() {
           {shelf(true)}
           {picker("ykMain", "＋ 画像を選ぶ")}
           <p className="ykNote" aria-live="polite">{status || <><span className="ykDropWord">ここにドロップでも。</span>写真・イラスト｜この端末内だけで処理</>}</p>
-          <button type="button" className="ykText" onClick={() => { setStatus(""); setStep("work"); bringIntoView(); }}>このお手本で試してみる</button>
+          <div className="ykTry"><button type="button" className="ykText" onClick={() => { setStatus(""); setStep("work"); bringIntoView(); }}>このお手本で試してみる</button><a className="ykText" href="#guide">使い方を見る</a></div>
         </div> : saving ? <div className="ykSheet">
           <b>形式</b><Pick label="形式" list={FORMATS.map(value => [value.kind, value.name] as const)} now={file} off={exporting} onPick={value => { setFile(value); setStatus(""); discard(); }} />
           <b>大きさ</b><Pick label="大きさ" list={SIZES.map(([value, name]) => [value, `${value} ${name}`] as const)} now={size} off={exporting} onPick={value => { setSize(value); setStatus(""); discard(); }} />

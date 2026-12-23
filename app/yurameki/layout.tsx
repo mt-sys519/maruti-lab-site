@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import "./yurameki.css";
 import "./studio.css";
+import "./guide.css";
 import { YuramekiMark } from "../icons";
 import { ToolBrand } from "../SiteHeader";
 
@@ -31,6 +32,7 @@ export default function YuramekiLayout({ children }: { children: ReactNode }) {
       <header className="siteHeader">
         <ToolBrand name="YURAMEKI" href="/yurameki" mark={<YuramekiMark />} />
         <nav aria-label="ページナビゲーション">
+          <a href="/yurameki#guide">使い方</a>
           <a href="/yurameki/about">YURAMEKIについて</a>
           <a href="/yurameki/gallery">動きのサンプル</a>
           <a href="/yurameki/faq">よくある質問</a>

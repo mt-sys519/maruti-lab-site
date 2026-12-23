@@ -110,7 +110,9 @@
 /* The opening screen */
 .yuramekiPage .ykOpen{display:grid;gap:12px;padding:12px 0 18px}
 .yuramekiPage .ykOpen .ykMain{margin-top:2px}
-.yuramekiPage .ykOpen .ykText{justify-self:center;margin-top:-8px;text-decoration:underline;text-underline-offset:4px;color:var(--sumi-soft)}
+.yuramekiPage .ykTry{display:flex;justify-content:center;gap:22px;margin-top:-8px}
+.yuramekiPage .ykOpen .ykText{text-decoration:underline;text-underline-offset:4px;color:var(--sumi-soft)}
+.yuramekiPage .ykTry a.ykText{line-height:36px}
 .yuramekiPage .ykDropWord{display:none}
 
 .yuramekiPage .ykCare{margin:34px 18px 0;display:grid;gap:12px}

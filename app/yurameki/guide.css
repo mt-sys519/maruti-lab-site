@@ -1,0 +1,83 @@
+/* The guide under the studio.
+ *
+ * It is read by someone with a picture in hand and a question, so it is shown
+ * before it is told: every motion moves, and the words beside it are of a size
+ * to be read on a phone. On a phone a card lies down, the film at its left, so
+ * that seven of them can be run through with a thumb. */
+.yuramekiPage .guide{margin:34px 18px 0;padding:44px 0 60px;border-top:1px solid var(--line);font-size:15px;line-height:1.85;color:var(--sumi)}
+.yuramekiPage .guide :is(h2,h3,h4){margin:0;font-family:"Yu Mincho","Hiragino Mincho ProN",serif;letter-spacing:.03em}
+.yuramekiPage .guide :is(ul,ol,dl,p){margin:0}
+.yuramekiPage .guide :is(ul,ol){padding:0;list-style:none}
+.yuramekiPage .guide svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.yuramekiPage .guide a{color:var(--beni-deep);text-underline-offset:4px}
+.yuramekiPage .ygHead h2{font-size:28px;font-weight:500;line-height:1.4}
+.yuramekiPage .ygHead>p{margin-top:12px}
+.yuramekiPage .ygHead nav{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}
+.yuramekiPage .ygHead nav a{padding:7px 13px;border:1px solid var(--line);border-radius:18px;background:var(--kinari);font-size:13.5px;font-weight:700;line-height:20px;color:var(--sumi);text-decoration:none}
+.yuramekiPage .ygPart{padding-top:52px;scroll-margin-top:12px}
+.yuramekiPage .ygPart>h3{padding-left:13px;border-left:4px solid var(--beni);font-size:23px;font-weight:600;line-height:1.35}
+.yuramekiPage .ygLead{margin-top:12px!important}
+.yuramekiPage .ygAlso{margin-top:20px!important}
+.yuramekiPage .ygFilm{display:block;width:100%;height:auto;border-radius:8px;background:var(--washi-deep)}
+.yuramekiPage .guide h4{font-size:19px;font-weight:700;line-height:1.4}
+
+/* Three screens */
+.yuramekiPage .ygSteps{display:grid;gap:34px;margin-top:22px!important}
+.yuramekiPage .ygSteps>li{display:grid;gap:16px}
+.yuramekiPage .ygScreen{width:min(250px,72%);margin:0 auto;padding:7px;border-radius:22px;background:var(--sumi);box-shadow:0 10px 26px var(--shadow)}
+.yuramekiPage .ygScreen :is(img,video){display:block;width:100%;height:auto;border-radius:16px}
+.yuramekiPage .ygSteps h4{display:flex;align-items:center;gap:10px;font-size:20px}
+.yuramekiPage .ygSteps h4 i{flex:none;display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--beni);color:#fff;font:700 15px/1 system-ui,sans-serif}
+.yuramekiPage .ygSteps p{margin-top:8px}
+
+/* A motion, or a dial */
+.yuramekiPage .ygCards{display:grid;gap:18px;margin-top:20px!important}
+.yuramekiPage .ygCards>li{display:grid;grid-template-columns:128px minmax(0,1fr);gap:14px;align-items:start}
+.yuramekiPage .ygCards p{margin-top:5px;font-size:14px;line-height:1.7}
+.yuramekiPage .ygHow{display:inline-flex;align-items:center;gap:5px;margin-top:4px;padding:2px 9px 2px 6px;border-radius:12px;background:var(--washi-deep);font-size:12.5px;font-weight:700;line-height:20px}
+.yuramekiPage .ygHow svg{width:15px;height:15px;color:var(--beni);stroke-width:2.6}
+.yuramekiPage .ygCards .ygSuits{font-size:13px;color:var(--sumi-soft)}
+.yuramekiPage .ygSuits b{margin-right:8px;font-size:12px;color:var(--beni-deep)}
+.yuramekiPage .ygWays{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:18px!important}
+.yuramekiPage .ygWays li{display:grid;justify-items:center;gap:4px;padding:11px 2px 9px;border:1px solid var(--line);border-radius:8px;background:var(--kinari);font-size:13px;font-weight:700;line-height:18px;white-space:nowrap}
+.yuramekiPage .ygWays svg{width:24px;height:24px;color:var(--beni)}
+
+/* Motions laid together */
+.yuramekiPage .ygRecipes{display:grid;gap:32px;margin-top:22px!important}
+.yuramekiPage .ygRecipes>li{display:grid;gap:14px;align-content:start}
+.yuramekiPage .ygRecipes ol{counter-reset:step;display:grid;gap:7px;margin-top:9px}
+.yuramekiPage .ygRecipes ol li{position:relative;padding-left:30px;line-height:1.7}
+.yuramekiPage .ygRecipes ol li:before{counter-increment:step;content:counter(step);position:absolute;left:0;top:3px;display:grid;place-items:center;width:20px;height:20px;border:1.5px solid var(--beni);border-radius:50%;color:var(--beni);font:700 12px/1 system-ui,sans-serif}
+
+/* Files */
+.yuramekiPage .ygTable{width:100%;margin-top:18px;border-collapse:collapse;font-size:14px;line-height:1.5}
+.yuramekiPage .ygTable :is(th,td){padding:11px 6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
+.yuramekiPage .ygTable thead th{padding:6px;border-bottom:2px solid var(--sumi);font-size:12.5px;font-weight:700;white-space:nowrap}
+.yuramekiPage .ygTable th:first-child{padding-left:0}
+.yuramekiPage .ygTable tbody th{font-weight:700}
+.yuramekiPage .ygTable td{white-space:nowrap}
+.yuramekiPage .ygTable td i{display:inline-block;margin-right:7px;border:2px solid var(--beni);border-radius:2px;vertical-align:middle}
+.yuramekiPage .ygTroubles{display:grid;margin-top:16px!important}
+.yuramekiPage .ygTroubles>div{padding:13px 0;border-bottom:1px solid var(--line)}
+.yuramekiPage .ygTroubles dt{font-weight:700}
+.yuramekiPage .ygTroubles dd{margin:3px 0 0;color:var(--sumi-soft)}
+.yuramekiPage .ygMore{display:flex;flex-wrap:wrap;gap:10px 24px;margin-top:22px!important;font-size:14px;font-weight:700}
+
+@media(min-width:700px){
+ .yuramekiPage .guide{margin:44px clamp(20px,4vw,72px) 0;padding:60px 0 84px}
+ .yuramekiPage .ygHead h2{font-size:36px}
+ .yuramekiPage .ygHead>p,.yuramekiPage .ygLead,.yuramekiPage .ygAlso{max-width:46em}
+ .yuramekiPage .ygPart{padding-top:72px}
+ .yuramekiPage .ygPart>h3{font-size:27px}
+ .yuramekiPage .ygSteps,.yuramekiPage .ygRecipes{grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(22px,3vw,44px)}
+ .yuramekiPage .ygSteps>li{align-content:start}
+ .yuramekiPage .ygScreen{width:min(270px,100%)}
+ .yuramekiPage .ygCards{grid-template-columns:repeat(4,minmax(0,1fr));gap:34px 24px}
+ .yuramekiPage .ygCards>li{grid-template-columns:minmax(0,1fr);gap:12px;align-content:start}
+ .yuramekiPage .ygWays{grid-template-columns:repeat(4,150px);gap:10px}
+ .yuramekiPage .ygWays li{grid-auto-flow:column;justify-content:center;align-items:center;gap:9px;padding:9px 8px;font-size:14px}
+ .yuramekiPage .ygTable{max-width:820px;font-size:15px}
+ .yuramekiPage .ygTroubles{grid-template-columns:1fr 1fr;column-gap:44px}
+}
+@media(min-width:700px) and (max-width:1000px){.yuramekiPage .ygCards{grid-template-columns:repeat(3,minmax(0,1fr))}.yuramekiPage .ygFour{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(min-width:1500px){.yuramekiPage .guide{max-width:1320px;margin-inline:auto}}
