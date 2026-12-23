@@ -35,9 +35,6 @@ export function edgeHold(net: Net, bounds: Bounds) {
   return made;
 }
 
-function inside(x: number, y: number, ring: Vec[]) { let within = false; for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) { const a = ring[i], b = ring[j]; if ((a.y > y) !== (b.y > y) && x < (b.x - a.x) * (y - a.y) / (b.y - a.y) + a.x) within = !within; } return within; }
-function gapTo(x: number, y: number, ring: Vec[]) { let least = Infinity; for (let i = 0; i < ring.length; i++) { const a = ring[i], b = ring[(i + 1) % ring.length], dx = b.x - a.x, dy = b.y - a.y, length = dx * dx + dy * dy || 1, t = Math.max(0, Math.min(1, ((x - a.x) * dx + (y - a.y) * dy) / length)), ex = x - a.x - t * dx, ey = y - a.y - t * dy, e = ex * ex + ey * ey; if (e < least) least = e; } return Math.sqrt(least); }
-
 /* How much a region has hold of each knot. The knots stand closer together
  * than they once did, and the same easing between them is put back by hand:
  * the movement follows the traced line instead of the net, and is as soft. */
@@ -55,11 +52,17 @@ export function gripOf(net: Net, region: Region, shape: Vec[] | undefined): Floa
   }
   const key = [net.cells, region.feather, region.outer].join(), known = grips.get(shape);
   if (known?.key === key) return known.grip;
-  const raw = new Float32Array(count), cell = SIDE / net.cells, xs = shape.map(v => v.x), ys = shape.map(v => v.y), out = Math.max(0, region.outer);
-  const from = (list: number[]) => Math.max(0, Math.floor((Math.min(...list) - out) / cell)), to = (list: number[]) => Math.min(net.cells, Math.ceil((Math.max(...list) + out) / cell));
-  for (let y = from(ys); y <= to(ys); y++) for (let x = from(xs); x <= to(xs); x++) {
-    const px = x * cell, py = y * cell, gap = gapTo(px, py, shape);
-    raw[y * across + x] = inside(px, py, shape) ? Math.min(1, 0.5 + gap / (Math.max(1, region.feather) * 2)) : out > 0 ? Math.max(0, 0.5 * (1 - gap / out)) : 0;
+  /* Only close to the line does it matter how far away it is, so each stretch of
+   * it is measured to the knots about it and to no others. */
+  const raw = new Float32Array(count), cell = SIDE / net.cells, out = Math.max(0, region.outer), soft = Math.max(1, region.feather), far = Math.max(out, soft), gaps = new Float32Array(count).fill(Infinity), low = (v: number) => Math.max(0, Math.ceil((v - far) / cell)), high = (v: number) => Math.min(net.cells, Math.floor((v + far) / cell));
+  for (let i = 0; i < shape.length; i++) {
+    const a = shape[i], b = shape[(i + 1) % shape.length], dx = b.x - a.x, dy = b.y - a.y, length = dx * dx + dy * dy || 1;
+    for (let y = low(Math.min(a.y, b.y)); y <= high(Math.max(a.y, b.y)); y++) for (let x = low(Math.min(a.x, b.x)); x <= high(Math.max(a.x, b.x)); x++) { const px = x * cell - a.x, py = y * cell - a.y, t = Math.max(0, Math.min(1, (px * dx + py * dy) / length)), e = Math.hypot(px - t * dx, py - t * dy), at = y * across + x; if (e < gaps[at]) gaps[at] = e; }
+  }
+  for (let y = 0; y <= net.cells; y++) {
+    const py = y * cell, hits: number[] = []; for (let i = 0, j = shape.length - 1; i < shape.length; j = i++) { const a = shape[i], b = shape[j]; if ((a.y > py) !== (b.y > py)) hits.push((b.x - a.x) * (py - a.y) / (b.y - a.y) + a.x); }
+    hits.sort((a, b) => a - b);
+    for (let x = 0, passed = 0; x <= net.cells; x++) { while (passed < hits.length && hits[passed] <= x * cell) passed++; const at = y * across + x, gap = gaps[at]; raw[at] = passed % 2 ? Math.min(1, 0.5 + gap / (soft * 2)) : out > 0 ? Math.max(0, 0.5 * (1 - gap / out)) : 0; }
   }
   const half = new Float32Array(count), grip = new Float32Array(count), last = net.cells;
   for (let y = 0; y <= last; y++) for (let x = 0; x <= last; x++) { const i = y * across + x; half[i] = raw[i] * 0.5 + raw[x ? i - 1 : i] * 0.25 + raw[x < last ? i + 1 : i] * 0.25; }

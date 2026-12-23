@@ -5,7 +5,7 @@
  * (beside it on a wide screen), and the panel is sized so that the two fit on
  * the screen together. Anything added here has to fit in the panel's height;
  * the picture is not to be pushed off to make room. */
-.yuramekiPage .ykStudio{--bar:50px;--panel:246px;--pic:min(100vw,calc(100svh - var(--bar) - var(--panel)));color:var(--sumi);background:var(--washi)}
+.yuramekiPage .ykStudio{--bar:50px;--panel:246px;--wide:100vw;--tall:calc(100svh - var(--bar) - var(--panel));color:var(--sumi);background:var(--washi)}
 .yuramekiPage .ykStudio button{border:0;background:none;padding:0;cursor:pointer;letter-spacing:.02em}
 .yuramekiPage .ykStudio button:disabled{opacity:.34;cursor:default}
 .yuramekiPage .ykStudio input[type="file"]{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
@@ -25,9 +25,13 @@
 .yuramekiPage .ykStudio .ykSave.on{background:var(--washi-deep);color:var(--sumi)}
 .yuramekiPage .ykStudio[data-step="work"] .ykHead:not(:has(.ykSwap)) .ykPause{margin-left:auto}
 
-/* The picture */
-.yuramekiPage .ykFrame{position:relative;width:var(--pic);aspect-ratio:1;margin:0 auto;overflow:hidden;background:var(--washi-deep)}
-.yuramekiPage .ykFrame canvas{display:block;width:100%;height:100%;transform-origin:0 0;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+/* The picture. The frame has the shape of the file that comes out, and is as
+ * large as there is room for; the room itself is the same for every shape, so
+ * that nothing under it moves when another one is chosen. The canvas is square
+ * and hangs out over the frame, where it is cut off. */
+.yuramekiPage .ykBoard{display:grid;place-items:center;height:var(--tall)}
+.yuramekiPage .ykFrame{position:relative;width:min(var(--wide),calc(var(--tall)*var(--ratio,1)));aspect-ratio:var(--ratio,1);overflow:hidden;background:var(--washi-deep)}
+.yuramekiPage .ykFrame canvas{position:absolute;left:0;top:0;width:100%;height:100%;transform-origin:0 0;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 .yuramekiPage .ykStudio .ykWhole{position:absolute;right:8px;top:8px;height:38px;padding:0 14px;border-radius:19px;background:rgba(253,251,246,.9);font-size:13.5px;font-weight:700}
 .yuramekiPage .ykReading{position:absolute;inset:auto 0 0;height:4px;background:rgba(253,251,246,.55)}
 .yuramekiPage .ykReading i{display:block;height:100%;background:var(--beni);transition:width .2s}
@@ -111,6 +115,7 @@
  .yuramekiPage .ykStudio[data-step="work"] .ykThumb{max-width:56px;margin-inline:auto}
  .yuramekiPage .ykStudio[data-step="open"] .ykHead{height:auto;padding:11px 16px 12px}
  .yuramekiPage .ykStudio[data-step="open"] .ykHead h1{font-size:min(29px,7.6vw)}
+ .yuramekiPage .ykStudio[data-step="open"] .ykBoard{height:auto}
  .yuramekiPage .ykStudio[data-step="open"] .ykFrame{width:100%;aspect-ratio:auto;height:min(100vw,calc(100svh - 382px));min-height:190px}
  .yuramekiPage .ykStudio[data-step="open"] canvas{object-fit:cover;object-position:50% 22%;touch-action:auto}
  .yuramekiPage .ykStudio[data-step="work"]{display:flex;flex-direction:column;min-height:100svh}
@@ -126,8 +131,8 @@
 }
 
 @media(min-width:901px){
- .yuramekiPage .ykStudio{--pic:min(680px,54vw,calc(100svh - 128px));display:grid;grid-template-columns:var(--pic) minmax(0,520px);grid-template-rows:auto minmax(0,1fr);column-gap:clamp(36px,4.6vw,64px);justify-content:center;padding:26px 24px 34px}
- .yuramekiPage .ykFrame{grid-column:1;grid-row:1/3;margin:0}
+ .yuramekiPage .ykStudio{--pic:min(680px,54vw,calc(100svh - 128px));--wide:var(--pic);--tall:var(--pic);display:grid;grid-template-columns:var(--pic) minmax(0,520px);grid-template-rows:auto minmax(0,1fr);column-gap:clamp(36px,4.6vw,64px);justify-content:center;padding:26px 24px 34px}
+ .yuramekiPage .ykBoard{grid-column:1;grid-row:1/3}
  .yuramekiPage .ykHead{grid-column:2;grid-row:1;padding:0}
  .yuramekiPage .ykStudio .ykBack{margin-left:-10px}
  .yuramekiPage .ykSwap{font-size:14px;padding:12px 10px}

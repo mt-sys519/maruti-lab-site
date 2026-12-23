@@ -9,6 +9,7 @@
 import { type Vec, SIDE } from "./mesh";
 import { MIRROR_SECONDS, curveOf } from "./mirror";
 import { type LookWay, SWAY_SECONDS } from "./peek";
+import { type Box, type Framing, PLAIN, areaOf } from "./picture";
 import { LOOP_SECONDS } from "./snow";
 import { type Outline, ringArea } from "./trace";
 
@@ -23,7 +24,7 @@ export type Place = {
   curve?: boolean; polygon?: Vec[]; handles?: number[]; path?: Vec[]; lightAspect?: number; lightAngle?: number;
 };
 export type Look = { way: LookWay; depth: number; speed: number };
-export type Scene = { layers: Record<Kind, Place[]>; look: Look; fit: "contain" | "cover" };
+export type Scene = { layers: Record<Kind, Place[]>; look: Look; frame: Framing };
 
 export const KINDS: Kind[] = ["breath", "ripple", "light", "flutter", "snow", "mirror"];
 export const NAMES: Record<Focus, string> = { look: "奥行き", breath: "呼吸", ripple: "波紋", light: "灯り", flutter: "たなびき", snow: "雪", mirror: "手鏡" };
@@ -38,7 +39,7 @@ export const needsDepth = (scene: Scene) => scene.look.way !== "none" || scene.l
 const NO_LOOK: Look = { way: "none", depth: 50, speed: 50 };
 export const FIRST_LOOK: Look = { way: "side", depth: 50, speed: 50 };
 export const emptyLayers = (): Record<Kind, Place[]> => ({ breath: [], ripple: [], light: [], flutter: [], snow: [], mirror: [] });
-export const emptyScene = (look: boolean): Scene => ({ layers: emptyLayers(), look: look ? FIRST_LOOK : NO_LOOK, fit: "contain" });
+export const emptyScene = (look: boolean): Scene => ({ layers: emptyLayers(), look: look ? FIRST_LOOK : NO_LOOK, frame: PLAIN });
 export const isUsed = (scene: Scene, focus: Focus) => focus === "look" ? scene.look.way !== "none" : scene.layers[focus].length > 0;
 
 /* The samples ---------------------------------------------------------- */
@@ -61,7 +62,7 @@ const GLINT: Place = { id: 1, x: 300, y: 215, amplitude: 34, stiffness: 12, damp
 
 /* A sample shows its own motion and no other. */
 export type Sample = { image: string; depth: string; scene: Scene };
-const sample = (name: string, layers: Partial<Record<Kind, Place[]>>, look: Partial<Look> = {}): Sample => ({ image: `/yurameki/demo-${name}.webp`, depth: `/yurameki/demo-${name}-depth.png`, scene: { layers: { ...emptyLayers(), ...layers }, look: { ...NO_LOOK, ...look }, fit: "contain" } });
+const sample = (name: string, layers: Partial<Record<Kind, Place[]>>, look: Partial<Look> = {}): Sample => ({ image: `/yurameki/demo-${name}.webp`, depth: `/yurameki/demo-${name}-depth.png`, scene: { layers: { ...emptyLayers(), ...layers }, look: { ...NO_LOOK, ...look }, frame: PLAIN } });
 export const SAMPLES: Record<Focus, Sample> = {
   look: sample("look", {}, FIRST_LOOK),
   snow: sample("snow", { snow: [SNOWFALL] }),
@@ -174,18 +175,19 @@ export function moveKnot(place: Place, knot: number, to: Vec): Place {
   const n = polygon.length, at = handles[knot], x = to.x - polygon[at].x, y = to.y - polygon[at].y, back = (at - handles[(knot - 1 + handles.length) % handles.length] + n) % n || n, on = (handles[(knot + 1) % handles.length] - at + n) % n || n;
   return { ...place, polygon: polygon.map((v, i) => { const after = (i - at + n) % n, before = (at - i + n) % n, far = after < on ? after / on : before < back ? before / back : 1; if (far >= 1) return v; const k = 0.5 + 0.5 * Math.cos(far * Math.PI); return { x: Math.max(0, Math.min(SIDE, v.x + x * k)), y: Math.max(0, Math.min(SIDE, v.y + y * k)) }; }) };
 }
-/* Where the handle that sizes a light or a pond is, on whichever side has room. */
-export function lightHandle(place: Place) {
+/* Where the handle that sizes a light or a pond is, on whichever side has room
+ * within the frame. */
+export function lightHandle(place: Place, frame: Box) {
   const aspect = Math.max(0.35, Math.min(2.5, place.lightAspect ?? 1)), angle = place.lightAngle ?? 0, reach = place.radius * aspect, a = { x: place.x + Math.cos(angle) * reach, y: place.y + Math.sin(angle) * reach }, b = { x: place.x - Math.cos(angle) * reach, y: place.y - Math.sin(angle) * reach };
-  const out = (v: Vec) => Math.max(0, 18 - v.x) + Math.max(0, v.x - (SIDE - 18)) + Math.max(0, 18 - v.y) + Math.max(0, v.y - (SIDE - 18));
+  const out = (v: Vec) => Math.max(0, frame.x + 18 - v.x) + Math.max(0, v.x - (frame.x + frame.width - 18)) + Math.max(0, frame.y + 18 - v.y) + Math.max(0, v.y - (frame.y + frame.height - 18));
   return { aspect, angle, at: out(b) < out(a) ? b : a };
 }
-export function pondHandle(place: Place) { const radius = Math.max(28, place.radius), right = place.x + radius; return { radius, at: { x: right > SIDE - 18 && place.x - radius >= 18 ? place.x - radius : right, y: place.y } }; }
+export function pondHandle(place: Place, frame: Box) { const radius = Math.max(28, place.radius), right = place.x + radius; return { radius, at: { x: right > frame.x + frame.width - 18 && place.x - radius >= frame.x + 18 ? place.x - radius : right, y: place.y } }; }
 
-/* Filling the square enlarges the picture about its middle, so every place is
- * carried along with the thing it was drawn round. */
-export function refit(scene: Scene, fit: Scene["fit"], width: number, height: number): Scene {
-  const ratio = Math.max(width / height, height / width), k = fit === "cover" ? ratio : 1 / ratio, carry = (v: Vec) => ({ x: (v.x - SIDE / 2) * k + SIDE / 2, y: (v.y - SIDE / 2) * k + SIDE / 2 }), layers = emptyLayers();
+/* Another frame shows the picture at another size and in another place, so every
+ * place is carried along with the thing it was drawn round. */
+export function reframe(scene: Scene, frame: Framing, image: HTMLImageElement): Scene {
+  const was = areaOf(image, scene.frame, SIDE), now = areaOf(image, frame, SIDE), k = now.width / was.width, carry = (v: Vec) => ({ x: (v.x - was.x) * k + now.x, y: (v.y - was.y) * k + now.y }), layers = emptyLayers();
   for (const kind of KINDS) layers[kind] = kind === "snow" ? scene.layers.snow : scene.layers[kind].map(place => ({ ...place, ...carry(place), radius: place.radius * k, polygon: place.polygon?.map(carry), path: place.path?.map(carry) }));
-  return { ...scene, layers, fit };
+  return { ...scene, layers, frame };
 }

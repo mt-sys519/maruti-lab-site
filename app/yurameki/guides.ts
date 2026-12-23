@@ -4,8 +4,9 @@
  * cannot: it wants a real colour, so the few it needs are written out here, and
  * are meant to agree with the stylesheet's palette. */
 
-import { SIDE, type Vec } from "./mesh";
+import type { Vec } from "./mesh";
 import { closes, curveOf } from "./mirror";
+import type { Box } from "./picture";
 import { type Kind, type Place, knotsOf, lightHandle, pondHandle, shapeOf } from "./motions";
 
 const WHITE = "#ffffff", RED = "#e0402a", GOLD = "#c07c1b", WATER = "#1d7e86";
@@ -17,15 +18,15 @@ const INK: Record<Kind, { full: string; soft: string; pale: string }> = {
 export type Draft = { line: Vec[]; drawing: boolean };
 /* `unit` keeps every mark the same size under the finger, however large or small
  * the picture is shown; `touch` makes them large enough for one. */
-export type Marks = { kind: Kind; places: Place[]; selected: number | null; draft: Draft | null; unit: number; touch: boolean; handles: boolean; strength: number };
+export type Marks = { kind: Kind; frame: Box; places: Place[]; selected: number | null; draft: Draft | null; unit: number; touch: boolean; handles: boolean; strength: number };
 
-export function drawGuides(g: CanvasRenderingContext2D, { kind, places, selected, draft, unit: u, touch, handles, strength }: Marks) {
+export function drawGuides(g: CanvasRenderingContext2D, { kind, frame, places, selected, draft, unit: u, touch, handles, strength }: Marks) {
   if (kind === "snow" || strength <= 0) return;
   const ink = INK[kind], own = places.find(place => place.id === selected), trace = (line: Vec[], closed = false) => { g.beginPath(); line.forEach((v, i) => i ? g.lineTo(v.x, v.y) : g.moveTo(v.x, v.y)); if (closed) g.closePath(); }, stroke = (colour: string, width: number, dash?: number[]) => { g.setLineDash((dash ?? []).map(v => v * u)); g.strokeStyle = colour; g.lineWidth = width * u; g.stroke(); g.setLineDash([]); };
   const knob = (v: Vec, size: number) => { g.beginPath(); g.arc(v.x, v.y, size * u, 0, Math.PI * 2); g.fillStyle = ink.pale; g.fill(); stroke(ink.full, 2); };
   g.save(); g.globalAlpha = strength; g.lineCap = g.lineJoin = "round";
   if (own && (kind === "light" || kind === "ripple")) {
-    const lit = kind === "light" ? lightHandle(own) : null, pond = kind === "ripple" ? pondHandle(own) : null, at = (lit ?? pond)!.at;
+    const lit = kind === "light" ? lightHandle(own, frame) : null, pond = kind === "ripple" ? pondHandle(own, frame) : null, at = (lit ?? pond)!.at;
     g.beginPath(); if (lit) g.ellipse(own.x, own.y, own.radius * lit.aspect, own.radius, lit.angle, 0, Math.PI * 2); else g.arc(own.x, own.y, pond!.radius, 0, Math.PI * 2);
     stroke(ink.soft, 2, [8, 8]);
     if (handles) { trace([own, at]); stroke(ink.soft, 1.5); knob(at, touch ? 16 : 7); }
@@ -50,13 +51,15 @@ export function drawGuides(g: CanvasRenderingContext2D, { kind, places, selected
 }
 /* What a finger has hold of. */
 export type Grip = { id: number; what: "whole" | "handle" | "knot"; knot?: number };
-export function gripAt(q: Vec, kind: Kind, places: Place[], selected: number | null, near: { knot: number; number: number; handle: number }): Grip | null {
+export function gripAt(q: Vec, kind: Kind, frame: Box, places: Place[], selected: number | null, near: { knot: number; number: number; handle: number }): Grip | null {
   const own = places.find(place => place.id === selected), gap = (v: Vec) => Math.hypot(q.x - v.x, q.y - v.y);
-  if (own && kind === "light" && gap(lightHandle(own).at) < near.handle) return { id: own.id, what: "handle" };
-  if (own && kind === "ripple" && gap(pondHandle(own).at) < near.handle) return { id: own.id, what: "handle" };
+  if (own && kind === "light" && gap(lightHandle(own, frame).at) < near.handle) return { id: own.id, what: "handle" };
+  if (own && kind === "ripple" && gap(pondHandle(own, frame).at) < near.handle) return { id: own.id, what: "handle" };
   let knot = -1, least = near.knot; if (own) knotsOf(own).forEach((v, i) => { if (gap(v) < least) { least = gap(v); knot = i; } });
   const place = [...places].reverse().find(place => gap(place) < near.number);
   if (own && knot >= 0 && (!place || least <= gap(place))) return { id: own.id, what: "knot", knot };
   return place ? { id: place.id, what: "whole" } : null;
 }
-export const within = (v: Vec, margin = 0): Vec => ({ x: Math.max(margin, Math.min(SIDE - margin, v.x)), y: Math.max(margin, Math.min(SIDE - margin, v.y)) });
+/* Nothing is to be dragged out from behind the frame, where it could not be
+ * taken hold of again. */
+export const within = (v: Vec, frame: Box, margin = 0): Vec => ({ x: Math.max(frame.x + margin, Math.min(frame.x + frame.width - margin, v.x)), y: Math.max(frame.y + margin, Math.min(frame.y + frame.height - margin, v.y)) });

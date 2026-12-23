@@ -80,7 +80,7 @@ void main(){${FLAKE_SHAPE}
  *
  * `draw` says whether there was still a surface to draw on: a phone takes it
  * away from a page that has been out of sight, and another has to be opened. */
-export type Peek = { draw: (g: CanvasRenderingContext2D, area: Box, eye: Gaze, depthOfView: number, fine: number, flakes: Float32Array | null, behind?: HTMLCanvasElement | null) => boolean; close: () => void };
+export type Peek = { draw: (g: CanvasRenderingContext2D, area: Box, port: Box, eye: Gaze, depthOfView: number, fine: number, flakes: Float32Array | null, behind?: HTMLCanvasElement | null) => boolean; close: () => void };
 
 export function openPeek(layers: PeekLayers): Peek | null {
   const canvas = document.createElement("canvas"), gl = canvas.getContext("webgl", { alpha: false, antialias: false, depth: false });
@@ -93,11 +93,12 @@ export function openPeek(layers: PeekLayers): Peek | null {
   return {
     /* `depthOfView` goes from 0, the flat picture exactly as it was, by way of
      * 1, the ordinary depth, to nearly 2. */
-    draw(g, area, eye, depthOfView, fine, flakes, behind) {
+    draw(g, area, port, eye, depthOfView, fine, flakes, behind) {
       if (gl.isContextLost()) return false;
       if (depthOfView < 0.003 && !flakes) return true;
-      /* Whole pixels only, or the picture is softened by lying between them. */
-      const side = g.canvas.width, x0 = Math.ceil(Math.max(0, area.x) - 0.01), y0 = Math.ceil(Math.max(0, area.y) - 0.01), w = Math.floor(Math.min(side, area.x + area.width) + 0.01) - x0, h = Math.floor(Math.min(side, area.y + area.height) + 0.01) - y0, sw = Math.min(2160, Math.round(w * fine)), sh = Math.min(2160, Math.round(h * fine));
+      /* Whole pixels only, or the picture is softened by lying between them. No
+       * more than the frame shows, but never less where the picture goes on. */
+      const side = g.canvas.width, x0 = Math.max(0, Math.ceil(area.x - 0.01), Math.floor(port.x + 0.01)), y0 = Math.max(0, Math.ceil(area.y - 0.01), Math.floor(port.y + 0.01)), w = Math.min(side, Math.floor(area.x + area.width + 0.01), Math.ceil(port.x + port.width - 0.01)) - x0, h = Math.min(side, Math.floor(area.y + area.height + 0.01), Math.ceil(port.y + port.height - 0.01)) - y0, sw = Math.min(2160, Math.round(w * fine)), sh = Math.min(2160, Math.round(h * fine));
       if (w < 2 || h < 2) return true;
       const span = Math.sqrt(w * h), view = [eye.x * REACH * Math.min(1, span / w) * depthOfView, eye.y * REACH * Math.min(1, span / h) * depthOfView], push = eye.push * depthOfView, aside = Math.hypot(view[0] * layers.width * w / area.width, view[1] * layers.height * h / area.height) + push * NEAREST * 0.5 * Math.max(layers.width, layers.height);
       if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }

@@ -17,6 +17,7 @@ const faq=[
  ["作ったGIFやWebPを公開・販売できますか？","元画像について、加工だけでなく公開、公衆送信、配布、販売など目的に応じた権利や許諾がある場合に限ります。YURAMEKIの利用は、元画像に関する許諾を与えるものではありません。"],
  ["AIで生成した画像を使えますか？","利用した生成サービスの規約を確認し、既存作品や第三者の権利を侵害しないことを確認してください。AI生成であることだけを理由に安全性や権利が保証されるわけではありません。"],
  ["どの形式で保存できますか？","GIF、APNG、アニメーションWebP、MP4に対応しています。MP4はSNS向けで、長さは最低5秒になります。いくつもの動きを重ねても、どれも途中で途切れずに最初へ戻る長さで書き出します。ブラウザによってはMP4を作れないことがあり、そのときはほかの形式を選んでください。投稿先によって対応形式が異なるため、公開先の仕様もご確認ください。"],
- ["1080書き出しは何が違いますか？","元画像がある場合、プレビュー画像を単純に拡大せず、元画像を使って、長いほうの辺が1080になるように作り直します。端末によっては処理に時間がかかります。"],
+ ["1080書き出しは何が違いますか？","元画像がある場合、プレビュー画像を単純に拡大せず、元画像から作り直します。MP4は短いほうの辺が1080になり、9:16なら1080×1920、16:9なら1920×1080です。GIF・APNG・WebPは、重くなりすぎないように長いほうの辺を1080にします。端末によっては処理に時間がかかります。"],
+ ["縦長や横長でも書き出せますか？","書き出せます。「保存」を押した画面の「形」で、もとの形・1:1・4:5・9:16・16:9から選びます。画面の枠がその形になり、絵を指で動かすと、見せたい所を枠に合わせられます。枠の中に見えているものが、そのまま保存されます。"],
 ];
 export default function FAQ(){const data={"@context":"https://schema.org","@type":"FAQPage",mainEntity:faq.map(([name,text])=>({"@type":"Question",name,acceptedAnswer:{"@type":"Answer",text}}))};return <InfoPage eyebrow="FAQ" title="よくある質問" lead="作品を安心して動かすための、短い確認事項です。"><script type="application/ld+json" dangerouslySetInnerHTML={{__html:JSON.stringify(data).replace(/</g,"\\u003c")}}/><div className="faqList">{faq.map(([question,answer],index)=><details key={question} open={index===0}><summary>{question}</summary><p>{answer}</p></details>)}</div></InfoPage>}
