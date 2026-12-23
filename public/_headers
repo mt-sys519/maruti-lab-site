@@ -28,3 +28,7 @@
   Cache-Control: public, max-age=86400
 /bit/airhockey/play/sounds/*
   Cache-Control: public, max-age=86400
+
+# Games still being tried out: reachable by address only, kept out of search.
+/play-test/*
+  X-Robots-Tag: noindex, nofollow
