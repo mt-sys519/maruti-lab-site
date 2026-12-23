@@ -60,6 +60,8 @@
 .yuramekiPage .ykMain,.yuramekiPage .ykStudio button.ykMain{position:relative;display:flex;align-items:center;justify-content:center;width:100%;min-height:54px;border-radius:8px;background:var(--beni);color:#fff;font-size:18px;font-weight:700;letter-spacing:.05em;cursor:pointer}
 .yuramekiPage .ykStudio button.ykDark{background:var(--sumi)}
 .yuramekiPage .ykNote{margin:0;text-align:center;font-size:13px;line-height:20px;color:var(--sumi-soft)}
+.yuramekiPage .ykMouse{display:none}
+@media(hover:hover) and (pointer:fine){.yuramekiPage .ykMouse{display:inline}.yuramekiPage .ykTouch{display:none}}
 .yuramekiPage .ykStudio .ykText{min-height:36px;padding:0 2px;font-size:13.5px;font-weight:700;color:var(--sumi);white-space:nowrap}
 .yuramekiPage .ykStudio .ykText[aria-pressed="true"]{color:var(--beni)}
 .yuramekiPage .ykStudio :is(.ykChips button,.ykPick button,.ykSoft,.ykGo){min-width:0;height:36px;border:1px solid var(--line);border-radius:7px;background:var(--kinari);font-size:13px;font-weight:700;letter-spacing:0;white-space:nowrap}

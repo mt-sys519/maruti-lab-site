@@ -8,7 +8,7 @@
 
 import { SIDE, edgeHold, gripOf, netOf, paintNet } from "./mesh";
 import { type Finger, dimness, mirrorSide, spotsAt } from "./mirror";
-import { type Kind, type Place, type Scene, shapeOf } from "./motions";
+import { type Kind, type Place, type Scene, scaleOf, shapeOf } from "./motions";
 import { type Gaze, type Peek, type PeekLayers, openPeek } from "./peek";
 import { type Behind, type Box, areaOf, frameOf, layBehind } from "./picture";
 import { type SnowScene, LOOP_SECONDS, drawSnow, snowList } from "./snow";
@@ -43,29 +43,29 @@ function bend(scene: Scene, bounds: Box, turnOf: Moment["turnOf"], waves: Wave[]
   const { breath, flutter, ripple } = scene.layers, net = netOf(80), hold = edgeHold(net, bounds), { rest, at, cells } = net, count = rest.length / 2;
   at.set(rest);
   for (const kind of ["breath", "flutter"] as const) for (const p of kind === "breath" ? breath : flutter) {
-    const grip = gripOf(net, p, shapeOf(p)), phase = turnOf(kind, p) * TAU + p.phaseOffset, spring = (90 - p.stiffness) / 85 * (0.14 + (p.damping - 30) / 68 * 0.38), drift = Math.sin(phase) * p.whole;
+    const s = scaleOf(p), much = p.amplitude * s, grip = gripOf(net, s === 1 ? p : { ...p, feather: p.feather * s, outer: p.outer * s }, shapeOf(p)), phase = turnOf(kind, p) * TAU + p.phaseOffset, spring = (90 - p.stiffness) / 85 * (0.14 + (p.damping - 30) / 68 * 0.38), drift = Math.sin(phase) * p.whole * s;
     if (kind === "flutter") for (let i = 0; i < count; i++) {
       const k = grip[i] * hold[i]; if (k < 0.0004) continue;
-      const x = rest[i * 2] / SIDE, wave = (Math.sin(phase - x * Math.PI * 2.2) + Math.sin(phase * 2 - x * Math.PI * 1.15 + rest[i * 2 + 1] / SIDE * 0.65) * spring) * p.amplitude;
+      const x = rest[i * 2] / SIDE / s, wave = (Math.sin(phase - x * Math.PI * 2.2) + Math.sin(phase * 2 - x * Math.PI * 1.15 + rest[i * 2 + 1] / SIDE / s * 0.65) * spring) * much;
       at[i * 2] += (wave + drift * 0.45) * k; at[i * 2 + 1] += wave * 0.18 * k;
     } else {
-      const wave = (Math.sin(phase) + Math.sin(phase * 2 - 0.45) * spring) * p.amplitude, x = wave * 0.28 + drift;
+      const wave = (Math.sin(phase) + Math.sin(phase * 2 - 0.45) * spring) * much, x = wave * 0.28 + drift;
       for (let i = 0; i < count; i++) { const k = grip[i] * hold[i]; if (k < 0.0004) continue; at[i * 2] += x * k; at[i * 2 + 1] += wave * k; }
     }
   }
   ripple.forEach((p, index) => {
     if (!waves[index].length) return;
-    const extent = Math.max(28, p.radius), spacing = Math.max(12, p.stiffness), packet = Math.max(6, spacing * (0.45 + Math.max(0, Math.min(80, p.feather)) / 80 * 0.65)), impact = Math.max(0, Math.min(1, (p.impact ?? 25) / 100)), cell = SIDE / cells, from = (v: number) => Math.max(0, Math.ceil((v - extent) / cell)), to = (v: number) => Math.min(cells, Math.floor((v + extent) / cell));
+    const s = scaleOf(p), much = p.amplitude * s, extent = Math.max(28, p.radius), spacing = Math.max(12, p.stiffness) * s, packet = Math.max(6, spacing * (0.45 + Math.max(0, Math.min(80, p.feather)) / 80 * 0.65)), impact = Math.max(0, Math.min(1, (p.impact ?? 25) / 100)), cell = SIDE / cells, from = (v: number) => Math.max(0, Math.ceil((v - extent) / cell)), to = (v: number) => Math.min(cells, Math.floor((v + extent) / cell));
     for (let row = from(p.y); row <= to(p.y); row++) for (let column = from(p.x); column <= to(p.x); column++) {
       const i = row * (cells + 1) + column, rx = rest[i * 2] - p.x, ry = rest[i * 2 + 1] - p.y, distance = Math.hypot(rx, ry);
       if (distance >= extent || distance < 0.001) continue;
       const calm = Math.min(1, distance / Math.max(6, spacing * 0.35)); let wave = 0;
       for (const { progress, life } of waves[index]) {
         const offset = distance - progress * (extent + spacing * 1.15);
-        wave += Math.sin(offset / spacing * TAU) * Math.exp(-((offset / packet) ** 2) * 1.35) * p.amplitude * life * calm;
-        if (impact > 0 && progress < 0.13) wave -= Math.exp(-((distance / Math.max(5, spacing * (0.16 + progress * 2))) ** 2) * 1.8) * Math.sin(progress / 0.13 * Math.PI) * impact * 4.5;
+        wave += Math.sin(offset / spacing * TAU) * Math.exp(-((offset / packet) ** 2) * 1.35) * much * life * calm;
+        if (impact > 0 && progress < 0.13) wave -= Math.exp(-((distance / Math.max(5, spacing * (0.16 + progress * 2))) ** 2) * 1.8) * Math.sin(progress / 0.13 * Math.PI) * impact * 4.5 * s;
       }
-      wave = Math.max(-p.amplitude * 1.8, Math.min(p.amplitude * 1.8, wave)) * hold[i];
+      wave = Math.max(-much * 1.8, Math.min(much * 1.8, wave)) * hold[i];
       at[i * 2] += rx / distance * wave; at[i * 2 + 1] += ry / distance * wave;
     }
   });
@@ -74,12 +74,12 @@ function bend(scene: Scene, bounds: Box, turnOf: Moment["turnOf"], waves: Wave[]
 
 /* The bright and the dark side of each ring, and the drop that makes it. */
 function gloss(g: CanvasRenderingContext2D, p: Place, waves: Wave[]) {
-  const radius = Math.max(28, p.radius), spacing = Math.max(12, p.stiffness), strength = Math.max(0, Math.min(1, p.whole / 60)), impact = Math.max(0, Math.min(1, (p.impact ?? 25) / 100));
-  const ring = (r: number, blend: GlobalCompositeOperation, colour: string, width: number) => { g.save(); g.globalCompositeOperation = blend; g.beginPath(); g.arc(p.x, p.y, r, 0, TAU); g.strokeStyle = colour; g.lineWidth = width; g.stroke(); g.restore(); };
+  const s = scaleOf(p), radius = Math.max(28, p.radius), spacing = Math.max(12, p.stiffness) * s, strength = Math.max(0, Math.min(1, p.whole / 60)), impact = Math.max(0, Math.min(1, (p.impact ?? 25) / 100));
+  const ring = (r: number, blend: GlobalCompositeOperation, colour: string, width: number) => { g.save(); g.globalCompositeOperation = blend; g.beginPath(); g.arc(p.x, p.y, r, 0, TAU); g.strokeStyle = colour; g.lineWidth = width * s; g.stroke(); g.restore(); };
   for (const { progress, life } of waves) {
     const front = progress * (radius + spacing * 1.15), dark = front - spacing * 0.22, bright = front + spacing * 0.22;
     if (impact > 0 && progress < 0.13) {
-      const felt = Math.sin(progress / 0.13 * Math.PI) * impact, drop = 2.5 + progress * spacing * 0.8, dimple = g.createRadialGradient(p.x, p.y, 0, p.x, p.y, drop * 2.4);
+      const felt = Math.sin(progress / 0.13 * Math.PI) * impact, drop = 2.5 * s + progress * spacing * 0.8, dimple = g.createRadialGradient(p.x, p.y, 0, p.x, p.y, drop * 2.4);
       dimple.addColorStop(0, `rgba(24,72,78,${0.12 * felt})`); dimple.addColorStop(0.55, `rgba(24,72,78,${0.045 * felt})`); dimple.addColorStop(1, "rgba(24,72,78,0)");
       g.fillStyle = dimple; g.beginPath(); g.arc(p.x, p.y, drop * 2.4, 0, TAU); g.fill(); ring(drop, "screen", `rgba(248,253,247,${0.16 * felt})`, 1 + impact * 1.2);
     }
@@ -90,7 +90,7 @@ function gloss(g: CanvasRenderingContext2D, p: Place, waves: Wave[]) {
 
 function glow(g: CanvasRenderingContext2D, p: Place, phase: number) {
   const aspect = Math.max(0.35, Math.min(2.5, p.lightAspect ?? 1)), uneven = (Math.sin(phase * 2) + Math.sin(phase * 4 + 1.2) * 0.45 + Math.sin(phase * 7 + 0.4) * 0.18) / 1.63, flicker = Math.max(0, Math.min(1, (p.damping - 30) / 68)), strength = Math.max(0, p.amplitude / 60) * (1 + uneven * (0.18 + flicker * 0.28)), warmth = Math.max(0, Math.min(1, (p.stiffness - 5) / 85));
-  const radius = Math.max(20, p.radius) * (1 + uneven * (0.05 + flicker * 0.07)), x = p.x + Math.sin(phase * 5 + 0.8) * (1 + flicker * 2.2), y = p.y + uneven * (-3 - flicker * 8), colour = `255,${Math.round(236 - warmth * 56)},${Math.round(190 - warmth * 96)}`, alpha = Math.min(0.78, 0.1 + strength * 0.62), softness = Math.max(0.2, Math.min(0.58, 0.2 + p.feather / 158)), spill = Math.max(0, Math.min(1, p.whole / 60)), tint = Math.min(0.38, 0.05 + strength * 0.42);
+  const s = scaleOf(p), radius = Math.max(20, p.radius) * (1 + uneven * (0.05 + flicker * 0.07)), x = p.x + Math.sin(phase * 5 + 0.8) * (1 + flicker * 2.2) * s, y = p.y + uneven * (-3 - flicker * 8) * s, colour = `255,${Math.round(236 - warmth * 56)},${Math.round(190 - warmth * 96)}`, alpha = Math.min(0.78, 0.1 + strength * 0.62), softness = Math.max(0.2, Math.min(0.58, 0.2 + p.feather / 158)), spill = Math.max(0, Math.min(1, p.whole / 60)), tint = Math.min(0.38, 0.05 + strength * 0.42);
   const lay = (blend: GlobalCompositeOperation, reach: number, stops: [number, number][]) => { g.save(); g.globalCompositeOperation = blend; g.translate(x, y); g.rotate(p.lightAngle ?? 0); g.scale(aspect, 1); const fade = g.createRadialGradient(0, 0, 0, 0, 0, reach); for (const [at, a] of stops) fade.addColorStop(at, `rgba(${colour},${a})`); g.fillStyle = fade; g.fillRect(-reach, -reach, reach * 2, reach * 2); g.restore(); };
   lay("screen", radius, [[0, alpha], [softness, alpha * (0.36 + spill * 0.22)], [0.72, alpha * (0.08 + spill * 0.12)], [1, 0]]);
   lay("source-over", radius * 0.82, [[0, tint], [0.42, tint * 0.38], [1, 0]]);

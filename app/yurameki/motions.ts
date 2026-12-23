@@ -22,7 +22,11 @@ export type Place = {
   /* An outline of its own has far more points than could be taken hold of;
    * `handles` says which of them can be. Without it every point can. */
   curve?: boolean; polygon?: Vec[]; handles?: number[]; path?: Vec[]; lightAspect?: number; lightAngle?: number;
+  /* How much larger the picture has become since the place was set. The dials
+   * stay as they were, and what they measure on the picture grows with it. */
+  scale?: number;
 };
+export const scaleOf = (place: Place) => place.scale ?? 1;
 export type Look = { way: LookWay; depth: number; speed: number };
 export type Scene = { layers: Record<Kind, Place[]>; look: Look; frame: Framing };
 
@@ -166,6 +170,9 @@ const smoothed = new WeakMap<Vec[], Vec[]>();
 export function shapeOf(place: Place) { if (!place.polygon) return undefined; if (!place.curve) return place.polygon; let shape = smoothed.get(place.polygon); if (!shape) smoothed.set(place.polygon, shape = smooth(place.polygon)); return shape; }
 /* What a finger can take hold of on the outline of a place, or along its way. */
 export const knotsOf = (place: Place): Vec[] => place.polygon && place.handles ? place.handles.map(i => place.polygon![i]) : place.polygon ?? place.path ?? [];
+/* Kept on the square, unless it lay outside already with a part of the picture
+ * that is not to be seen just now. */
+const inSquare = (at: number, by: number) => at < 0 || at > SIDE ? at + by : Math.max(0, Math.min(SIDE, at + by));
 /* One of them moved. A fine outline comes along on both sides, less and less
  * towards the next handle, and keeps its own small shape while it does. */
 export function moveKnot(place: Place, knot: number, to: Vec): Place {
@@ -173,7 +180,7 @@ export function moveKnot(place: Place, knot: number, to: Vec): Place {
   if (place.path) { const path = swap(place.path); return { ...place, path, ...middleOf(path) }; }
   if (!polygon || !handles) return { ...place, polygon: swap(polygon ?? []) };
   const n = polygon.length, at = handles[knot], x = to.x - polygon[at].x, y = to.y - polygon[at].y, back = (at - handles[(knot - 1 + handles.length) % handles.length] + n) % n || n, on = (handles[(knot + 1) % handles.length] - at + n) % n || n;
-  return { ...place, polygon: polygon.map((v, i) => { const after = (i - at + n) % n, before = (at - i + n) % n, far = after < on ? after / on : before < back ? before / back : 1; if (far >= 1) return v; const k = 0.5 + 0.5 * Math.cos(far * Math.PI); return { x: Math.max(0, Math.min(SIDE, v.x + x * k)), y: Math.max(0, Math.min(SIDE, v.y + y * k)) }; }) };
+  return { ...place, polygon: polygon.map((v, i) => { const after = (i - at + n) % n, before = (at - i + n) % n, far = after < on ? after / on : before < back ? before / back : 1; if (far >= 1) return v; const k = 0.5 + 0.5 * Math.cos(far * Math.PI); return { x: inSquare(v.x, x * k), y: inSquare(v.y, y * k) }; }) };
 }
 /* Where the handle that sizes a light or a pond is, on whichever side has room
  * within the frame. */
@@ -188,6 +195,6 @@ export function pondHandle(place: Place, frame: Box) { const radius = Math.max(2
  * place is carried along with the thing it was drawn round. */
 export function reframe(scene: Scene, frame: Framing, image: HTMLImageElement): Scene {
   const was = areaOf(image, scene.frame, SIDE), now = areaOf(image, frame, SIDE), k = now.width / was.width, carry = (v: Vec) => ({ x: (v.x - was.x) * k + now.x, y: (v.y - was.y) * k + now.y }), layers = emptyLayers();
-  for (const kind of KINDS) layers[kind] = kind === "snow" ? scene.layers.snow : scene.layers[kind].map(place => ({ ...place, ...carry(place), radius: place.radius * k, polygon: place.polygon?.map(carry), path: place.path?.map(carry) }));
+  for (const kind of KINDS) layers[kind] = kind === "snow" ? scene.layers.snow : scene.layers[kind].map(place => ({ ...place, ...carry(place), radius: place.radius * k, scale: scaleOf(place) * k, polygon: place.polygon?.map(carry), path: place.path?.map(carry) }));
   return { ...scene, layers, frame };
 }

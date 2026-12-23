@@ -5,17 +5,19 @@
  * other way as its shape asks. The picture always fills it. Whatever does not
  * fit hangs over the edge, and which part that is can be chosen. */
 
-import { SIDE } from "./mesh";
+import { SIDE, type Vec } from "./mesh";
 import type { PeekLayers } from "./peek";
 
 export type Box = { x: number; y: number; width: number; height: number };
 export type Shape = "own" | "square" | "portrait" | "tall" | "wide";
 /* `x` and `y` say which part is seen: 0 shows the left or the top of what there
- * is, 1 the right or the bottom. */
-export type Framing = { shape: Shape; x: number; y: number };
+ * is, 1 the right or the bottom. `zoom` is how much larger the picture is than
+ * it has to be to fill the frame. */
+export type Framing = { shape: Shape; x: number; y: number; zoom: number };
+const CLOSEST = 4;
 export const SHAPES: [Shape, string][] = [["own", "もとの形"], ["square", "1:1"], ["portrait", "4:5"], ["tall", "9:16"], ["wide", "16:9"]];
 const RATIOS: Record<Exclude<Shape, "own">, number> = { square: 1, portrait: 4 / 5, tall: 9 / 16, wide: 16 / 9 };
-export const PLAIN: Framing = { shape: "own", x: 0.5, y: 0.5 };
+export const PLAIN: Framing = { shape: "own", x: 0.5, y: 0.5, zoom: 1 };
 /* What shows through a picture that has holes in it, in every file written so
  * far; changing it changes what people get. */
 export const PAPER = "#f6f2e8";
@@ -25,22 +27,34 @@ export const ratioFor = (shape: Shape, own: number) => shape === "own" ? own : R
 const ratioOf = (image: HTMLImageElement | null, { shape }: Framing) => ratioFor(shape, image?.width && image.height ? image.width / image.height : 1);
 export function frameOf(image: HTMLImageElement | null, framing: Framing, side: number): Box { const ratio = ratioOf(image, framing), width = side * Math.min(1, ratio), height = side / Math.max(1, ratio); return { x: (side - width) / 2, y: (side - height) / 2, width, height }; }
 /* How large the whole picture is and where it lies, behind its frame. */
-export function areaOf(image: HTMLImageElement, framing: Framing, side: number): Box { const frame = frameOf(image, framing, side), scale = Math.max(frame.width / image.width, frame.height / image.height), width = image.width * scale, height = image.height * scale; return { x: frame.x - (width - frame.width) * framing.x, y: frame.y - (height - frame.height) * framing.y, width, height }; }
-/* How much of the picture hangs over, across and down. */
-export function spareOf(image: HTMLImageElement | null, framing: Framing) { if (!image) return { x: 0, y: 0 }; const frame = frameOf(image, framing, SIDE), area = areaOf(image, framing, SIDE), over = (value: number) => value < 1 ? 0 : value; return { x: over(area.width - frame.width), y: over(area.height - frame.height) }; }
+export function areaOf(image: HTMLImageElement, framing: Framing, side: number): Box { const frame = frameOf(image, framing, side), scale = Math.max(frame.width / image.width, frame.height / image.height) * framing.zoom, width = image.width * scale, height = image.height * scale; return { x: frame.x - (width - frame.width) * framing.x, y: frame.y - (height - frame.height) * framing.y, width, height }; }
+/* The picture taken hold of at one point, brought to another and grown by so much
+ * on the way, as far as the frame stays full. */
+export function movedBy(image: HTMLImageElement, framing: Framing, from: Vec, to: Vec, grow = 1): Framing {
+  const next = { ...framing, zoom: Math.max(1, Math.min(CLOSEST, framing.zoom * grow)) }, was = areaOf(image, framing, SIDE), now = areaOf(image, next, SIDE), frame = frameOf(image, next, SIDE);
+  const part = (kept: number, edge: number, start: number, before: number, after: number, room: number, at: number, goal: number) => after - room < 0.5 ? kept : Math.max(0, Math.min(1, (edge - goal + (at - start) / before * after) / (after - room)));
+  return { ...next, x: part(framing.x, frame.x, was.x, was.width, now.width, frame.width, from.x, to.x), y: part(framing.y, frame.y, was.y, was.height, now.height, frame.height, from.y, to.y) };
+}
+export const sameFrame = (a: Framing, b: Framing) => a.shape === b.shape && Math.abs(a.zoom - b.zoom) < 1e-6 && Math.abs(a.x - b.x) < 1e-6 && Math.abs(a.y - b.y) < 1e-6;
 export const holds = (box: Box, at: { x: number; y: number }) => at.x >= box.x && at.x <= box.x + box.width && at.y >= box.y && at.y <= box.y + box.height;
 export const keyOfBox = (box: Box) => [box.x, box.y, box.width, box.height].map(value => value.toFixed(2)).join();
 
 /* Making a large photograph small takes time, so that is done once for a size;
- * moving it about behind the frame only lays it down again. */
+ * moving it about behind the frame only lays it down again. While it is being
+ * enlarged one copy twice as large serves for every size up to that, and past
+ * it the photograph itself, which has little left to be made smaller by. */
 const shrunk = new WeakMap<HTMLImageElement, HTMLCanvasElement>();
 function sized(image: HTMLImageElement, width: number, height: number) {
   const w = Math.max(1, Math.round(width)), h = Math.max(1, Math.round(height)), known = shrunk.get(image); if (known?.width === w && known.height === h) return known;
   const canvas = known ?? document.createElement("canvas"); canvas.width = w; canvas.height = h; const g = canvas.getContext("2d")!; g.imageSmoothingQuality = "high"; g.drawImage(image, 0, 0, w, h);
   shrunk.set(image, canvas); return canvas;
 }
+function copyFor(image: HTMLImageElement, area: Box, zoom: number) {
+  if (zoom <= 1) return sized(image, area.width, area.height);
+  const width = area.width / zoom * 2; return zoom > 2 || width >= image.width ? image : sized(image, width, area.height / zoom * 2);
+}
 export function layOut(image: HTMLImageElement, framing: Framing, side: number, keep = false) {
-  const canvas = document.createElement("canvas"), g = canvas.getContext("2d")!, area = areaOf(image, framing, side), from = keep ? sized(image, area.width, area.height) : image;
+  const canvas = document.createElement("canvas"), g = canvas.getContext("2d")!, area = areaOf(image, framing, side), from = keep ? copyFor(image, area, framing.zoom) : image;
   canvas.width = canvas.height = side; g.imageSmoothingQuality = "high";
   /* The frame may end between two pixels. The picture is laid a little larger
    * under itself, so that it is the picture that shows there and not paper. */
