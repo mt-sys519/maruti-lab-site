@@ -139,6 +139,7 @@ const noteArt: Record<string, string> = {
   "aogane-third-person": "/blog/aogane-key-art.jpg",
   "magnet-board": "/bit/magnetboard/board.webp",
   filmea: "/blog/filmea-sleeve.webp",
+  "claude-opus-5-6": "/blog/opus56-mv-tree.jpg",
 };
 
 // The notes get the same treatment: a real page captured by the same script,
