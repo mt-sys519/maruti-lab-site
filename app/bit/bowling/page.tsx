@@ -11,6 +11,7 @@ import { BowlingGuide } from "../BowlingGuide";
 import "../bowling.css";
 import { WorkNotes } from "../../blog/NoteWork";
 import { PrAds } from "../../PrAds";
+import { CoffeeMark } from "../../icons";
 
 const title = "ボウリングのブラウザゲーム｜BOWLING";
 const description =
@@ -94,6 +95,9 @@ export default function BowlingPage() {
 
       <BitCartridgeNav current="bowling" />
       <WorkNotes href="/bit/bowling" />
+      <p className="bwCoffee">
+        <a href="https://buymeacoffee.com/marutilab" target="_blank" rel="noreferrer"><CoffeeMark />Buy Me a Coffee</a>
+      </p>
       <BitFooter label="MARUTIBIT / GAME 013" />
     </main>
   );
