@@ -23,14 +23,14 @@ const sum = b => b.reduce((h, v) => (h * 31 + v) & 255, 17), mask = (o, l) => { 
 const xAt = (path, z) => { for (let i = 1; i < path.length; i++) if (path[i][1] <= z) { const a = path[i - 1], b = path[i]; return lerp(a[0], b[0], (z - a[1]) / (b[1] - a[1] || 1)); } return path[path.length - 1][0]; };
 const worn = (key, j) => { const o = new Oil(key); if (j) for (let i = 0; i < o.a.length; i++) o.a[i] *= 1 - .07 * j; return o; };
 
-// q: 投球の記録(main.js の shot)。o: { hd, night, fig, skin, n: ストライクなら何本目か(1から。ほかは0), split: 割れたピンを取ったか, run: 連続ストライクの挑戦か }
+// q: 投球の記録(main.js の shot)。o: { hd, night, fig, lefty: 左投げか, skin, n: ストライクなら何本目か(1から。ほかは0), split: 割れたピンを取ったか, run: 連続ストライクの挑戦か }
 export function pack(q, o) {
   if (q.r.gutter || !q.res || !q.f?.line) return null; const N = spots(o.hd).length, geo = o.hd ? F100 : null, ball = gear(q.k, q.lb), s = { tilt: q.s.tilt }; for (const k of S) s[k] = Math.fround(q.s[k]);
   // 新しいオイルで投げた道に、いちばん近い減り具合を選ぶ
   let j = 0, dev = null; for (let i = 0, best = 1e9; i < 8; i++) { const r = roll(s, { oil: worn(q.key, i), ball, geo, rec: false }); if (r.gutter) continue; const d = []; let m = 0; for (let k = 1; k < KN; k++) { const z = lerp(q.s.z, q.r.p[2], k / KN), v = xAt(q.r.path, z) - xAt(r.path, z); d.push(v); m = Math.max(m, Math.abs(v)); } m = Math.max(m, Math.abs(q.r.p[0] - r.p[0])); if (m < best) { best = m; j = i; dev = d; } if (m < .001) break; }
   if (!dev) return null; const bent = dev.some(v => Math.abs(v) > 5e-4), rack = q.before, all = rack.every(Boolean), set = rack.some(p => p === true), L = q.f.line, w = new Out();
   w.put('Uint8', VER << 4 | (o.hd ? 8 : 0) | (o.night ? 4 : 0) | (o.fig === 'f' ? 2 : 0) | (all ? 1 : 0)); w.put('Uint8', KB.indexOf(q.k) | KO.indexOf(q.key) << 3 | WEIGHTS.indexOf(q.lb) << 5);
-  w.put('Uint8', Math.min(15, o.n || 0) | Math.max(0, SKINS.findIndex(k => k.k === o.skin)) << 4); w.put('Uint8', j | (bent ? 8 : 0) | (o.split ? 16 : 0) | (set ? 32 : 0) | (o.run ? 64 : 0));
+  w.put('Uint8', Math.min(15, o.n || 0) | Math.max(0, SKINS.findIndex(k => k.k === o.skin)) << 4); w.put('Uint8', j | (bent ? 8 : 0) | (o.split ? 16 : 0) | (set ? 32 : 0) | (o.run ? 64 : 0) | (o.lefty ? 128 : 0));
   for (const k of S) w.put('Float32', q.s[k]); w.put('Float32', q.r.t); for (const v of [q.r.p, q.r.v, q.r.w]) for (const x of v) w.put('Float64', x); if (bent) for (const v of dev) w.put('Int16', clamp(Math.round(v * 1e4), -32767, 32767));
   if (!all) mask(w, rack); if (!set) { const M = []; rack.forEach((p, i) => { if (p && (p[0] !== spots(o.hd)[i][0] || p[1] !== spots(o.hd)[i][1])) M.push([i, p]); }); w.put('Uint8', M.length); for (const [i, p] of M) { w.put('Uint8', i); w.put('Float64', p[0]); w.put('Float64', p[1]); } }
   mask(w, q.res.stand);
@@ -41,7 +41,7 @@ export function pack(q, o) {
 export function unpack(str) {
   try {
     if (!/^[\w-]{120,4000}$/.test(str)) return null; const b = [...atob(str.replace(/-/g, '+').replace(/_/g, '/'))].map(c => c.charCodeAt(0)); if (sum(b.slice(0, -1)) !== b[b.length - 1]) return null; const n = new In(b), h = n.get('Uint8'); if (h >> 4 !== VER) return null;
-    const g = n.get('Uint8'), m = n.get('Uint8'), f = n.get('Uint8'), hd = !!(h & 8), N = spots(hd).length, d = { hd, night: !!(h & 4), fig: h & 2 ? 'f' : 'm', full: !!(h & 1), ball: KB[g & 7], oil: KO[g >> 3 & 3], lb: WEIGHTS[g >> 5], n: m & 15, skin: SKINS[m >> 4]?.k, dry: f & 7, split: !!(f & 16), run: !!(f & 64), s: { tilt: .2 }, j: 0 }; if (!d.ball || !d.oil || !d.lb || !d.skin) return null;
+    const g = n.get('Uint8'), m = n.get('Uint8'), f = n.get('Uint8'), hd = !!(h & 8), N = spots(hd).length, d = { hd, night: !!(h & 4), fig: h & 2 ? 'f' : 'm', full: !!(h & 1), ball: KB[g & 7], oil: KO[g >> 3 & 3], lb: WEIGHTS[g >> 5], n: m & 15, skin: SKINS[m >> 4]?.k, dry: f & 7, split: !!(f & 16), run: !!(f & 64), lefty: !!(f & 128), s: { tilt: .2 }, j: 0 }; if (!d.ball || !d.oil || !d.lb || !d.skin) return null;
     for (const k of S) d.s[k] = n.get('Float32'); d.t = n.get('Float32'); for (const k of 'pvw') d[k] = [0, 1, 2].map(() => n.get('Float64')); d.dev = f & 8 ? Array.from({ length: KN - 1 }, () => n.get('Int16') / 1e4) : Array(KN - 1).fill(0);
     const up = d.full ? Array(N).fill(true) : unmask(n, N), at = f & 32 ? up.map(p => p ? true : null) : up.map((p, i) => p ? spots(hd)[i].slice() : null); if (!(f & 32)) for (let i = n.get('Uint8'); i > 0; i--) { const k = n.get('Uint8'); at[k] = [n.get('Float64'), n.get('Float64')]; } if (at.length !== N) return null; d.rack = at; d.stand = unmask(n, N);
     { const T = n.get('Uint8') * 4, P = Array.from({ length: LN }, () => [n.get('Int8') * .004, n.get('Int8') * .005]); d.ms = T; d.line = smooth(P, 40).map((p, i) => [T * i / 40, ...p]); }
