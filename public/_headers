@@ -29,6 +29,16 @@
 /bit/airhockey/play/sounds/*
   Cache-Control: public, max-age=86400
 
+# BOWLING: the same, with its halls, its two people and the night song.
+/bit/bowling/play/vendor/*
+  Cache-Control: public, max-age=604800
+/bit/bowling/play/snd/*
+  Cache-Control: public, max-age=86400
+/bit/bowling/play/tex/*
+  Cache-Control: public, max-age=86400
+/bit/bowling/play/*.json
+  Cache-Control: public, max-age=86400
+
 # Games still being tried out: reachable by address only, kept out of search.
 /play-test/*
   X-Robots-Tag: noindex, nofollow

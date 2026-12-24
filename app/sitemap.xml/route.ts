@@ -42,6 +42,7 @@ const pages = [
   "/bit/magnetboard",
   "/bit/airhockey",
   "/bit/billiards",
+  "/bit/bowling",
   "/bit/hyperprop",
   "/bit/nighttowngo",
   "/blog",

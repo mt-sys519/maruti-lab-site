@@ -26,6 +26,9 @@
 // angle's coral, so both are out. It takes yellow (the user's pick), which is
 // also the 1 and the 9 on its own table; blank, the other yellow, stands two
 // machines away, past angle.
+// bowling, the thirteenth, now stands between billiards' yellow and angle's coral, so
+// both are out. It takes periwinkle, the blue of the ball in its own title; the other
+// three periwinkles are three or more machines away on either side.
 export const bitGames = [
   { id: "angle", number: "001", name: "ANGLE", kana: "アングル", kind: "角度当てゲーム", href: "/bit/angle", description: "三角形を組み合わせ、示された角度から答えを導く。", featured: true, color: "#FF7A5C" },
   { id: "blank", number: "002", name: "BLANK", kana: "ブランク", kind: "空欄補完ゲーム", href: "/bit/blank", description: "四則演算の空欄に入る数字を逆算する。", featured: true, color: "#F4C430" },
@@ -39,6 +42,7 @@ export const bitGames = [
   { id: "magnetboard", number: "010", name: "MAGNET BOARD", kana: "マグネットボード", kind: "磁気お絵かきボード", href: "/bit/magnetboard", description: "砂鉄で描いて、つまみでシャーッと消す磁気お絵かきボード。", featured: false, color: "#7B8CDE" },
   { id: "airhockey", number: "011", name: "AIR HOCKEY", kana: "エアホッケー", kind: "エアホッケー", href: "/bit/airhockey", description: "カンッと打って、スーッと滑る。ゲームセンターのエアホッケー。", featured: false, color: "#2BB3A3" },
   { id: "billiards", number: "012", name: "BILLIARDS", kana: "ビリヤード", kind: "ビリヤード", href: "/bit/billiards", description: "引いて、離して撞く。7フィートの台で遊ぶ、ナインボールとエイトボール。", featured: false, color: "#F4C430" },
+  { id: "bowling", number: "013", name: "BOWLING", kana: "ボウリング", kind: "ボウリング", href: "/bit/bowling", description: "リアル志向のボウリング。指でなぞって投げて、カーブもかけられます。", featured: false, color: "#7B8CDE" },
 ] as const;
 
 // The home hero only teases a handful of games (not the whole, ever-growing
@@ -76,4 +80,4 @@ export const retroGames = [
 // sticker that is on everything says nothing. Whatever is named here - a mini
 // game or a RETRO cartridge - wears the sticker, and nothing else does; the
 // next release moves it by changing this one word.
-export const newestRelease: string = "nighttowngo";
+export const newestRelease: string = "bowling";

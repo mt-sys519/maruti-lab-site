@@ -1,0 +1,47 @@
+// シングルモード: ひとりで10フレームを投げ、段を上がっていく。段ごとにレーンと合格点と課題が2つ。記録も残す。
+import { Game } from './score.js';
+// ── 課題。now(g) は いまの数、need は要る数 ──
+const F = g => g.frames(), done = g => F(g).filter(f => f.done), mark = f => f.rolls[0] === 10 || f.rolls[0] + f.rolls[1] === 10, strikes = g => g.tally.x;
+const spares = g => g.tally.s;
+const run = g => { let m = 0, n = 0; for (const v of balls(g)) { n = v === 10 ? n + 1 : 0; m = Math.max(m, n); } return m; };
+const balls = g => g.throws.filter(t => t.first).map(t => t.v);   // 一投目(全部立っている所への投球)で倒した本数
+const streak = g => { let m = 0, n = 0; for (const f of done(g)) { n = mark(f) ? n + 1 : 0; m = Math.max(m, n); } return m; };
+const nine = g => balls(g).filter(v => v >= 9).length, opens = g => done(g).filter(f => !mark(f)).length;
+const G = {
+  st: n => ({ t: `ストライクを${n}回`, need: n, now: strikes }), sp: n => ({ t: `スペアを${n}回`, need: n, now: spares }), run: n => ({ t: `ストライクを${n}連続`, need: n, now: run }),
+  mk: n => ({ t: `${n}フレーム続けて、残さず倒す`, need: n, now: streak }), nn: n => ({ t: `一投目で9本以上を${n}回`, need: n, now: nine }),
+  op: n => ({ t: n ? `残すフレームを${n}回までに` : '全部のフレームで残さず倒す', cap: n, now: opens }),
+  end: n => ({ t: `10フレーム目で${n}本以上`, need: n, now: g => F(g)[9].rolls.reduce((a, b) => a + b, 0) }),
+};
+// 段。レーンは少しずつ難しくなり、合格点も上がる
+export const STAGES = [
+  { n: '10級', key: 'house', pass: 70, g: [G.st(1), G.sp(1)] }, { n: '8級', key: 'house', pass: 90, g: [G.sp(2), G.nn(3)] },
+  { n: '6級', key: 'short', pass: 110, g: [G.mk(3), G.st(2)] }, { n: '4級', key: 'house', pass: 125, g: [G.run(2), G.op(4)] },
+  { n: '2級', key: 'long', pass: 140, g: [G.nn(6), G.end(15)] }, { n: '1級', key: 'house', pass: 155, g: [G.st(4), G.op(3)] },
+  { n: '初段', key: 'flat', pass: 160, g: [G.mk(5), G.nn(7)] }, { n: '二段', key: 'short', pass: 165, g: [G.run(3), G.op(2)] },
+  { n: '三段', key: 'long', pass: 180, g: [G.st(6), G.end(20)] }, { n: '四段', key: 'house', pass: 190, g: [G.run(4), G.op(1)] },
+  { n: '五段', key: 'flat', pass: 205, g: [G.mk(8), G.st(6)] }, { n: 'マスター', key: 'house', pass: 225, g: [G.run(5), G.op(0)] },
+];
+export const goalState = (q, g) => { const v = q.now(g); if (q.need) return { v, ok: v >= q.need, dead: false, s: `${Math.min(v, q.need)} / ${q.need}` }; return { v, ok: g.over && v <= q.cap, dead: v > q.cap, s: q.cap ? `${v} / ${q.cap}` : v ? '' : '' }; };
+const NEW = () => ({ at: 0, m: STAGES.map(() => 0), best: {}, last: [], n: 0, st: 0, ball: 0, sp: 0, tr: 0 });
+export class Solo {
+  constructor(store) { this.store = store; const d = store.get('solo', null); this.d = Object.assign(NEW(), d); if (!d) { const b = store.get('best', 0); if (b) this.d.best.all = { s: b }; } while (this.d.m.length < STAGES.length) this.d.m.push(0); }
+  save() { this.store.set('solo', this.d); }
+  get medals() { return this.d.m.reduce((n, b) => n + (b & 1) + (b >> 1 & 1) + (b >> 2 & 1), 0); }
+  get top() { let i = 0; while (i < STAGES.length && this.d.m[i] & 1) i++; return Math.min(i, STAGES.length - 1); }   // いま挑める一番上の段
+  get rank() { let r = ''; STAGES.forEach((s, i) => { if (this.d.m[i] & 1) r = s.n; }); return r; }
+  get avg() { const l = this.d.last.slice(-10); return l.length ? Math.round(l.reduce((a, b) => a + b, 0) / l.length) : 0; }
+  bestOf(key) { return this.d.best[key] || null; }
+  // 自己ベストの試合の、同じ所(投げ終えたフレーム)までの点との差。まだ点が決まっていなければ null
+  pace(g, key) { const b = this.d.best[key]; if (!b?.r) return null; const h = new Game(); h.rolls = b.r; const A = F(g), B = F(h); let k = -1; A.forEach((f, i) => { if (f.total != null) k = i; }); return k < 0 ? { best: b.s, d: null } : { best: b.s, d: A[k].total - (B[k].total ?? 0), k: k + 1 }; }
+  // 試合が終わった。戻り値: 何が新しく決まったか
+  finish(g, key, stage) { const d = this.d, s = g.score, out = { s, news: [], pass: false, before: this.rank, medalsBefore: this.medals }; const r = g.rolls.slice(); d.n++; d.last.push(s); d.last = d.last.slice(-20); const bs = balls(g); d.ball += bs.length; d.st += bs.filter(v => v === 10).length; d.sp += spares(g); d.tr += bs.filter(v => v < 10).length;
+    const old = d.best[key]?.s ?? 0, all = d.best.all?.s ?? 0; out.old = old; if (s > old) { d.best[key] = { s, r }; out.newBest = old > 0; } if (s > all) { d.best.all = { s, r }; out.newAll = all > 0; }
+    if (stage != null) { const S = STAGES[stage], bits = (s >= S.pass ? 1 : 0) | (goalState(S.g[0], g).ok ? 2 : 0) | (goalState(S.g[1], g).ok ? 4 : 0); out.pass = !!(bits & 1); out.bits = bits; out.first = out.pass && !(d.m[stage] & 1); out.gain = [0, 1, 2].filter(i => bits >> i & 1 && !(d.m[stage] >> i & 1)); d.m[stage] |= bits; if (out.first && stage + 1 < STAGES.length) d.at = stage + 1; }
+    out.rank = this.rank; out.medals = this.medals; this.save(); return out; }
+  get rates() { const d = this.d; return { st: d.ball ? Math.round(100 * d.st / d.ball) : 0, sp: d.tr ? Math.round(100 * d.sp / d.tr) : 0 }; }
+}
+// 球の色。印(メダル)が増えると選べる色が増える
+export const SKINS = [
+  { k: 'a', n: '青', need: 0 }, { k: 'b', n: '赤', need: 0 }, { k: 'c', n: '翠', need: 0 }, { k: 'd', n: '黒', need: 3 }, { k: 'e', n: '琥珀', need: 6 }, { k: 'f', n: '桜', need: 10 }, { k: 'g', n: '白磁', need: 15 }, { k: 'h', n: '夜光', need: 21 }, { k: 'i', n: '金箔', need: 28 },
+];

@@ -31,6 +31,7 @@ if (!chrome) throw new Error("No Chrome or Edge found to capture with.");
 // --disable-gpu capture below would photograph an empty frame. Its picture is
 // a frame of the game's own ?demo, taken mid-rally with the GPU on. billiards
 // likewise (WebGL in an iframe): its picture is the real table, taken with the GPU on.
+// bowling likewise: shot.mjs in MarutiLab/bowling-cm takes it.
 const ids = ["angle", "blank", "sequence", "input-rain", "paku", "liltorb", "avenue", "neonbreak", "mixpop"];
 const args = process.argv.slice(2);
 const portFlag = args.indexOf("--port");

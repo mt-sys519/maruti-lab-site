@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8"><title>BOWLING</title>
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><link rel="stylesheet" href="style.css"></head>
+<body>
+<canvas id="c" aria-label="ボウリングのレーン"></canvas><canvas id="o" aria-hidden="true"></canvas><div id="vig"></div><div id="dip"></div>
+<div id="hud" hidden>
+  <div id="sheet"></div>
+  <div id="side"><canvas id="chart" width="132" height="420"></canvas><div id="data"></div></div>
+  <div id="rack"><svg viewBox="0 0 100 84" id="tri"></svg><b id="left"></b><small id="oilT"></small><button id="shr" hidden aria-label="この一投をシェア"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3.500M7.500 8L12 3.500L16.500 8M5 12V19.500H19V12"/></svg>シェア</button></div>
+  <div id="vs" hidden></div>
+  <div id="balls" role="group" aria-label="球"></div>
+  <button id="menuB" aria-label="メニュー"><i></i><i></i><i></i></button>
+  <div id="tag"></div>
+  <div id="hint"></div>
+</div>
+<div id="bag" hidden><div class="hd"><b>球とパワー</b><button id="bagX">決める</button></div>
+  <div id="bagB" role="radiogroup" aria-label="球の種類"></div><p id="bagN"></p>
+  <div class="ln"><span>重さ<small>ポンド</small></span><div id="bagW" role="radiogroup" aria-label="重さ"></div></div>
+  <div class="ln"><span>パワー</span><div id="bagP" role="radiogroup" aria-label="パワー"></div></div><p id="bagPN">同じ指の速さでも、強いほど球が速く、よく回ります</p>
+  <div id="bagF"></div>
+  <div class="ln"><span>色</span><div id="bagS" role="radiogroup" aria-label="色"></div></div><p id="bagSN"></p></div>
+<div id="ban"><b></b><span></span></div>
+<div id="rep" hidden><p><span>リプレイ</span><em>さわると次へ ›</em><i id="repB"></i></p></div>
+<div id="title"><div class="in"><h1 aria-label="BOWLING"><svg viewBox="0 0 576 124" aria-hidden="true"><defs><radialGradient id="lb" cx=".34" cy=".28" r=".85"><stop offset="0" stop-color="#cfe6ff"/><stop offset=".16" stop-color="#6f9cf0"/><stop offset=".6" stop-color="#2a48b4" stop-opacity=".9"/><stop offset="1" stop-color="#0b1238"/></radialGradient></defs><g fill="none" stroke-linejoin="round" stroke-linecap="round"><g stroke="#130c08" stroke-width="30" transform="translate(0 4)"><path transform="translate(6 4)" d="M12 12V100H44Q66 100 66 77Q66 55 44 55H12M44 55Q60 55 60 34Q60 12 40 12H12"/><path transform="translate(190 4)" d="M0 12L20 100L42 34L64 100L84 12"/><path transform="translate(296 4)" d="M0 12V100H46"/><path transform="translate(410 4)" d="M0 100V12L56 100V12"/><path transform="translate(488 4)" d="M72 30Q62 12 42 12Q4 12 4 56Q4 100 42 100Q72 100 72 66V60H46"/></g><g stroke="#ff8a4c" stroke-width="25" transform="translate(0 3)"><path transform="translate(6 4)" d="M12 12V100H44Q66 100 66 77Q66 55 44 55H12M44 55Q60 55 60 34Q60 12 40 12H12"/><path transform="translate(190 4)" d="M0 12L20 100L42 34L64 100L84 12"/><path transform="translate(296 4)" d="M0 12V100H46"/><path transform="translate(410 4)" d="M0 100V12L56 100V12"/><path transform="translate(488 4)" d="M72 30Q62 12 42 12Q4 12 4 56Q4 100 42 100Q72 100 72 66V60H46"/></g><g stroke="#fff3df" stroke-width="18"><path transform="translate(6 4)" d="M12 12V100H44Q66 100 66 77Q66 55 44 55H12M44 55Q60 55 60 34Q60 12 40 12H12"/><path transform="translate(190 4)" d="M0 12L20 100L42 34L64 100L84 12"/><path transform="translate(296 4)" d="M0 12V100H46"/><path transform="translate(410 4)" d="M0 100V12L56 100V12"/><path transform="translate(488 4)" d="M72 30Q62 12 42 12Q4 12 4 56Q4 100 42 100Q72 100 72 66V60H46"/></g></g><circle cx="132" cy="63" r="55" fill="#130c08"/><g transform="translate(132 60)"><circle r="50" fill="#1b2a63"/><circle r="50" fill="url(#lb)"/><g fill="#0a0f26"><circle cx="-4" cy="-24" r="6.5"/><circle cx="14" cy="-19" r="6.5"/><circle cx="1" cy="-3" r="7.5"/></g></g><g transform="translate(378 62)"><path d="M0 -54C9 -54 13 -46 12 -37C11 -27 8 -22 9 -12C10 0 20 8 20 25C20 38 14 47 11 50H-11C-14 47 -20 38 -20 25C-20 8 -10 0 -9 -12C-8 -22 -11 -27 -12 -37C-13 -46 -9 -54 0 -54Z" fill="#130c08" stroke="#130c08" stroke-width="11" transform="translate(0 3)"/><path d="M0 -54C9 -54 13 -46 12 -37C11 -27 8 -22 9 -12C10 0 20 8 20 25C20 38 14 47 11 50H-11C-14 47 -20 38 -20 25C-20 8 -10 0 -9 -12C-8 -22 -11 -27 -12 -37C-13 -46 -9 -54 0 -54Z" fill="#fff8ec"/><path d="M-10.500 -23H10.500M-9 -15H9.200" stroke="#e23b2e" stroke-width="4.500"/><path d="M9 4C15 12 15 36 7 47" stroke="#d9c7ad" stroke-width="4" fill="none" stroke-linecap="round"/></g></svg></h1><p id="ld">読み込み中</p><div id="bar"><i></i></div>
+  <div id="menu" hidden>
+    <button id="cont" hidden>続きから</button><button id="soloB">シングル</button>
+    <div class="row two"><button id="tourB">大会</button><button id="h100B">100ピン</button><button id="prac">練習<small>1ゲームだけ投げる</small></button><button id="chalB">チャレンジ</button></div>
+    <div class="ft"><div class="seg" role="radiogroup" aria-label="場内の光" id="look"></div><button id="setB">設定</button></div>
+    <p id="best"></p></div></div></div>
+<div id="solo" class="pane" role="dialog" aria-label="シングル" hidden><div class="in"><div class="hd"><b>シングル</b><button class="x">閉じる</button></div>
+  <div id="stg" role="radiogroup" aria-label="段"></div><div id="stgT"></div><button id="stgGo" class="go">挑む</button><button id="free" class="tx">レーンのオイルを選んで練習する</button>
+  <div id="freeP" hidden><div class="row four" role="radiogroup" aria-label="オイルの塗り方" id="oils"></div><p id="oilN"></p><button id="play">このレーンで1ゲーム</button></div></div></div>
+<div id="chal" class="pane" role="dialog" aria-label="チャレンジ" hidden><div class="in"><div class="hd"><b>チャレンジ</b><button class="x">閉じる</button></div>
+  <button id="runB"></button><p>スプリット　3投までに全部倒す</p><div id="leaves"></div></div></div>
+<div id="setP" class="pane" role="dialog" aria-label="設定" hidden><div class="in"><div class="hd"><b>設定</b><button class="x">閉じる</button></div>
+  <h3>投げる人</h3><div class="row two" role="radiogroup" aria-label="投げる人" id="fig"></div>
+  <h3>難しさ</h3><div class="row" role="radiogroup" aria-label="難しさ" id="lv"></div><p id="lvT"></p>
+  <h3>音と振動</h3><div class="row"><button id="snd" aria-pressed="true">音 あり</button><button id="bgm" aria-pressed="true" aria-label="ナイトモードの曲">曲 あり</button><button id="vib" aria-pressed="true">振動 あり</button></div>
+  <details><summary>使っている素材</summary><div id="cred"></div></details></div></div>
+<div id="end" hidden><div class="in"><h2 id="endT"></h2><strong id="endS"></strong><div id="endSheet"></div><div id="endG"></div><p id="endN"></p><button class="go" id="again">もう1ゲーム</button><button id="endShr" hidden>シェア</button><button id="toMenu">メニューへ</button></div></div>
+<div id="gift" hidden><div id="giftL" role="img" aria-label="BOWLING"></div><div class="in"><h2 id="giftT"></h2><p id="giftS"></p><button id="giftMe" hidden>自分も投げる</button><button class="go" id="giftGo">見る</button></div></div>
+<div id="share" hidden role="dialog" aria-label="シェア"><div class="in"><div class="pic"><img id="shPic" alt="" hidden><p id="shMk"></p></div><button class="go" id="shGo">画像とリンクを送る</button><div class="row two"><button id="shLink">リンクをコピー</button><button id="shSave">画像を保存</button></div><p id="shNote" aria-live="polite"></p><button id="shX" class="tx">閉じる</button></div></div>
+<script type="module" src="js/main.js"></script>
+</body></html>

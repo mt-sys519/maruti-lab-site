@@ -137,6 +137,16 @@ export function GameMark({ id }: { id: BitGameId }) {
         </svg>
       </span>
     );
+  // a pin, and the ball about to meet it
+  if (id === "bowling")
+    return (
+      <span className={`${styles.mark} ${styles.stroke}`} aria-hidden="true">
+        <svg viewBox="0 0 24 24" focusable="false">
+          <path d="M15.5 2.8c1.500 0 2.400 1.100 2.400 2.600 0 1.900-1 2.700-1 4.400 0 1.900 2.100 3.600 2.100 6.600 0 2-.7 3.600-1.500 4.800h-4c-.8-1.200-1.500-2.800-1.500-4.800 0-3 2.100-4.700 2.100-6.600 0-1.700-1-2.500-1-4.400 0-1.500.9-2.600 2.400-2.600z" />
+          <circle className={styles.dot} cx="6.200" cy="17" r="3.200" />
+        </svg>
+      </span>
+    );
   // Deliberately empty rather than a fallback picture: a game added without a
   // mark should show a gap, not another game's artwork.
   return <span className={styles.mark} aria-hidden="true" />;

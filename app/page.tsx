@@ -29,11 +29,12 @@ function Dev({ d }: { d?: string }) {
 }
 
 const square: Record<string, string> = { mixpop: "mixpop-v2", neonbreak: "neonbreak-v3", hyperprop: "hyperprop-v2" };
-const shadow: Record<string, string> = { airhockey: "#2bb3a3", billiards: "#f6c445", hyperprop: "#f29bbb", nighttowngo: "#6f63d9", aogane: "#1d6fa5" };
+const shadow: Record<string, string> = { airhockey: "#2bb3a3", billiards: "#f6c445", bowling: "#7b8cde", hyperprop: "#f29bbb", nighttowngo: "#6f63d9", aogane: "#1d6fa5" };
 // The podium's one-liners where the catalog's description is too long for it.
 const podiumCopy: Record<string, string> = {
   airhockey: "ゲームセンターのエアホッケーを、指一本で。",
   billiards: "7フィートの台で、ナインボール。",
+  bowling: "リアル志向のボウリング。",
   hyperprop: "ペダルを連打して、湖の向こうへ。",
   nighttowngo: "灯して、打ち上げて、夜汽車から跳ぶ。",
 };
@@ -60,6 +61,7 @@ const apps = [
 
 // Newest first; the top one also dates the page's "last updated".
 const news = [
+  { date: "2026-12-24", text: "BOWLING を公開" },
   { date: "2026-12-23", text: "RETRO の2本目、NIGHT TOWN GO を公開" },
   { date: "2026-12-06", text: "トップページを、遊ばれた・使われた順のランキングに" },
   { date: "2026-12-06", text: "INPUT RAIN にランキング" },
@@ -84,7 +86,7 @@ const film = { filter: "sepia(.28) saturate(1.25) contrast(1.08) brightness(1.03
 // The picture each one gets on the podium: a moving game is shown moving, a photo tool
 // as a before-and-after, anything else by its own artwork.
 function Media({ item }: { item: Item }) {
-  if (item.id === "airhockey" || item.id === "billiards") return <video src={`/home/${item.id}.mp4`} autoPlay muted loop playsInline preload="auto" />;
+  if (item.id === "airhockey" || item.id === "billiards" || item.id === "bowling") return <video src={`/home/${item.id}.mp4`} autoPlay muted loop playsInline preload="auto" />;
   if (item.id === "piclea") return <Compare src="/filmea/photos/macarons.jpg" overlay={<span className={s.say}>今日のごほうび、<br />ひとくち。</span>} left="元の写真" right="文字入れ後" />;
   if (item.id === "filmea") return <Compare src="/filmea/photos/person.jpg" afterStyle={film} phase={1.7} />;
   // The square game cards and the wide tool cards are shown whole; AOGANE's key art is a scene and can be cropped.

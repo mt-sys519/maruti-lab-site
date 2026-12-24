@@ -1,7 +1,7 @@
 ---
 title: インストール不要の無料ゲームを気分で選ぶ
 date: 2026-11-07 19:20
-updated: 2026-12-15
+updated: 2026-12-24
 description: ブラウザで開けばすぐ遊べるMarutiBitのゲームを、使える時間、遊ぶ場所と人数、そのときの気分の3つで選べるようにまとめました。どれも無料、登録もいりません。
 tags: [使い方, MarutiBit]
 draft: false
@@ -20,7 +20,7 @@ MarutiBitのゲームは、**どれもブラウザで開くだけで、無料・
 | --- | --- |
 | 20秒〜3分 | [INPUT RAIN](/bit/input-rain)（20秒・40秒・60秒・180秒から選ぶ） |
 | 数分（全5問） | [ANGLE](/bit/angle)、[BLANK](/bit/blank)、[SEQUENCE](/bit/sequence) |
-| 1試合ぶん | [AIR HOCKEY](/bit/airhockey)、[BILLIARDS](/bit/billiards)、[NEON BREAK](/bit/neonbreak) |
+| 1試合ぶん | [AIR HOCKEY](/bit/airhockey)、[BILLIARDS](/bit/billiards)、[NEON BREAK](/bit/neonbreak)、[BOWLING](/bit/bowling) |
 | 区切りなし | [AVENUE](/bit/avenue)、[PAKU](/bit/paku)、[LILT ORB](/bit/liltorb)、[MIX POP](/bit/mixpop)、[MAGNET BOARD](/bit/magnetboard) |
 
 全5問のパズルは時間制限もないので、途中で電車を降りることになっても焦らずに済みます。エアホッケーは7点先取なら1試合が短く、休憩時間の勝負にちょうどいい長さです。
@@ -34,6 +34,7 @@ MarutiBitのゲームは、**どれもブラウザで開くだけで、無料・
 | 電車で片手、音は出せない | ANGLE・BLANK・SEQUENCE、PAKU | タップだけで済み、音がなくても困らない |
 | 机にスマホを置いて2人で | AIR HOCKEY（2人対戦） | 1台を向かい合って囲める |
 | 離れた友達と | BILLIARDS、AIR HOCKEY | URLを送るだけでオンライン対戦できる |
+| 投げた一投を友達に見せたい | BOWLING | リンクを送ると、同じ球が相手の画面で転がる |
 | パソコンでじっくり | BILLIARDS、INPUT RAIN | マウスやキーボードのほうが狙いやすく、打ちやすい |
 | 作業しながら横で | AVENUE | 操作がなく、雨とチャイムが鳴り続ける |
 
@@ -49,7 +50,7 @@ MarutiBitのゲームは、**どれもブラウザで開くだけで、無料・
 | --- | --- | --- |
 | 頭を使いたい | ANGLE、BLANK、SEQUENCE | 図形の角度、式の穴埋め、数列の規則当て |
 | 指を動かしたい | INPUT RAIN、HYPER PROP | 落ちてくる日本語を打つ、ペダルを連打して飛ぶ |
-| 勝負したい | AIR HOCKEY、BILLIARDS、NEON BREAK | ゲームセンターの台、本物寄りのビリヤード、ネオンの台のナインボール |
+| 勝負したい | AIR HOCKEY、BILLIARDS、NEON BREAK、BOWLING | ゲームセンターの台、本物寄りのビリヤード、ネオンの台のナインボール、指1本で投げるボウリング |
 | 何もしたくない | AVENUE、PAKU、LILT ORB | 眺める、餌をやる、なぞって粒を集める |
 | 何か作りたい | MIX POP、MAGNET BOARD | ジュースを混ぜて名前を付ける、砂鉄で描いて消す |
 

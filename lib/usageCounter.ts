@@ -8,12 +8,12 @@ import { env } from "cloudflare:workers";
 // Newest first. Until something has been played or used, ties keep this order, so a
 // quiet week shows the latest releases at the top rather than the oldest.
 export const GAME_ITEMS = [
-  "nighttowngo", "billiards", "airhockey", "magnetboard", "aogane", "hyperprop", "mixpop", "neonbreak",
+  "bowling", "nighttowngo", "billiards", "airhockey", "magnetboard", "aogane", "hyperprop", "mixpop", "neonbreak",
   "avenue", "liltorb", "paku", "input-rain", "sequence", "blank", "angle",
 ] as const;
 export const TOOL_ITEMS = ["filmea", "piclea", "yurameki", "swiftcrop", "color-refine"] as const;
 const NEWEST_FIRST = [
-  "nighttowngo", "filmea", "billiards", "airhockey", "magnetboard", "aogane", "piclea", "hyperprop", "mixpop",
+  "bowling", "nighttowngo", "filmea", "billiards", "airhockey", "magnetboard", "aogane", "piclea", "hyperprop", "mixpop",
   "yurameki", "swiftcrop", "color-refine", "neonbreak", "avenue", "liltorb", "paku", "input-rain",
   "sequence", "blank", "angle",
 ] as const;

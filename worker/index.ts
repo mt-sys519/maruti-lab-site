@@ -42,6 +42,7 @@ const worker = {
 
     const response = await handler.fetch(request, env, ctx);
     if (url.pathname === "/bit/airhockey") return withResultCard(response, url.searchParams.get("r"));
+    if (url.pathname === "/bit/bowling") return withThrowCard(response, url.searchParams.get("s"));
     return response;
   },
 };
@@ -60,17 +61,36 @@ interface MetaElement {
 const AIRHOCKEY_RESULT =/^(arcade-(easy|normal|hard)|pro-(elite|champion|legend))-(win|lose)$|^2p-(blue|yellow)$/;
 
 function withResultCard(response: Response, slug: string | null): Response {
-  if (!slug || !AIRHOCKEY_RESULT.test(slug) || !response.headers.get("content-type")?.includes("text/html")) return response;
-  const card = `https://marutilab.com/og/bit/airhockey/${slug}.jpg`;
+  if (!slug || !AIRHOCKEY_RESULT.test(slug)) return response;
+  return withCard(response, `https://marutilab.com/og/bit/airhockey/${slug}.jpg`, "/og/bit/airhockey-square.png");
+}
+
+// BOWLING's shared throws (/bit/bowling?s=<the throw>): the same page with a card and
+// words that say a throw has arrived. The first byte of the throw says which lane it is
+// (prototypes/bowling/page/js/share.js, pack: the version, then a hundred pins, then the
+// night), so the card shows that lane. How it ends is left for the page to show.
+function withThrowCard(response: Response, code: string | null): Response {
+  if (!code || !/^[\w-]{120,4000}$/.test(code)) return response;
+  const first = atob(code.slice(0, 4).replace(/-/g, "+").replace(/_/g, "/")).charCodeAt(0);
+  if (first >> 4 !== 1) return response;
+  const card = `https://marutilab.com/og/bit/bowling/throw-${first & 4 ? "night" : "day"}${first & 8 ? "-100" : ""}.jpg`;
+  return withCard(response, card, "/og/bit/bowling-square.png", {
+    title: "一投が届きました｜BOWLING",
+    description: "リンクを開くと、届いた一投が見られます。そのまま自分でも投げられます。無料、登録不要。",
+  });
+}
+
+function withCard(response: Response, card: string, squareEnd: string, words?: { title: string; description: string }): Response {
+  if (!response.headers.get("content-type")?.includes("text/html")) return response;
   // the page also offers a square picture after the wide one; its four tags go,
   // so the card is the only picture
   let dropSquare = 0;
-  return new HTMLRewriter()
+  const rewriter = new HTMLRewriter()
     .on('meta[property^="og:image"]', {
       element(el: MetaElement) {
         const property = el.getAttribute("property");
         const content = el.getAttribute("content") ?? "";
-        if (property === "og:image" && content.endsWith("/og/bit/airhockey-square.png")) dropSquare = 4;
+        if (property === "og:image" && content.endsWith(squareEnd)) dropSquare = 4;
         if (dropSquare > 0) {
           dropSquare--;
           el.remove();
@@ -83,8 +103,20 @@ function withResultCard(response: Response, slug: string | null): Response {
       element(el: MetaElement) {
         el.setAttribute("content", card);
       },
-    })
-    .transform(response);
+    });
+  if (words) {
+    const say = (selector: string, text: string) =>
+      rewriter.on(selector, {
+        element(el: MetaElement) {
+          el.setAttribute("content", text);
+        },
+      });
+    say('meta[property="og:title"]', words.title);
+    say('meta[name="twitter:title"]', words.title);
+    say('meta[property="og:description"]', words.description);
+    say('meta[name="twitter:description"]', words.description);
+  }
+  return rewriter.transform(response);
 }
 
 export default worker;

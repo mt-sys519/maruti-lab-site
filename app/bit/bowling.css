@@ -1,0 +1,39 @@
+/* BOWLING's page, dressed as BILLIARDS' (a lit lane in a dark room): .bitPageDark with its
+   cyan cast taken back out. The hall at night is a deep blue, so the paper is that blue
+   nearly black rather than BILLIARDS' plain black, with a warm white for the copy.
+   Only colours change here - the layout is the shelf's own. */
+.bitPageBowling{--bit-paper:#05060d;--bit-ink:#f7f1e6;--pkg-tint:rgba(255,255,255,.03)}
+.bitPageBowling .bitIntro{background:#0b0d1a;border-bottom-color:#232741}
+.bitPageBowling .bitIntro p,.bitPageBowling .bitIntroSub{color:#aeb1c2}
+.bitPageBowling .bitHowToPlayCard,.bitPageBowling .bitNotesCard{background:#0d0f1c;border-color:#2b2f4a;box-shadow:5px 5px 0 #14172a;color:#dcd8d0}
+.bitPageBowling .bitHowToPlaySub,.bitPageBowling .bitNotesLead,.bitPageBowling .bitNotesCard p,.bitPageBowling .bitHowToPlayNote{color:#aeb1c2}
+.bitPageBowling .bitIntro h1{font-size:clamp(28px,2.7vw,38px)}
+.bitIntro h1 .bwLogo{width:.95em;height:.95em}
+
+/* The lane fills the panel edge to edge with no frame round it, as BILLIARDS' table does. */
+.bwPanel{width:min(1120px,calc(100% - 40px));margin:clamp(20px,3vw,40px) auto}
+.bwStage{position:relative;aspect-ratio:16/10;max-height:calc(100svh - 120px);width:100%;background:#07060d;overflow:hidden}
+.bwFrame{display:block;width:100%;height:100%;border:0}
+.bwBar{display:flex;justify-content:space-between;align-items:center;gap:8px;padding-top:10px}
+.bwShare{display:flex;gap:8px}
+.bwShare>button{display:inline-flex;align-items:center;gap:7px;padding:8px 12px;border:1px solid rgba(255,255,255,.22);border-radius:999px;background:transparent;color:#c9c6bd;font:700 12px/1 "Yu Gothic UI",sans-serif;letter-spacing:.06em;cursor:pointer}
+.bwShare>button:hover,.bwShare>button:focus-visible{color:#fff;border-color:rgba(255,255,255,.5);outline:none}
+.bwShare>button:first-child::before{content:"";width:14px;height:14px;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%23000' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M10 12.5V2.5M6.3 6 10 2.3 13.7 6'/%3E%3Cpath d='M6.5 8.5H5A1.5 1.5 0 0 0 3.5 10v6A1.5 1.5 0 0 0 5 17.5h10a1.5 1.5 0 0 0 1.5-1.5v-6A1.5 1.5 0 0 0 15 8.5h-1.5'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%23000' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M10 12.5V2.5M6.3 6 10 2.3 13.7 6'/%3E%3Cpath d='M6.5 8.5H5A1.5 1.5 0 0 0 3.5 10v6A1.5 1.5 0 0 0 5 17.5h10a1.5 1.5 0 0 0 1.5-1.5v-6A1.5 1.5 0 0 0 15 8.5h-1.5'/%3E%3C/svg%3E") center/contain no-repeat}
+.bwFullscreen{display:inline-flex;align-items:center;gap:7px;padding:8px 12px;border:1px solid rgba(255,255,255,.22);border-radius:999px;background:transparent;color:#c9c6bd;font:700 12px/1 "Yu Gothic UI",sans-serif;letter-spacing:.06em;cursor:pointer}
+.bwFullscreen svg,.bwExitFullscreen svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.bwFullscreen:hover,.bwFullscreen[aria-pressed="true"]{color:#fff;border-color:rgba(255,255,255,.5)}
+
+.bwStage:fullscreen,.bwStage:-webkit-full-screen,.bwStage.isPseudoFullscreen{position:fixed;inset:0;z-index:999;width:100%;height:100%;max-height:none;aspect-ratio:auto;margin:0}
+@supports (height:100dvh){.bwStage:fullscreen,.bwStage:-webkit-full-screen,.bwStage.isPseudoFullscreen{height:100dvh}}
+/* The game's score sheet runs along the top with its menu at the right end, the pins left
+   stand under the menu, the ball rack is bottom centre: the left edge under the sheet is free. */
+.bwExitFullscreen{position:absolute;z-index:6;top:calc(max(10px,env(safe-area-inset-top)) + 62px);left:10px;display:grid;place-items:center;width:38px;height:38px;padding:0;border:1px solid rgba(255,255,255,.18);border-radius:999px;background:rgba(14,16,28,.72);color:#f7f1e6;cursor:pointer}
+.bwExitFullscreen svg{width:40%!important;height:40%!important}
+
+/* A phone is held upright and the lane is long, so the stage goes tall, leaving a strip of
+   page under it to scroll by; the full screen button sits above it, on the first screen. */
+@media(max-width:700px){
+  .bwPanel{width:100%;margin:12px auto 20px;display:flex;flex-direction:column}
+  .bwBar{order:-1;padding:0 12px 8px}
+  .bwStage{aspect-ratio:auto;height:min(78svh,700px);max-height:none}
+}

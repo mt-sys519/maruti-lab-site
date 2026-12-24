@@ -23,7 +23,7 @@ export function PlayCounter({ item }: { item: string }) {
   return null;
 }
 
-// A game that runs in an iframe (AIR HOCKEY, BILLIARDS): its play page posts "ml-play"
+// A game that runs in an iframe (AIR HOCKEY, BILLIARDS, BOWLING): its play page posts "ml-play"
 // each time a match begins.
 export function FramePlayCounter({ item }: { item: string }) {
   useEffect(() => {

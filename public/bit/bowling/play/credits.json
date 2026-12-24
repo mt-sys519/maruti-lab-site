@@ -1,0 +1,153 @@
+{
+ "sounds": [
+  {
+   "title": "Small Audience Cheer",
+   "author": "Robo9418",
+   "url": "https://freesound.org/people/Robo9418/sounds/863035/",
+   "use": "ナイトモードの、ストライクの歓声",
+   "license": "CC0"
+  },
+  {
+   "title": "Group Laugh, Small Chuckle",
+   "author": "CHallSmith",
+   "url": "https://freesound.org/people/CHallSmith/sounds/870649/",
+   "use": "ナイトモードの、ガターの笑い声",
+   "license": "CC0"
+  },
+  {
+   "title": "Opening Beer Bottle Cap Opener",
+   "author": "qubodup",
+   "url": "https://freesound.org/people/qubodup/sounds/827555/",
+   "use": "ナイトモードの、瓶の栓を抜く音",
+   "license": "CC0"
+  },
+  {
+   "title": "Cheers Beers - Bottle hits",
+   "author": "Vrymaa",
+   "url": "https://freesound.org/people/Vrymaa/sounds/805464/",
+   "use": "ナイトモードの、瓶で乾杯する音",
+   "license": "CC0"
+  },
+  {
+   "title": "High Five_01.mp3",
+   "author": "121053699",
+   "url": "https://freesound.org/people/121053699/sounds/467997/",
+   "use": "ナイトモードの、ハイタッチの音",
+   "license": "CC0"
+  },
+  {
+   "title": "Bowling Ball.wav",
+   "author": "driftworks",
+   "url": "https://freesound.org/people/driftworks/sounds/128969/",
+   "use": "球が転がる音",
+   "license": "CC0"
+  },
+  {
+   "title": "Rolling Ball Loop",
+   "author": "SquirmTheVerm",
+   "url": "https://freesound.org/people/SquirmTheVerm/sounds/260778/",
+   "use": "球が転がる音",
+   "license": "CC0"
+  },
+  {
+   "title": "Bowling Ball Hits Pins, Once",
+   "author": "CHallSmith",
+   "url": "https://freesound.org/people/CHallSmith/sounds/870830/",
+   "use": "球をレーンに置く音、球がピンに当たる音の出だし、ストライクの崩れ",
+   "license": "CC0"
+  },
+  {
+   "title": "Single bowling pin knock.mp3",
+   "author": "Rvgerxini",
+   "url": "https://freesound.org/people/Rvgerxini/sounds/499788/",
+   "use": "ピンに当たる音、ピン同士が当たる音の主役(ピンの胴が鳴る「コン」)",
+   "license": "CC0"
+  },
+  {
+   "title": "bowling ball strike",
+   "author": "mrrockcandy",
+   "url": "https://freesound.org/people/mrrockcandy/sounds/792203/",
+   "use": "球をレーンに置く音",
+   "license": "CC0"
+  },
+  {
+   "title": "Bowling room machine with pins falling, bowling ball and machine",
+   "author": "felix.blume",
+   "url": "https://freesound.org/people/felix.blume/sounds/684422/",
+   "use": "ピンに当たる音の出だし、ストライクの崩れ、ピンが床や奥に倒れる音、ピンを片づける機械の音",
+   "license": "CC0"
+  },
+  {
+   "title": "Bowling Alley Ambience 01b.wav",
+   "author": "dagray",
+   "url": "https://freesound.org/s/667757/",
+   "use": "場内のざわめき",
+   "license": "CC0"
+  },
+  {
+   "title": "applause cheer ext medium parents family high school swim competition",
+   "author": "kyles",
+   "url": "https://freesound.org/people/kyles/sounds/450392/",
+   "use": "拍手",
+   "license": "CC0"
+  },
+  {
+   "title": "Small crowd reactions",
+   "author": "IENBA",
+   "url": "https://freesound.org/people/IENBA/sounds/488472/",
+   "use": "惜しいときの声",
+   "license": "CC0"
+  },
+  {
+   "title": "Wood Floor Rubber Shoe Footstep 1_7",
+   "author": "Joao_Janz",
+   "url": "https://freesound.org/people/Joao_Janz/sounds/503909/",
+   "use": "助走の1歩目",
+   "license": "CC0"
+  },
+  {
+   "title": "Wood Floor Rubber Shoe Footstep 1_6",
+   "author": "Joao_Janz",
+   "url": "https://freesound.org/people/Joao_Janz/sounds/503908/",
+   "use": "助走の2歩目",
+   "license": "CC0"
+  },
+  {
+   "title": "Wood Floor Rubber Shoe Footstep 1_10",
+   "author": "Joao_Janz",
+   "url": "https://freesound.org/people/Joao_Janz/sounds/503910/",
+   "use": "助走の3歩目",
+   "license": "CC0"
+  }
+ ],
+ "other": [
+  {
+   "title": "Neon Night Arcade",
+   "author": "MARUTI × Suno",
+   "url": "https://suno.com/",
+   "use": "ナイトモードの曲",
+   "license": "Suno Proで制作"
+  },
+  {
+   "title": "White Maple Veneer",
+   "author": "Jenelle van Heerden / Poly Haven",
+   "url": "https://polyhaven.com/a/white_maple_veneer",
+   "use": "レーンの木目",
+   "license": "CC0"
+  },
+  {
+   "title": "MakeHuman base mesh, rig, clothes",
+   "author": "MakeHuman Community、culturalibre（髪）",
+   "url": "https://github.com/makehumancommunity/makehuman",
+   "use": "投げる人の体、髪、靴の元の形",
+   "license": "CC0"
+  },
+  {
+   "title": "Three.js",
+   "author": "three.js authors",
+   "url": "https://threejs.org/",
+   "use": "画面を描くしくみ",
+   "license": "MIT"
+  }
+ ]
+}

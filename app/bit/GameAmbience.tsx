@@ -103,6 +103,13 @@ const scenes: Record<string, ReactNode> = {
       <circle className={styles.ball} stroke="" cx="34" cy="50" r="6" />
     </svg>
   ),
+  bowling: (
+    <svg viewBox="0 0 100 100" aria-hidden="true">
+      <path stroke="" d="M66 8c6 0 9.500 4.500 9.500 10.500 0 7.500-4 10.500-4 17.500 0 7.500 8.500 14.500 8.500 26.500 0 8-3 14.500-6 19.500H58c-3-5-6-11.500-6-19.500C52 50.500 60.500 43.500 60.500 36c0-7-4-10-4-17.500C56.500 12.500 60 8 66 8z" />
+      <path stroke="" d="M59.500 28h13M60.500 34h11" />
+      <circle className={styles.ball} stroke="" cx="27" cy="68" r="14" />
+    </svg>
+  ),
   neonbreak: (
     <svg viewBox="0 0 100 100" aria-hidden="true">
       <rect stroke="" x="12" y="30" width="76" height="40" rx="6" />

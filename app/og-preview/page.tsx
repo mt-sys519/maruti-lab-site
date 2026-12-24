@@ -60,6 +60,12 @@ const copy: Record<string, Card> = {
     // The real table, rendered by the game itself with the GPU on.
     art: "/bit/billiards/table.webp",
   },
+  bowling: {
+    lead: "リアル志向のボウリング。",
+    sub: "指でなぞって投げて、カーブもかけられます。",
+    // The real lane a moment after the ball meets the pins, rendered by the game itself.
+    art: "/bit/bowling/lane.webp",
+  },
   neonbreak: {
     lead: "ネオンの台のナインボール。",
     sub: "台につくのは、三人のオペレーター。",
