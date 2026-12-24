@@ -13,7 +13,7 @@ import { symbol } from './score.js';
 import { sign, fits } from './neon.js';
 
 // 並び順がそのまま番号になる。足す時は、必ず最後に足す(前のリンクが読めなくなるため)
-const KB = Object.keys(BALLS), KO = Object.keys(PATTERN), VER = 1, SEED = 7, KN = 6, LN = 12, S = ['x', 'z', 'dir', 'v', 'rpm', 'axis', 'h', 'W'];
+const KB = ['ure0', 'solid', 'hyb', 'pearl', 'core', 'spare', 'ure'], KO = Object.keys(PATTERN), VER = 1, SEED = 7, KN = 6, LN = 12, S = ['x', 'z', 'dir', 'v', 'rpm', 'axis', 'h', 'W'];
 const lerp = (a, b, t) => a + (b - a) * t, clamp = (v, a, b) => v < a ? a : v > b ? b : v, spots = hd => hd ? F100.spots : PIN_SPOTS;
 
 // ── 文字列 ──
