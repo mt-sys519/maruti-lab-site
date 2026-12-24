@@ -26,6 +26,7 @@
   <div id="menu" hidden>
     <button id="cont" hidden>続きから</button><button id="soloB">シングル</button>
     <div class="row two"><button id="tourB">大会</button><button id="h100B">100ピン</button><button id="prac">練習<small>1ゲームだけ投げる</small></button><button id="chalB">チャレンジ</button></div>
+    <div class="row net"><button id="netB">オンライン対戦<small>友だちと1対1</small></button></div>
     <div class="ft"><div class="seg" role="radiogroup" aria-label="場内の光" id="look"></div><button id="setB">設定</button></div>
     <p id="best"></p></div></div></div>
 <div id="solo" class="pane" role="dialog" aria-label="シングル" hidden><div class="in"><div class="hd"><b>シングル</b><button class="x">閉じる</button></div>
@@ -38,6 +39,13 @@
   <h3>難しさ</h3><div class="row" role="radiogroup" aria-label="難しさ" id="lv"></div><p id="lvT"></p>
   <h3>音と振動</h3><div class="row"><button id="snd" aria-pressed="true">音 あり</button><button id="bgm" aria-pressed="true" aria-label="ナイトモードの曲">曲 あり</button><button id="vib" aria-pressed="true">振動 あり</button></div>
   <details><summary>使っている素材</summary><div id="cred"></div></details></div></div>
+<div id="netP" class="pane" role="dialog" aria-label="オンライン対戦" hidden><div class="in"><div class="hd"><b>オンライン対戦</b><button class="x">閉じる</button></div>
+  <p id="netT" class="big" aria-live="polite" hidden></p>
+  <form id="netF"><label for="netNm">相手に見える名前</label><input id="netNm" type="text" maxlength="24" placeholder="12文字まで" autocomplete="nickname" enterkeyhint="done"><button class="go" id="netGo">友だちを招待する</button></form>
+  <div id="netS" hidden><button class="go" id="netSend">リンクを送る</button><button id="netCopy">リンクをコピー</button></div>
+  <button id="netBack" hidden>前の対戦に戻る</button><p id="netN" aria-live="polite"></p><button id="netX" class="tx" hidden>やめる</button>
+  <p id="netH">リンクを送って、相手が開くと始まります。1フレームずつ交互に投げて、10フレームで点を比べます。レーンは2人で同じ1本を使います。</p><p id="netV"></p></div></div>
+<div id="quitP" class="pane" role="dialog" aria-label="対戦をやめる" hidden><div class="in"><div class="hd"><b>対戦をやめますか</b></div><p>やめると、この対戦は終わります。相手の画面にも、退出したことが出ます。</p><button id="quitX" class="go">続ける</button><button id="quitGo">対戦をやめる</button></div></div>
 <div id="end" hidden><div class="in"><h2 id="endT"></h2><strong id="endS"></strong><div id="endSheet"></div><div id="endG"></div><p id="endN"></p><button class="go" id="again">もう1ゲーム</button><button id="endShr" hidden>シェア</button><button id="toMenu">メニューへ</button></div></div>
 <div id="gift" hidden><div id="giftL" role="img" aria-label="BOWLING"></div><div class="in"><h2 id="giftT"></h2><p id="giftS"></p><button id="giftMe" hidden>自分も投げる</button><button class="go" id="giftGo">見る</button></div></div>
 <div id="share" hidden role="dialog" aria-label="シェア"><div class="in"><div class="pic"><img id="shPic" alt="" hidden><p id="shMk"></p></div><button class="go" id="shGo">画像とリンクを送る</button><div class="row two"><button id="shLink">リンクをコピー</button><button id="shSave">画像を保存</button></div><p id="shNote" aria-live="polite"></p><button id="shX" class="tx">閉じる</button></div></div>

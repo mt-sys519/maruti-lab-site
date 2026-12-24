@@ -20,7 +20,8 @@ declare global {
 // prototype as BOWLING' was: three.js, its own physics, its recordings. It owns
 // the whole of its window, so it sits in an iframe rather than being remounted into
 // React. A shared throw is this page's address with ?s= (the frame looks at its
-// parent's address, and makes its links from it). web-share and clipboard-write are
+// parent's address, and makes its links from it), and an invitation to an online game is
+// the same with ?room=. web-share and clipboard-write are
 // for the frame's own share sheet.
 const PLAY_URL = "/bit/bowling/play/index.html";
 
@@ -47,14 +48,15 @@ export function BowlingGame() {
   // On a phone the page's title leaves the bottom of the lane below the first screen,
   // and a drag on the lane throws rather than scrolls. So the page moves the least it
   // must to show the whole lane when a game begins ("ml-stage", from the play page) and
-  // when someone arrives with a shared throw, whose button is at the lane's foot.
+  // when someone arrives with a shared throw or an invitation, whose button is at the lane's foot.
   useEffect(() => {
     const show = (behavior: ScrollBehavior) => stageRef.current?.scrollIntoView({ block: "nearest", behavior });
     const onMessage = (e: MessageEvent) => {
       if (e.origin === location.origin && e.data === "ml-stage") show("smooth");
     };
     window.addEventListener("message", onMessage);
-    if (new URLSearchParams(location.search).has("s")) show("auto");
+    const query = new URLSearchParams(location.search);
+    if (query.has("s") || query.has("room")) show("auto");
     return () => window.removeEventListener("message", onMessage);
   }, []);
 

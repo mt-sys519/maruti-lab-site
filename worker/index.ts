@@ -42,7 +42,9 @@ const worker = {
 
     const response = await handler.fetch(request, env, ctx);
     if (url.pathname === "/bit/airhockey") return withResultCard(response, url.searchParams.get("r"));
-    if (url.pathname === "/bit/bowling") return withThrowCard(response, url.searchParams.get("s"));
+    if (url.pathname === "/bit/bowling") {
+      return withRoomCard(withThrowCard(response, url.searchParams.get("s")), url.searchParams.get("room"));
+    }
     return response;
   },
 };
@@ -77,6 +79,15 @@ function withThrowCard(response: Response, code: string | null): Response {
   return withCard(response, card, "/og/bit/bowling-square.png", {
     title: "一投が届きました｜BOWLING",
     description: "リンクを開くと、届いた一投が見られます。そのまま自分でも投げられます。無料、登録不要。",
+  });
+}
+
+// BOWLING's invitations (/bit/bowling?room=<the room>), sent to a friend to play against.
+function withRoomCard(response: Response, room: string | null): Response {
+  if (!room || !/^[A-Z0-9]{8}$/.test(room)) return response;
+  return withCard(response, "https://marutilab.com/og/bit/bowling/room.jpg", "/og/bit/bowling-square.png", {
+    title: "対戦の招待が届きました｜BOWLING",
+    description: "リンクを開いて名前を入れると、1対1の対戦が始まります。無料、登録不要。",
   });
 }
 

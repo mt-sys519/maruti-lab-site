@@ -1,0 +1,22 @@
+// オンライン対戦の通信。部屋(room/room.js)とつなぎ、切れたら同じ部屋へ入り直す。対戦の進み方は main.js の「オンライン対戦」
+const HERE = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+const ASK = () => { try { return top.location.search; } catch { return location.search; } };
+export const SERVER = (HERE && new URLSearchParams(ASK()).get('ws')) || 'wss://bowling-room.mt-kiryu.workers.dev';   // ?ws= は手元で確かめる時だけ
+// 部屋の名前。読み違えやすい字(0とO、1とI)は使わない
+export const newCode = () => { const A = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; return [...crypto.getRandomValues(new Uint8Array(8))].map(v => A[v & 31]).join(''); }, isCode = c => /^[A-Z0-9]{8}$/.test(c || '');
+export class Link {
+  // hello: つながるたびに最初に送る物を返す。on: 届いた物を受け取る({ t: 'down' } は、切れて、つなぎ直している)
+  constructor(code, hello, on) { Object.assign(this, { code, hello, on, ws: null, dead: false, n: 0, heard: 0 }); this.wake = () => { if (!document.hidden) this.check(); }; document.addEventListener('visibilitychange', this.wake); addEventListener('online', this.wake); addEventListener('pageshow', this.wake); this.beat = setInterval(() => this.check(), 25000); this.open(); }
+  open() {
+    clearTimeout(this.rt); if (this.dead || this.ws) return; let ws; try { ws = this.ws = new WebSocket(`${SERVER}/room/${this.code}`); } catch { this.ws = null; return this.retry(); }
+    const late = setTimeout(() => { if (ws.readyState === 0) this.lost(ws); }, 8000);
+    ws.onopen = () => { clearTimeout(late); if (this.ws !== ws) return; this.heard = Date.now(); ws.send(JSON.stringify(this.hello())); };
+    ws.onmessage = e => { if (this.ws !== ws) return; this.heard = Date.now(); this.n = 0; if (e.data === 'pong') return; let m; try { m = JSON.parse(e.data); } catch { return; } this.on(m); };
+    ws.onerror = () => { }; ws.onclose = e => { clearTimeout(late); if (this.ws !== ws) return; if (e.code === 4002) { this.close(); this.on({ t: 'moved' }); } else this.lost(ws); }; }
+  lost(ws) { if (this.ws !== ws || this.dead) return; this.ws = null; try { ws.close(); } catch { } this.on({ t: 'down' }); this.retry(); }
+  retry() { clearTimeout(this.rt); if (!this.dead) this.rt = setTimeout(() => this.open(), Math.min(8000, 400 * 2 ** this.n++)); }
+  // 生きているかを確かめる。画面を閉じていた間に切れていても、知らせが来ないことがある
+  check() { if (this.dead) return; const ws = this.ws; if (!ws) { this.n = 0; return this.open(); } if (ws.readyState > 1) return this.lost(ws); if (ws.readyState < 1) return; const t = Date.now(); try { ws.send('ping'); } catch { return this.lost(ws); } setTimeout(() => { if (this.ws === ws && this.heard < t && !document.hidden) this.lost(ws); }, 5000); }
+  send(o) { if (this.ws?.readyState !== 1) return false; this.ws.send(JSON.stringify(o)); return true; }
+  close(bye) { if (this.dead) return; if (bye) this.send({ t: 'bye' }); this.dead = true; clearTimeout(this.rt); clearInterval(this.beat); document.removeEventListener('visibilitychange', this.wake); removeEventListener('online', this.wake); removeEventListener('pageshow', this.wake); const ws = this.ws; this.ws = null; try { ws?.close(1000); } catch { } }
+}

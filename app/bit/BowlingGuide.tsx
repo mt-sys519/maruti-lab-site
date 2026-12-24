@@ -2,7 +2,7 @@ import { BitGuide } from "./BitGuide";
 
 // BOWLING's longer read: what decides the ball, how to take a strike and a spare, what the
 // oil and the balls change, the opponents, and what a shared throw is - each as this game
-// does it (prototypes/bowling/page: stroke.js, lane.js, solo.js, tour.js, share.js).
+// does it (prototypes/bowling/page: stroke.js, lane.js, solo.js, tour.js, share.js, net.js).
 export function BowlingGuide() {
   return (
     <BitGuide title="ストライクの取り方とレーンの読み方">
@@ -57,6 +57,14 @@ export function BowlingGuide() {
       <h3>遊べるモード</h3>
       <p>
         シングルは、10級の70点からマスターの225点まで、段ごとの合格点に挑みます。合格のほかに課題が2つずつあり、集めると新しい球の色が増えます。大会は、一回戦の久我から決勝の鷹野まで、投げ方の違う4人との勝ち抜きです。どちらも、途中でやめても続きから投げられます。チャレンジでは、離れて残ったピンをねらうスプリットが10問、3投まで。1投目で取れば星が3つ付きます。100ピンは、広いレーンに並んだ100本を倒す1ゲームで、満点は3000点です。
+      </p>
+
+      <h3>オンライン対戦のはじめ方</h3>
+      <p>
+        はじめの画面の「オンライン対戦」で<strong>「友だちを招待する」</strong>を押すと、招待のリンクができます。相手がリンクを開いて名前を入れると始まります。1フレームずつ交互に投げて、10フレームの点を比べます。相手の投げた球は、自分の画面でも同じ線を通り、同じようにピンが倒れます。
+      </p>
+      <p>
+        レーンは2人で同じ1本を使います。難しさを「やさしい」にしていても、対戦ではオイルが減ります。途中で通信が切れたときは、開き直せば続きから投げられます。
       </p>
 
       <h3>ナイトモード</h3>
