@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { notFound, permanentRedirect } from "next/navigation";
 import { formatDate, lastChanged, movedTo, postBySlug, relatedPosts } from "../posts";
 import { SiteHeader } from "../../SiteHeader";
+import { NoteIcons } from "../NoteIcons";
 import { NoteWork } from "../NoteWork";
 import "../../bit/retro/retro.css";
 import { PrAds } from "../../PrAds";
@@ -11,10 +12,11 @@ type Props = { params: Promise<{ slug: string }> };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const post = postBySlug((await params).slug);
-  if (!post) return { title: "記事が見つかりません" };
+  if (!post) return { title: "記事が見つかりません", icons: null };
   return {
     title: post.title,
     description: post.description,
+    icons: null, // written by NoteIcons
     alternates: { canonical: `https://marutilab.com/blog/${post.slug}` },
     openGraph: {
       type: "article",
@@ -58,6 +60,7 @@ export default async function BlogPost({ params }: Props) {
   };
   return (
     <main className="legalPage notePage">
+      <NoteIcons />
       <SiteHeader />
       <div className="noteSheet">
       <article className="postDocument">
