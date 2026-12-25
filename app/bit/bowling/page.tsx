@@ -9,6 +9,7 @@ import { BitSeriesNav } from "../BitSeriesNav";
 import { BowlingGame } from "../BowlingGame";
 import { BowlingGuide } from "../BowlingGuide";
 import { BowlingMain, LangSwitch, T } from "./BowlingLang";
+import { KindleLine } from "./KindleLine";
 import "../bowling.css";
 import { WorkNotes } from "../../blog/NoteWork";
 import { PrAds } from "../../PrAds";
@@ -70,6 +71,7 @@ export default function BowlingPage() {
       </section>
 
       <BowlingGame />
+      <KindleLine />
 
       <BitHowToPlay
         heading={<T ja="遊び方" en="How to play" />}

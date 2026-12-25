@@ -31,6 +31,14 @@
 .bwFullscreen svg,.bwExitFullscreen svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 .bwFullscreen:hover,.bwFullscreen[aria-pressed="true"]{color:#fff;border-color:rgba(255,255,255,.5)}
 
+/* One line of advertising under the lane, quieter than the buttons and a finger tall. */
+.bwAd{width:min(1120px,calc(100% - 40px));margin:0 auto clamp(24px,3vw,40px)}
+.bwAd a{display:flex;align-items:center;justify-content:center;gap:12px;min-height:48px;padding:8px 14px;border-top:1px solid rgba(255,255,255,.14);border-bottom:1px solid rgba(255,255,255,.14);color:rgba(255,255,255,.86);font-size:14px;line-height:1.55;text-decoration:none}
+.bwAd a:hover,.bwAd a:focus-visible{color:#fff;border-color:rgba(255,255,255,.4);outline:none}
+.bwAdMark{flex:none;padding:1px 6px;border:1px solid rgba(255,255,255,.4);border-radius:3px;font-size:11px;letter-spacing:.08em;line-height:1.4}
+.bwAdText>*{display:inline-block}.bwAdText small{margin-left:8px;font-size:12px;color:rgba(255,255,255,.62)}
+@media (max-width:640px){.bwAd a{gap:8px;padding:8px 0;font-size:13px}.bwAdText small{display:block;margin-left:0}}
+
 /* The page's last line: the same round outline as the buttons under the lane, a finger tall. */
 .bwCoffee{margin:0 20px clamp(32px,4vw,56px);text-align:center}
 .bwCoffee a{display:inline-flex;align-items:center;gap:9px;min-height:44px;padding:0 22px 0 18px;border:1px solid rgba(255,255,255,.22);border-radius:999px;color:#c9c6bd;font:700 13px/1 "Yu Gothic UI",sans-serif;letter-spacing:.04em;text-decoration:none}
