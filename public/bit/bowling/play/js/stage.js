@@ -4,6 +4,7 @@ import * as T3 from '../vendor/three.js';
 import { makeFigure, LK } from './figure.js';
 import { F100, KZ } from './hundred.js';
 import { LANE_HW, HEAD_Z, PIT_Z, KICK_X, BALL_R, BOARD, PIN_H, PIN_CG, PIN_SPOTS, ROW, GAP, pinRadius } from './spec.js';
+import { ja } from './i18n.js';
 const b64 = (s, A) => { const b = atob(s), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return new A(u.buffer); };
 const GRD = `uniform float nG;vec3 grade(vec3 c){float l=dot(c,vec3(.2126,.7152,.0722));return mix(c,(l*vec3(.44,.50,1.10)*.80+c*vec3(.42,.30,.50))*1.2,nG);}`;  // ナイトの場内(光っていない物)だけを、青紫へ寄せる
 // ナイトの光の色。5色をなめらかに回る。neon(奥行き, 球の光を受けるか): 拍で脈打つ地の光 + 球と走る光 + 当たりから手前へ広がる波
@@ -21,10 +22,10 @@ T3.ShaderChunk.tonemapping_pars_fragment = T3.ShaderChunk.tonemapping_pars_fragm
 // ── モードごとの光。k=人を追う灯り、r=反対側の縁の光。向きの角度は半分の角 ──
 const cn = (deg, b) => { const c = Math.cos(deg * Math.PI / 180); return [c, c + (1 - c) * b, 0, 0]; }, W2 = w => w / (4 * Math.PI * Math.PI);
 export const MODES = {
-  day: { name: '通常', file: 'd', expo: 1.5, k: { p: [-2.4, 3.3, -2.2], h: .9, c: cn(17, 1), e: W2(760), col: [1, .90, .76] }, r: { p: [2.6, 3.3, 3.8], h: 1.0, c: cn(16, 1), e: W2(260), col: [1, .94, .86] },
+  day: { name: ja('通常'), file: 'd', expo: 1.5, k: { p: [-2.4, 3.3, -2.2], h: .9, c: cn(17, 1), e: W2(760), col: [1, .90, .76] }, r: { p: [2.6, 3.3, 3.8], h: 1.0, c: cn(16, 1), e: W2(260), col: [1, .94, .86] },
     fig: { amb: [.34, .62, .05, .42], tint: [1.42, 1.34, 1.20], expo: 1.5 }, lamp: [13, 10.9, 8.6], lampR: [1.25, 1.05, .82], led: [.004, .004, .005], led2: [1.2, 1.0, .72], cove: [16, 11.5, 6.7], mural: 1.5, wall: [.21, .19, .17], nb: 1,
     hemi: [0xfff4e8, 0x5a4330, .6], key: 1.25, keyC: 0xffffff, pl: 26, plC: 0xffd9ae, pin: .62, ball: 1.0, mark: [0, 0, 0], tube: [2.6, 2.5, 2.3], pinG: [0, 0, 0], pinC: .86 },
-  night: { name: 'ナイト', file: 'n', expo: 1.55, k: { p: [-3.6, 3.35, 4.6], h: .5, c: cn(13, .55), e: W2(760), col: [.52, .66, 1] }, r: { p: [3.0, 3.3, -1.6], h: 1.1, c: cn(15, 1), e: W2(190), col: [.50, .30, 1] },
+  night: { name: ja('ナイト'), file: 'n', expo: 1.55, k: { p: [-3.6, 3.35, 4.6], h: .5, c: cn(13, .55), e: W2(760), col: [.52, .66, 1] }, r: { p: [3.0, 3.3, -1.6], h: 1.1, c: cn(15, 1), e: W2(190), col: [.50, .30, 1] },
     fig: { amb: [.30, .80, .07, .20], tint: [1, 1, 1], expo: 1.55 }, lamp: [0, 0, 0], lampR: [0, 0, 0], led: [1.0, .55, 5.5], led2: [4.6, .8, 7], cove: [2.0, .5, 6], lane: 1.35, gw: 5, mural: .4, wall: [.035, .035, .045], nb: .5,
     hemi: [0x5b52ff, 0x120a30, .45], key: .45, keyC: 0x8f86ff, pl: 7, plC: 0x7a5cff, pin: .7, ball: .55, mark: [.10, .95, .50], tube: [1.6, .7, 6], pinG: [.10, .22, .80], pinC: .42 },
 };

@@ -7,13 +7,14 @@ type ShareButtonProps = {
   title: string;
   text: string;
   url: string;
+  copiedText?: string;
 };
 
 // The X-specific composer (XShareButton) always opens the same app. This one
 // hands off to the OS share sheet via the Web Share API, so the viewer can
 // pick LINE, Messages, another app, or just copy the link - whatever they'd
 // actually use isn't necessarily X.
-export function ShareButton({ title, text, url }: ShareButtonProps) {
+export function ShareButton({ title, text, url, copiedText = "コピーしました" }: ShareButtonProps) {
   const [copied, setCopied] = useState(false);
 
   async function share() {
@@ -37,7 +38,7 @@ export function ShareButton({ title, text, url }: ShareButtonProps) {
 
   return (
     <button className={styles.button} type="button" onClick={() => void share()}>
-      {copied ? "コピーしました" : "SHARE"}
+      {copied ? copiedText : "SHARE"}
     </button>
   );
 }

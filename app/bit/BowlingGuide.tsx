@@ -1,9 +1,16 @@
+"use client";
+
 import { BitGuide } from "./BitGuide";
+import { useBowlingLang } from "./bowling/BowlingLang";
 
 // BOWLING's longer read: what decides the ball, how to take a strike and a spare, what the
 // oil and the balls change, the opponents, and what a shared throw is - each as this game
 // does it (prototypes/bowling/page: stroke.js, lane.js, solo.js, tour.js, share.js, net.js).
 export function BowlingGuide() {
+  return useBowlingLang().lang === "en" ? <GuideEn /> : <GuideJa />;
+}
+
+function GuideJa() {
   return (
     <BitGuide title="ストライクの取り方とレーンの読み方">
       <h3>ストライクのねらい目</h3>
@@ -75,6 +82,83 @@ export function BowlingGuide() {
       <h3>投げた一投の送り方</h3>
       <p>
         投げ終わったあとの<strong>「シェア」</strong>を押すと、ピンが弾けた瞬間の画像と、その一投のリンクができます。リンクを開いた相手の画面では、同じ球が同じ線を通って、同じようにピンが倒れます。相手はアプリも登録もいりません。見終わったら、そのまま相手も投げられます。
+      </p>
+    </BitGuide>
+  );
+}
+
+function GuideEn() {
+  return (
+    <BitGuide title="How to strike, and how to read the lane">
+      <h3>Where to aim for a strike</h3>
+      <p>
+        Hit the head pin square on and the pins at both ends tend to stay up. Aim for <strong>the gap between the head pin and the one next to it</strong>. Swing the ball out and bring it in at an angle, and it drives through to the back pins better than a straight one. Start by drawing the same line from the same spot until you hit the same place every time.
+      </p>
+      <p>
+        After a throw, the line you drew and the path of the ball stay on the lane. If you missed to the right, move your release or your line a little to the left. Change one of the two at a time.
+      </p>
+
+      <h3>Left-handed</h3>
+      <p>
+        Under Settings on the title screen you can pick <strong>Right-handed or Left-handed</strong>. Left-handed mirrors the bowler and the guide line. The hook and the way the pins fall are the same.
+      </p>
+
+      <h3>Picking up spares</h3>
+      <p>
+        For the second ball you can switch to the <strong>Spare ball</strong> at the bottom of the screen. It hardly hooks, so you can throw straight at what is left. With two or more pins standing, hit the front one on the side away from the pin you want, and it knocks its neighbor down.
+      </p>
+
+      <h3>Oil patterns</h3>
+      <table>
+        <tbody>
+          <tr>
+            <th>House</th>
+            <td>Heavy in the middle, light outside. A ball sent too wide comes back, so it is the easiest to bowl on</td>
+          </tr>
+          <tr>
+            <th>Short</th>
+            <td>A short coat of oil. The same line hooks more</td>
+          </tr>
+          <tr>
+            <th>Long</th>
+            <td>A long coat of oil. The ball skids deep and hooks less</td>
+          </tr>
+          <tr>
+            <th>Flat</th>
+            <td>The same oil all the way across. A miss does not come back</td>
+          </tr>
+        </tbody>
+      </table>
+      <p>
+        The oil wears a little with every ball. When a line that was striking suddenly hooks too much, move where you stand a little. On Easy, the oil never wears.
+      </p>
+
+      <h3>Balls and weights</h3>
+      <p>
+        Tap the ball at the bottom of the screen to choose its type, weight, power and color. <strong>Not sure? Take the Hybrid</strong>. Solid starts to hook early, Pearl turns sharply at the end, Urethane is easy to read, and Heavy Roll hooks even on heavy oil.
+      </p>
+
+      <h3>Modes</h3>
+      <p>
+        Single has a score to pass for each rank, from 70 at Kyu 10 to 225 at Master. Each rank also has two goals, and the medals you collect unlock new ball colors. Tournament is a knockout against four bowlers with different styles, from Kuga in round 1 to Takano in the final. You can leave either one and pick it up later. Challenge has 10 splits to clear within three balls, with three stars for doing it on the first. 100 Pins is one game against 100 pins on a wide lane, where a perfect score is 3000.
+      </p>
+
+      <h3>Playing a friend online</h3>
+      <p>
+        Choose Online match on the title screen and press <strong>Invite a friend</strong> to make a link. The match starts when your friend opens it and enters a name. You take turns, a frame each, and compare scores after 10 frames. Your friend&apos;s ball takes the same line on your screen, and the pins fall the same way.
+      </p>
+      <p>
+        You both bowl on the same lane. The oil wears in a match even if you play on Easy. If the connection drops, open the page again and carry on from there.
+      </p>
+
+      <h3>Night mode</h3>
+      <p>
+        Switch between Day and <strong>Night</strong> on the title screen. At night the lights go down, the ball and pins glow, and music plays in the hall. The lettering and the cheers get bigger as you string strikes together. The ball and the pins behave the same as by day, so your usual line still works.
+      </p>
+
+      <h3>Sending a throw</h3>
+      <p>
+        Press <strong>Share</strong> after a throw to make a picture of the moment the pins scatter and a link to that throw. Whoever opens the link sees the same ball take the same line and the pins fall the same way. They need no app and no account, and can bowl right after watching.
       </p>
     </BitGuide>
   );

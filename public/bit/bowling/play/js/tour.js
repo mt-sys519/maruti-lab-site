@@ -3,13 +3,14 @@ import { gear } from './lane.js';
 import { make, PACE } from './stroke.js';
 import { reach, solveAim, POCKET } from './aim.js';
 import { PIN_SPOTS, HEAD_Z, IN, BOARD, LANE_HW, xOfBoard } from './spec.js';
+import { ja } from './i18n.js';
 // W: ふくらみ(度)、x: 投げ出す所(m)、sd: 向きのばらつき(度)、sw: ふくらみのばらつき(割合)、sv: 速さのばらつき(割合)、read: オイルの減りを読む力(1で完全)
 // slip: 3周目から、一投目と残りピンで力む割合。勝つたびにばらつきが縮むぶん、力みを増やす。これがないと、6周目には一度もミスをしなくなる
 export const TOUR = [
-  { key: 'house', title: '一回戦', who: '久我', style: '素直な球筋。崩れるのも早い', W: 14, late: .5, x: .10, v: 7.0, ball: 'solid', sd: .85, sw: .22, sv: .032, read: .3 },
-  { key: 'short', title: '二回戦', who: '白石', style: '速い球で外から攻める', W: 18, late: .55, x: .24, v: 8.6, ball: 'pearl', sd: .66, sw: .18, sv: .028, read: .5 },
-  { key: 'long', title: '準決勝', who: '真壁', style: '回転が強く、奥で大きく曲げる', W: 40, late: .62, x: -.04, v: 8.2, ball: 'hyb', sd: .50, sw: .12, sv: .023, read: .72 },
-  { key: 'flat', title: '決勝', who: '鷹野', style: '一投ごとに線を変えてくる', W: 28, late: .55, x: .04, v: 8.0, ball: 'solid', sd: .30, sw: .065, sv: .014, read: 1, swap: 'pearl', slip: [.24, .80] },
+  { key: 'house', title: ja('一回戦'), who: ja('久我'), style: ja('素直な球筋。崩れるのも早い'), W: 14, late: .5, x: .10, v: 7.0, ball: 'solid', sd: .85, sw: .22, sv: .032, read: .3 },
+  { key: 'short', title: ja('二回戦'), who: ja('白石'), style: ja('速い球で外から攻める'), W: 18, late: .55, x: .24, v: 8.6, ball: 'pearl', sd: .66, sw: .18, sv: .028, read: .5 },
+  { key: 'long', title: ja('準決勝'), who: ja('真壁'), style: ja('回転が強く、奥で大きく曲げる'), W: 40, late: .62, x: -.04, v: 8.2, ball: 'hyb', sd: .50, sw: .12, sv: .023, read: .72 },
+  { key: 'flat', title: ja('決勝'), who: ja('鷹野'), style: ja('一投ごとに線を変えてくる'), W: 28, late: .55, x: .04, v: 8.0, ball: 'solid', sd: .30, sw: .065, sv: .014, read: 1, swap: 'pearl', slip: [.24, .80] },
 ];
 // 残りピンのどこへ当てるか: 一番手前のピンを、後ろのピンがある側と反対へ少し外して当てる
 export function spareAim(rack) {

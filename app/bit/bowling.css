@@ -9,6 +9,14 @@
 .bitPageBowling .bitHowToPlaySub,.bitPageBowling .bitNotesLead,.bitPageBowling .bitNotesCard p,.bitPageBowling .bitHowToPlayNote{color:#aeb1c2}
 .bitPageBowling .bitIntro h1{font-size:clamp(28px,2.7vw,38px)}
 .bitIntro h1 .bwLogo{width:.95em;height:.95em}
+/* JP / EN, at the end of the serial line; each half a finger wide to the touch, small to the eye */
+.bwLang{display:inline-flex;margin-left:14px;border:1px solid rgba(255,255,255,.22);border-radius:999px;vertical-align:middle}
+.bwLang button{position:relative;padding:6px 11px;border:0;border-radius:999px;background:transparent;color:#aeb1c2;font:700 11px/1 "Yu Gothic UI",sans-serif;letter-spacing:.06em;cursor:pointer}
+.bwLang button::after{content:"";position:absolute;inset:-11px 0}
+.bwLang button[aria-pressed="true"]{background:rgba(255,255,255,.9);color:#0b0d1a}
+.bwLang button:focus-visible{outline:2px solid #fff;outline-offset:2px}
+@media(min-width:701px){.bwLang{display:flex;width:max-content;margin:12px 0 0}}
+@media(max-width:350px){.bwLang{margin-left:8px}.bwLang button{padding-inline:8px}}
 
 /* The lane fills the panel edge to edge with no frame round it, as BILLIARDS' table does. */
 .bwPanel{width:min(1120px,calc(100% - 40px));margin:clamp(20px,3vw,40px) auto}

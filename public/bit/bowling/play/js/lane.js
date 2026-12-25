@@ -1,5 +1,6 @@
 // レーンの上の球の運動。オイルの薄い膜→乾いた板で摩擦が変わり、滑り→フック→転がりと移る。
 import { KICK_X, PIT_Y, CUSHION_Z, LANE_HW, GUTTER_W, HEAD_Z, PIT_Z, BALL_R, BALL_M, BOARD, IN, boardOf } from './spec.js';
+import { ja } from './i18n.js';
 // 回転半径(m)。小さい球ほど回り出しが早く、大きい球ほど遅い(公式規格の2.46〜2.80インチの中で変える)
 const RG = .0635;
 export const LOFT = .09;
@@ -9,21 +10,21 @@ export const LOFT = .09;
 const NB = 39, NF = 64, FT = .3048;
 // len: 塗る長さ(フィート)、mid/out: 中央と外側の量、in: 中央の濃い所の端の板、edge: 境目のなだらかさ(板)、buff: 手前の濃さが保たれる割合
 export const PATTERN = {
-  house: { name: 'ハウス', note: '真ん中が濃く、外は薄い。外へ外れても戻ってくる', len: 44, mid: 45, out: 20, in: 9, edge: 5, buff: .5, wear: 1 },
-  short: { name: 'ショート', note: '油が短い。早く乾き、同じ線でも大きく曲がる', len: 36, mid: 42, out: 20, in: 9, edge: 5, buff: .5, wear: .8 },
-  long: { name: 'ロング', note: '油が長い。奥まで滑り、同じ線でも曲がりが小さい', len: 50, mid: 52, out: 26, in: 9, edge: 5, buff: .55, wear: 1.1 },
-  flat: { name: 'フラット', note: '内も外も同じ濃さ。外れたら戻らない', len: 43, mid: 42, out: 40, in: 8, edge: 6, buff: .5, wear: .9 },
+  house: { name: ja('ハウス'), note: ja('真ん中が濃く、外は薄い。外へ外れても戻ってくる'), len: 44, mid: 45, out: 20, in: 9, edge: 5, buff: .5, wear: 1 },
+  short: { name: ja('ショート'), note: ja('油が短い。早く乾き、同じ線でも大きく曲がる'), len: 36, mid: 42, out: 20, in: 9, edge: 5, buff: .5, wear: .8 },
+  long: { name: ja('ロング'), note: ja('油が長い。奥まで滑り、同じ線でも曲がりが小さい'), len: 50, mid: 52, out: 26, in: 9, edge: 5, buff: .55, wear: 1.1 },
+  flat: { name: ja('フラット'), note: ja('内も外も同じ濃さ。外れたら戻らない'), len: 43, mid: 42, out: 40, in: 8, edge: 6, buff: .5, wear: .9 },
 };
 // 球: dry=乾いた板での摩擦(公表値は約.20)、wet=オイルの上での摩擦(約.04)、bite=オイルの上でも食いつく強さ
 export const BALLS = {
-  ure: { name: 'ウレタン', note: '手前から静かに動く。曲がりは小さく、いちばん読みやすい', dry: .06, bite: .95, wet: .028, rg: .0640 },
-  solid: { name: 'ソリッド', note: '早めに食いつき、なだらかに曲がる', dry: .2, bite: .6, wet: .037, rg: .0635 },
-  hyb: { name: 'ハイブリッド', note: 'ソリッドとパールの中間。迷ったらこれ', dry: .22, bite: .45, wet: .03, rg: .0635 },
-  pearl: { name: 'パール', note: '奥まで滑り、最後に鋭く曲がる', dry: .25, bite: .3, wet: .021, rg: .0640 },
-  core: { name: 'ヘビーロール', note: 'オイルの上でも曲がる。濃いレーン向き、乾くと曲がりすぎる', dry: .25, bite: .8, wet: .048, rg: .0628 },
-  spare: { name: 'スペア用', note: 'ほとんど曲がらない。残ったピンを狙う', dry: .045, bite: .5, wet: .022, wear: .4, rg: .0690 },
+  ure: { name: ja('ウレタン'), note: ja('手前から静かに動く。曲がりは小さく、いちばん読みやすい'), dry: .06, bite: .95, wet: .028, rg: .0640 },
+  solid: { name: ja('ソリッド'), note: ja('早めに食いつき、なだらかに曲がる'), dry: .2, bite: .6, wet: .037, rg: .0635 },
+  hyb: { name: ja('ハイブリッド'), note: ja('ソリッドとパールの中間。迷ったらこれ'), dry: .22, bite: .45, wet: .03, rg: .0635 },
+  pearl: { name: ja('パール'), note: ja('奥まで滑り、最後に鋭く曲がる'), dry: .25, bite: .3, wet: .021, rg: .0640 },
+  core: { name: ja('ヘビーロール'), note: ja('オイルの上でも曲がる。濃いレーン向き、乾くと曲がりすぎる'), dry: .25, bite: .8, wet: .048, rg: .0628 },
+  spare: { name: ja('スペア用'), note: ja('ほとんど曲がらない。残ったピンを狙う'), dry: .045, bite: .5, wet: .022, wear: .4, rg: .0690 },
   // 2026-12-24 に公開した時のウレタン。いちばん曲がる球になっていた。その日に送られたリンクを同じ道で見せるためだけに残す(選ぶ欄には出さない)
-  ure0: { name: 'ウレタン', note: '', dry: .135, bite: .95, wet: .058, rg: .0685, old: true },
+  ure0: { name: ja('ウレタン'), note: '', dry: .135, bite: .95, wet: .058, rg: .0685, old: true },
 };
 // 球の重さ。ポンドで選び、計算はkg
 export const WEIGHTS = [8, 10, 12, 14, 15, 16], KG = .45359237;

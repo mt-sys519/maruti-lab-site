@@ -6,6 +6,7 @@
 // カメラが高さ CAM.h、ファウルラインの手前 CAM.d にあるので、床の点は 奥行き = d/(1-q)、横 = u*h/(1-q) になる。
 // 画面でまっすぐな線は、レーンの上でもまっすぐ。画面の上で線を伸ばした先が、そのままピンの所の到着点になる。
 import { HEAD_Z, LANE_HW } from './spec.js';
+import { ja } from './i18n.js';
 export const CAM = { d: 8, h: 1.55 };
 const L = -HEAD_Z, DEG = Math.PI / 180, lerp = (a, b, t) => a + (b - a) * t, sat = (x, k) => k * Math.tanh(x / k);
 export const qOf = z => 1 - CAM.d / (CAM.d - z);              // レーンの奥行き → 画面の高さ
@@ -80,7 +81,7 @@ export function shotOf(r, lb = 15, at = held(r.line), pow = 1) {
   return make({ x: at[0], z: at[1], aim, W: meant(r.turn), late: r.late, v: paceOf(r.speed, lb) * pow, lb, h: lift(r.q) });
 }
 // 投げるパワー。指の速さが決めた球の速さに掛ける。「ふつう」は1なので、投げ心地のページと同じ球になる
-export const POWER = [{ name: '軽く', k: .88 }, { name: 'やや軽く', k: .94 }, { name: 'ふつう', k: 1 }, { name: '強く', k: 1.06 }, { name: '全力', k: 1.12 }];
+export const POWER = [{ name: ja('軽く'), k: .88 }, { name: ja('やや軽く'), k: .94 }, { name: ja('ふつう'), k: 1 }, { name: ja('強く'), k: 1.06 }, { name: ja('全力'), k: 1.12 }];
 // 離す高さ: 低く離せば手前に静かに、奥で離せば先まで飛ばして落とす(0.1〜1.4m)
 export const lift = q => { const d = .1 + 1.3 * Math.max(0, Math.min(1, q / .62)) ** 1.5, t = d / 7.4; return Math.max(0, .5 * 9.81 * t * t - .0005) + .001; };
 // 指の線の上で、球が今いる所 [x, z]。指に遅れてついて来る間も、必ずなぞった線の上にいる

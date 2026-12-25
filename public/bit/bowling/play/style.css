@@ -146,3 +146,6 @@ input{user-select:text;-webkit-user-select:text;touch-action:auto}.in input{widt
 @media (orientation:landscape) and (max-height:520px){#end:has(.foe) #endS{font-size:64px}#endG .foe{width:100%}}
 /* 小さい縦の枠で「続きから」が出ている時は、シングルと横に並べる(下の段まで一目で見えるように) */
 @media (orientation:portrait) and (max-height:600px) and (min-width:351px){#menu:has(>#cont:not([hidden])){display:grid;grid-template-columns:1fr 1fr;gap:0 8px;align-items:stretch}#menu:has(>#cont:not([hidden]))>*{grid-column:1/-1}#menu>#cont:not([hidden]){grid-column:1!important}#menu>#cont:not([hidden])+#soloB{grid-column:2!important}}
+/* 英語の時。大きな知らせの文字は、右の残りピンの欄に重ならない大きさにする */
+html[lang=en] #ban.sm{left:76px;right:76px}html[lang=en] #ban.sm b{font-size:min(34px,8.4vw);letter-spacing:0}html[lang=en] #ban.sm.low{left:0;right:0}
+html[lang=en] #endG .new::after{content:"New"}

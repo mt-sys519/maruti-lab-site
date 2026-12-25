@@ -1,21 +1,22 @@
 import type { ReactNode } from "react";
 
 type BitHowToPlayProps = {
+  heading?: ReactNode;
   aboutLead: ReactNode;
   aboutSub?: ReactNode;
   playLead: ReactNode;
   playSub?: ReactNode;
   rulesLead: ReactNode;
   rulesSub?: ReactNode;
-  chips?: string[];
+  chips?: ReactNode[];
   // a caution under everything, e.g. a game that tires the eyes
   note?: ReactNode;
 };
 
-export function BitHowToPlay({ aboutLead, aboutSub, playLead, playSub, rulesLead, rulesSub, chips, note }: BitHowToPlayProps) {
+export function BitHowToPlay({ heading = "遊び方", aboutLead, aboutSub, playLead, playSub, rulesLead, rulesSub, chips, note }: BitHowToPlayProps) {
   return (
     <section className="bitHowToPlay" aria-labelledby="bit-howtoplay-title">
-      <h2 id="bit-howtoplay-title" className="srOnly">遊び方</h2>
+      <h2 id="bit-howtoplay-title" className="srOnly">{heading}</h2>
       <div className="bitHowToPlayGrid">
         <article className="bitHowToPlayCard">
           <span className="bitHowToPlayNum" aria-hidden="true">01</span>
@@ -47,7 +48,7 @@ export function BitHowToPlay({ aboutLead, aboutSub, playLead, playSub, rulesLead
       </div>
       {chips && chips.length > 0 && (
         <div className="bitHowToPlayChips">
-          {chips.map((chip) => <span key={chip}>{chip}</span>)}
+          {chips.map((chip, i) => <span key={typeof chip === "string" ? chip : i}>{chip}</span>)}
         </div>
       )}
       {note && <p className="bitHowToPlayNote">{note}</p>}

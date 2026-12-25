@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { ShareButton } from "./shared/ShareButton";
 import { XShareButton } from "./shared/XShareButton";
+import { useBowlingLang } from "./bowling/BowlingLang";
 
 declare global {
   // iOS Safari only gained unprefixed element.requestFullscreen() in 16.4; the
@@ -26,6 +27,10 @@ declare global {
 const PLAY_URL = "/bit/bowling/play/index.html";
 
 export function BowlingGame() {
+  const en = useBowlingLang().lang === "en";
+  const pitch = en ? "Realistic 3D bowling. Swipe to throw, and hook the ball if you like." : "リアル志向のボウリング。指でなぞって投げて、カーブもかけられます。";
+  // links sent in English say so, and the card under them is in English (worker/index.ts)
+  const link = `https://marutilab.com/bit/bowling${en ? "?l=en" : ""}`;
   const stageRef = useRef<HTMLDivElement>(null);
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [pseudoFullscreen, setPseudoFullscreen] = useState(false);
@@ -107,7 +112,7 @@ export function BowlingGame() {
         {fullscreenActive && (
           // Fullscreen shows only the stage's own subtree, so the button below
           // it disappears; this one stays inside (its place: bowling.css).
-          <button className="bwExitFullscreen" type="button" onClick={toggleFullscreen} aria-label="全画面表示を終了">
+          <button className="bwExitFullscreen" type="button" onClick={toggleFullscreen} aria-label={en ? "Exit full screen" : "全画面表示を終了"}>
             <svg viewBox="0 0 20 20" aria-hidden="true" focusable="false">
               <path d="M7 2v5H2M13 2v5h5M7 18v-5H2M13 18v-5h5" />
             </svg>
@@ -118,14 +123,14 @@ export function BowlingGame() {
         {/* The page's share, as the older games have it: left of the full
             screen button, in the same round outline (2026-11-18). */}
         <div className="bwShare">
-          <ShareButton title="MarutiBit「BOWLING」" text="リアル志向のボウリング。指でなぞって投げて、カーブもかけられます。" url="https://marutilab.com/bit/bowling" />
-          <XShareButton variant="compact" text={"MarutiBit「BOWLING」\nリアル志向のボウリング。指でなぞって投げて、カーブもかけられます。"} url="https://marutilab.com/bit/bowling" />
+          <ShareButton title={en ? "MarutiBit BOWLING" : "MarutiBit「BOWLING」"} text={pitch} url={link} copiedText={en ? "Copied" : undefined} />
+          <XShareButton variant="compact" text={`${en ? "MarutiBit BOWLING" : "MarutiBit「BOWLING」"}\n${pitch}`} url={link} />
         </div>
         <button className="bwFullscreen" type="button" aria-pressed={fullscreenActive} onClick={toggleFullscreen}>
           <svg viewBox="0 0 20 20" aria-hidden="true" focusable="false">
             <path d="M2 7V2h5M18 7V2h-5M2 13v5h5M18 13v5h-5" />
           </svg>
-          全画面
+          {en ? "Full screen" : "全画面"}
         </button>
       </div>
     </section>

@@ -1,3 +1,4 @@
+import { ja } from './i18n.js';
 // 10フレームの得点計算と、残りピンの呼び名
 export class Game {
   constructor(N = 10) { this.N = N; this.rolls = []; this.marks = []; }   // N: 一度に立つ本数
@@ -28,5 +29,5 @@ export class Game {
 export const symbol = (f, k, last) => { const r = f.rolls, N = f.N || 10, v = r[k]; if (v === undefined) return ''; if (!last) { if (r[0] === N) return k === 0 ? 'X' : ''; if (k === 1 && r[0] + v === N) return '/'; } else { if (v === N && (k === 0 || r[k - 1] === N || (k === 2 && r[0] !== N))) return 'X'; if (k === 1 && r[0] !== N && r[0] + v === N) return '/'; if (k === 2 && r[0] === N && r[1] !== N && r[1] + v === N) return '/'; if (v === N) return 'X'; } return v === 0 ? (k === 0 ? 'G' : '−') : String(v); };
 const ADJ = { 1: [2, 3, 5], 2: [1, 3, 4, 5, 8], 3: [1, 2, 5, 6, 9], 4: [2, 5, 7, 8], 5: [1, 2, 3, 4, 6, 8, 9], 6: [3, 5, 9, 10], 7: [4, 8], 8: [2, 4, 5, 7, 9], 9: [3, 5, 6, 8, 10], 10: [6, 9] };
 export function isSplit(st) { if (st.length < 2 || st.includes(1)) return false; const seen = new Set([st[0]]), q = [st[0]]; while (q.length) for (const n of ADJ[q.pop()]) if (st.includes(n) && !seen.has(n)) { seen.add(n); q.push(n); } if (seen.size < st.length) return true; return ['4-5', '5-6', '7-8', '8-9', '9-10', '2-3'].includes(st.join('-')); }
-const NAMES = { '7-10': 'スネークアイ', '4-6-7-10': 'ビッグフォー', '4-6-7-9-10': 'グリークチャーチ', '4-6-7-8-10': 'グリークチャーチ', '3-10': 'ベビースプリット', '2-7': 'ベビースプリット', '5-7-10': 'リリー', '2-4-5-8': 'バケット', '3-5-6-9': 'バケット', '1-2-4-7': 'クローズライン', '1-3-6-10': 'クローズライン', '2-8': 'ダブルウッド', '3-9': 'ダブルウッド', '1-5': 'ダブルウッド', '5-7': '5-7スプリット', '5-10': '5-10スプリット' };
-export const leaveName = st => st.length === 1 ? st[0] + '番ピン' : NAMES[st.join('-')] || (isSplit(st) ? st.join('-') + ' スプリット' : st.length <= 4 ? st.join('-') + ' 残り' : '');
+const NAMES = { '7-10': ja('スネークアイ'), '4-6-7-10': ja('ビッグフォー'), '4-6-7-9-10': ja('グリークチャーチ'), '4-6-7-8-10': ja('グリークチャーチ'), '3-10': ja('ベビースプリット'), '2-7': ja('ベビースプリット'), '5-7-10': ja('リリー'), '2-4-5-8': ja('バケット'), '3-5-6-9': ja('バケット'), '1-2-4-7': ja('クローズライン'), '1-3-6-10': ja('クローズライン'), '2-8': ja('ダブルウッド'), '3-9': ja('ダブルウッド'), '1-5': ja('ダブルウッド'), '5-7': ja('5-7スプリット'), '5-10': ja('5-10スプリット') };
+export const leaveName = st => st.length === 1 ? st[0] + ja('番ピン') : NAMES[st.join('-')] || (isSplit(st) ? st.join('-') + ja(' スプリット') : st.length <= 4 ? st.join('-') + ja(' 残り') : '');

@@ -1,5 +1,6 @@
 // シングルモード: ひとりで10フレームを投げ、段を上がっていく。段ごとにレーンと合格点と課題が2つ。記録も残す。
 import { Game } from './score.js';
+import { ja } from './i18n.js';
 // ── 課題。now(g) は いまの数、need は要る数 ──
 const F = g => g.frames(), done = g => F(g).filter(f => f.done), mark = f => f.rolls[0] === 10 || f.rolls[0] + f.rolls[1] === 10, strikes = g => g.tally.x;
 const spares = g => g.tally.s;
@@ -8,19 +9,19 @@ const balls = g => g.throws.filter(t => t.first).map(t => t.v);   // 一投目(�
 const streak = g => { let m = 0, n = 0; for (const f of done(g)) { n = mark(f) ? n + 1 : 0; m = Math.max(m, n); } return m; };
 const nine = g => balls(g).filter(v => v >= 9).length, opens = g => done(g).filter(f => !mark(f)).length;
 const G = {
-  st: n => ({ t: `ストライクを${n}回`, need: n, now: strikes }), sp: n => ({ t: `スペアを${n}回`, need: n, now: spares }), run: n => ({ t: `ストライクを${n}連続`, need: n, now: run }),
-  mk: n => ({ t: `${n}フレーム続けて、残さず倒す`, need: n, now: streak }), nn: n => ({ t: `一投目で9本以上を${n}回`, need: n, now: nine }),
-  op: n => ({ t: n ? `残すフレームを${n}回までに` : '全部のフレームで残さず倒す', cap: n, now: opens }),
-  end: n => ({ t: `10フレーム目で${n}本以上`, need: n, now: g => F(g)[9].rolls.reduce((a, b) => a + b, 0) }),
+  st: n => ({ t: ja`ストライクを${n}回`, need: n, now: strikes }), sp: n => ({ t: ja`スペアを${n}回`, need: n, now: spares }), run: n => ({ t: ja`ストライクを${n}連続`, need: n, now: run }),
+  mk: n => ({ t: ja`${n}フレーム続けて、残さず倒す`, need: n, now: streak }), nn: n => ({ t: ja`一投目で9本以上を${n}回`, need: n, now: nine }),
+  op: n => ({ t: n ? ja`残すフレームを${n}回までに` : ja('全部のフレームで残さず倒す'), cap: n, now: opens }),
+  end: n => ({ t: ja`10フレーム目で${n}本以上`, need: n, now: g => F(g)[9].rolls.reduce((a, b) => a + b, 0) }),
 };
 // 段。レーンは少しずつ難しくなり、合格点も上がる
 export const STAGES = [
-  { n: '10級', key: 'house', pass: 70, g: [G.st(1), G.sp(1)] }, { n: '8級', key: 'house', pass: 90, g: [G.sp(2), G.nn(3)] },
-  { n: '6級', key: 'short', pass: 110, g: [G.mk(3), G.st(2)] }, { n: '4級', key: 'house', pass: 125, g: [G.run(2), G.op(4)] },
-  { n: '2級', key: 'long', pass: 140, g: [G.nn(6), G.end(15)] }, { n: '1級', key: 'house', pass: 155, g: [G.st(4), G.op(3)] },
-  { n: '初段', key: 'flat', pass: 160, g: [G.mk(5), G.nn(7)] }, { n: '二段', key: 'short', pass: 165, g: [G.run(3), G.op(2)] },
-  { n: '三段', key: 'long', pass: 180, g: [G.st(6), G.end(20)] }, { n: '四段', key: 'house', pass: 190, g: [G.run(4), G.op(1)] },
-  { n: '五段', key: 'flat', pass: 205, g: [G.mk(8), G.st(6)] }, { n: 'マスター', key: 'house', pass: 225, g: [G.run(5), G.op(0)] },
+  { n: ja('10級'), key: 'house', pass: 70, g: [G.st(1), G.sp(1)] }, { n: ja('8級'), key: 'house', pass: 90, g: [G.sp(2), G.nn(3)] },
+  { n: ja('6級'), key: 'short', pass: 110, g: [G.mk(3), G.st(2)] }, { n: ja('4級'), key: 'house', pass: 125, g: [G.run(2), G.op(4)] },
+  { n: ja('2級'), key: 'long', pass: 140, g: [G.nn(6), G.end(15)] }, { n: ja('1級'), key: 'house', pass: 155, g: [G.st(4), G.op(3)] },
+  { n: ja('初段'), key: 'flat', pass: 160, g: [G.mk(5), G.nn(7)] }, { n: ja('二段'), key: 'short', pass: 165, g: [G.run(3), G.op(2)] },
+  { n: ja('三段'), key: 'long', pass: 180, g: [G.st(6), G.end(20)] }, { n: ja('四段'), key: 'house', pass: 190, g: [G.run(4), G.op(1)] },
+  { n: ja('五段'), key: 'flat', pass: 205, g: [G.mk(8), G.st(6)] }, { n: ja('マスター'), key: 'house', pass: 225, g: [G.run(5), G.op(0)] },
 ];
 export const goalState = (q, g) => { const v = q.now(g); if (q.need) return { v, ok: v >= q.need, dead: false, s: `${Math.min(v, q.need)} / ${q.need}` }; return { v, ok: g.over && v <= q.cap, dead: v > q.cap, s: q.cap ? `${v} / ${q.cap}` : v ? '' : '' }; };
 const NEW = () => ({ at: 0, m: STAGES.map(() => 0), best: {}, last: [], n: 0, st: 0, ball: 0, sp: 0, tr: 0 });
@@ -43,5 +44,5 @@ export class Solo {
 }
 // 球の色。印(メダル)が増えると選べる色が増える
 export const SKINS = [
-  { k: 'a', n: '青', need: 0 }, { k: 'b', n: '赤', need: 0 }, { k: 'c', n: '翠', need: 0 }, { k: 'd', n: '黒', need: 3 }, { k: 'e', n: '琥珀', need: 6 }, { k: 'f', n: '桜', need: 10 }, { k: 'g', n: '白磁', need: 15 }, { k: 'h', n: '夜光', need: 21 }, { k: 'i', n: '金箔', need: 28 },
+  { k: 'a', n: ja('青'), need: 0 }, { k: 'b', n: ja('赤'), need: 0 }, { k: 'c', n: ja('翠'), need: 0 }, { k: 'd', n: ja('黒'), need: 3 }, { k: 'e', n: ja('琥珀'), need: 6 }, { k: 'f', n: ja('桜'), need: 10 }, { k: 'g', n: ja('白磁'), need: 15 }, { k: 'h', n: ja('夜光'), need: 21 }, { k: 'i', n: ja('金箔'), need: 28 },
 ];

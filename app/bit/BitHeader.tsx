@@ -1,10 +1,11 @@
 /* eslint-disable @next/next/no-html-link-for-pages -- vinext requires a document navigation for local routes */
+import type { ReactNode } from "react";
 import styles from "./BitHeader.module.css";
 import { LabMark } from "../icons";
 
 const coffeeUrl = "https://buymeacoffee.com/marutilab";
 
-export function BitHeader({ current }: { current?: string }) {
+export function BitHeader({ current, support = "MarutiBitを支援" }: { current?: string; support?: ReactNode }) {
   return (
     <header className="bitHeader">
       <div className={styles.hierarchy}>
@@ -19,7 +20,7 @@ export function BitHeader({ current }: { current?: string }) {
           <span>Maruti Lab</span>
         </a>
         <a className={styles.support} href={coffeeUrl} target="_blank" rel="noreferrer">
-          <span>MarutiBitを支援</span><b aria-hidden="true">☕</b>
+          <span>{support}</span><b aria-hidden="true">☕</b>
         </a>
       </nav>
     </header>

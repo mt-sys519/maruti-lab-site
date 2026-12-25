@@ -43,7 +43,9 @@ const worker = {
     const response = await handler.fetch(request, env, ctx);
     if (url.pathname === "/bit/airhockey") return withResultCard(response, url.searchParams.get("r"));
     if (url.pathname === "/bit/bowling") {
-      return withRoomCard(withThrowCard(response, url.searchParams.get("s")), url.searchParams.get("room"));
+      const en = url.searchParams.get("l") === "en"; // sent by someone playing in English
+      const s = url.searchParams.get("s"), room = url.searchParams.get("room");
+      return withRoomCard(withThrowCard(en ? withEnglishCard(response) : response, s, en), room, en);
     }
     return response;
   },
@@ -71,23 +73,37 @@ function withResultCard(response: Response, slug: string | null): Response {
 // words that say a throw has arrived. The first byte of the throw says which lane it is
 // (prototypes/bowling/page/js/share.js, pack: the version, then a hundred pins, then the
 // night), so the card shows that lane. How it ends is left for the page to show.
-function withThrowCard(response: Response, code: string | null): Response {
+function withThrowCard(response: Response, code: string | null, en: boolean): Response {
   if (!code || !/^[\w-]{120,4000}$/.test(code)) return response;
   const first = atob(code.slice(0, 4).replace(/-/g, "+").replace(/_/g, "/")).charCodeAt(0);
   if (first >> 4 !== 1) return response;
-  const card = `https://marutilab.com/og/bit/bowling/throw-${first & 4 ? "night" : "day"}${first & 8 ? "-100" : ""}.jpg`;
-  return withCard(response, card, "/og/bit/bowling-square.png", {
+  const card = `https://marutilab.com/og/bit/bowling/${en ? "en-" : ""}throw-${first & 4 ? "night" : "day"}${first & 8 ? "-100" : ""}.jpg`;
+  return withCard(response, card, "/og/bit/bowling-square.png", en ? {
+    title: "A throw for you | BOWLING",
+    description: "Open the link to watch it, then throw one yourself. Free, no sign-up.",
+  } : {
     title: "一投が届きました｜BOWLING",
     description: "リンクを開くと、届いた一投が見られます。そのまま自分でも投げられます。無料、登録不要。",
   });
 }
 
 // BOWLING's invitations (/bit/bowling?room=<the room>), sent to a friend to play against.
-function withRoomCard(response: Response, room: string | null): Response {
+function withRoomCard(response: Response, room: string | null, en: boolean): Response {
   if (!room || !/^[A-Z0-9]{8}$/.test(room)) return response;
-  return withCard(response, "https://marutilab.com/og/bit/bowling/room.jpg", "/og/bit/bowling-square.png", {
+  return withCard(response, `https://marutilab.com/og/bit/bowling/${en ? "en-" : ""}room.jpg`, "/og/bit/bowling-square.png", en ? {
+    title: "You're invited to a match | BOWLING",
+    description: "Open the link, enter a name, and bowl one on one. Free, no sign-up.",
+  } : {
     title: "対戦の招待が届きました｜BOWLING",
     description: "リンクを開いて名前を入れると、1対1の対戦が始まります。無料、登録不要。",
+  });
+}
+
+// The page itself, sent by someone playing in English (/bit/bowling?l=en).
+function withEnglishCard(response: Response): Response {
+  return withCard(response, "https://marutilab.com/og/bit/bowling/en-game.jpg", "/og/bit/bowling-square.png", {
+    title: "BOWLING | Realistic 3D bowling in your browser",
+    description: "Swipe to throw, and hook the ball if you like. Ranks, a tournament, 100 pins, and online matches with a friend. Free, no sign-up.",
   });
 }
 

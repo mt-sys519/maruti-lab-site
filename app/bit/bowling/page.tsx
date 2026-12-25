@@ -8,6 +8,7 @@ import { BitHowToPlay } from "../BitHowToPlay";
 import { BitSeriesNav } from "../BitSeriesNav";
 import { BowlingGame } from "../BowlingGame";
 import { BowlingGuide } from "../BowlingGuide";
+import { BowlingMain, LangSwitch, T } from "./BowlingLang";
 import "../bowling.css";
 import { WorkNotes } from "../../blog/NoteWork";
 import { PrAds } from "../../PrAds";
@@ -35,12 +36,12 @@ export const metadata: Metadata = {
 
 export default function BowlingPage() {
   return (
-    <main className="bitPage bitPageDark bitPageBowling" style={{ "--pkg-color": "#7B8CDE" } as CSSProperties}>
+    <BowlingMain className="bitPage bitPageDark bitPageBowling" style={{ "--pkg-color": "#7B8CDE" } as CSSProperties}>
       <FramePlayCounter item="bowling" />
-      <BitHeader current="BOWLING" />
+      <BitHeader current="BOWLING" support={<T ja="MarutiBitを支援" en="Support MarutiBit" />} />
       <BitSeriesNav active="bowling" />
       <section className="bitIntro">
-        <p className="bitSerial">MB / GAME 013<span className="bitDevices">スマホ・PC</span></p>
+        <p className="bitSerial">MB / GAME 013<span className="bitDevices"><T ja="スマホ・PC" en="Phone / PC" /></span><LangSwitch /></p>
         <h1>
           {/* the ball from the game's own title */}
           <svg className="bwLogo" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
@@ -62,32 +63,33 @@ export default function BowlingPage() {
           <span>BOWLING</span>
         </h1>
         <p>
-          <strong>リアル志向のボウリング。</strong>
+          <strong><T ja="リアル志向のボウリング。" en="Realistic 3D bowling." /></strong>
           <br />
-          <span className="bitIntroSub">指でなぞって投げて、カーブもかけられます。</span>
+          <span className="bitIntroSub"><T ja="指でなぞって投げて、カーブもかけられます。" en="Swipe to throw, and hook the ball if you like." /></span>
         </p>
       </section>
 
       <BowlingGame />
 
       <BitHowToPlay
-        aboutLead={<><strong>本物のレーンのボウリング</strong>を、ブラウザで。</>}
-        aboutSub="オイルの上をすべって奥で曲がる球の動きと、ピンの倒れ方を、本物のボウリングに近づけました。当たり方に運は入れていません。"
-        playLead={<>指（マウス）で<strong>なぞって投げる</strong>。</>}
-        playSub="球を下へ引くと、投げる人が歩き出します。ラインに着くころに、前へなぞって指を離します。まっすぐなぞればまっすぐ、ふくらませてなぞれば曲がる球になり、速くなぞるほど球も速くなります。"
-        rulesLead={<>10フレームで、<strong>満点は300点</strong>。</>}
-        rulesSub="1フレームに2投。1投目で全部倒せばストライク、2投目で残りを倒せばスペアです。ストライクには次の2投、スペアには次の1投の本数が足されるので、続けて取るほど点が伸びます。"
-        chips={[
-          "シングル：10級からマスターまで、12段の合格点",
-          "大会：4人の相手と、1対1の勝ち抜き",
-          "チャレンジ：スプリット10問 / 連続ストライク",
-          "100ピン：ピンが100本のレーンで1ゲーム",
-          "ナイトモード：暗い場内で球とピンが光る",
-          "やさしい / ふつう / プロ",
-          "右投げ / 左投げ",
-          "オンライン対戦：リンクを送って友だちと1対1",
-          "シェア：投げた一投をリンクで送る",
-        ]}
+        heading={<T ja="遊び方" en="How to play" />}
+        aboutLead={<T ja={<><strong>本物のレーンのボウリング</strong>を、ブラウザで。</>} en={<><strong>Bowling like on a real lane</strong>, in your browser.</>} />}
+        aboutSub={<T ja="オイルの上をすべって奥で曲がる球の動きと、ピンの倒れ方を、本物のボウリングに近づけました。当たり方に運は入れていません。" en="The ball skids on the oil and hooks at the end, and the pins fall much as they do on a real lane. Luck plays no part in how they are hit." />}
+        playLead={<T ja={<>指（マウス）で<strong>なぞって投げる</strong>。</>} en={<><strong>Swipe to throw</strong>, with a finger or the mouse.</>} />}
+        playSub={<T ja="球を下へ引くと、投げる人が歩き出します。ラインに着くころに、前へなぞって指を離します。まっすぐなぞればまっすぐ、ふくらませてなぞれば曲がる球になり、速くなぞるほど球も速くなります。" en="Pull the ball down and the bowler starts to walk. As they reach the line, swipe forward and let go. A straight swipe rolls straight, a curved one hooks, and a faster swipe makes a faster ball." />}
+        rulesLead={<T ja={<>10フレームで、<strong>満点は300点</strong>。</>} en={<>10 frames, and <strong>300 is a perfect game</strong>.</>} />}
+        rulesSub={<T ja="1フレームに2投。1投目で全部倒せばストライク、2投目で残りを倒せばスペアです。ストライクには次の2投、スペアには次の1投の本数が足されるので、続けて取るほど点が伸びます。" en="You get two balls a frame. Knock everything down with the first for a strike, or clear the rest with the second for a spare. A strike adds the pins of your next two balls and a spare those of the next one, so runs of them score high." />}
+        chips={([
+          ["シングル：10級からマスターまで、12段の合格点", "Single: 12 ranks to pass, Kyu 10 to Master"],
+          ["大会：4人の相手と、1対1の勝ち抜き", "Tournament: four opponents, one at a time"],
+          ["チャレンジ：スプリット10問 / 連続ストライク", "Challenge: 10 splits / strike streak"],
+          ["100ピン：ピンが100本のレーンで1ゲーム", "100 Pins: one game against 100 pins"],
+          ["ナイトモード：暗い場内で球とピンが光る", "Night mode: ball and pins glow in the dark"],
+          ["やさしい / ふつう / プロ", "Easy / Normal / Pro"],
+          ["右投げ / 左投げ", "Right-handed / Left-handed"],
+          ["オンライン対戦：リンクを送って友だちと1対1", "Online match: send a friend a link"],
+          ["シェア：投げた一投をリンクで送る", "Share: send any throw as a link"],
+        ]).map(([ja, en]) => <T key={en} ja={ja} en={en} />)}
       />
 
       <BowlingGuide />
@@ -99,6 +101,6 @@ export default function BowlingPage() {
         <a href="https://buymeacoffee.com/marutilab" target="_blank" rel="noreferrer"><CoffeeMark />Buy Me a Coffee</a>
       </p>
       <BitFooter label="MARUTIBIT / GAME 013" />
-    </main>
+    </BowlingMain>
   );
 }
