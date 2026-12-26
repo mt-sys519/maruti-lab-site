@@ -18,7 +18,7 @@ export function KindleLine() {
   if (!on || lang === "en") return null;
   return (
     <aside className="bwAd" aria-label="広告">
-      <a href={LINK} target="_blank" rel="nofollow sponsored noopener noreferrer">
+      <a href={LINK} target="_blank" rel="nofollow sponsored noopener">
         <span className="bwAdMark">PR</span>
         <span className="bwAdText">
           <span>Kindle+（旧Kindle Unlimited）が</span><span>最初の3か月99円。</span><small>1月4日まで、対象の方のみ</small>
