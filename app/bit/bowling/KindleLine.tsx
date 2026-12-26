@@ -18,6 +18,7 @@ export function KindleLine() {
   if (!on || lang === "en") return null;
   return (
     <aside className="bwAd" aria-label="広告">
+      {/* eslint-disable-next-line react/jsx-no-target-blank -- no noreferrer: Amazon is to see where the click came from */}
       <a href={LINK} target="_blank" rel="nofollow sponsored noopener">
         <span className="bwAdMark">PR</span>
         <span className="bwAdText">

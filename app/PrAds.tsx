@@ -9,9 +9,10 @@ import styles from "./PrAds.module.css";
 // Every banner opens in a new tab so a game or a half-done edit is not lost. A banner that
 // does not load (an ad blocker, no connection) takes its cell with it, and the block goes
 // when nothing is left, so no empty frame is ever shown.
-export function PrAds({ kind, className }: { kind: "a8" | "rakuten"; className?: string }) {
-  if (kind === "rakuten") return rakutenPaused ? null : <RakutenWidget className={className} />;
-  if (a8Paused) return null;
+// `always` shows the block on one page while the switches in adBanners.ts keep it off elsewhere.
+export function PrAds({ kind, className, always = false }: { kind: "a8" | "rakuten"; className?: string; always?: boolean }) {
+  if (kind === "rakuten") return rakutenPaused && !always ? null : <RakutenWidget className={className} />;
+  if (a8Paused && !always) return null;
   return <A8Ads className={className} />;
 }
 
@@ -69,7 +70,8 @@ function A8Ads({ className }: { className?: string }) {
       <ul className={styles.a8}>
         {a8Banners.map((b, i) => gone.has(i) ? null : (
           <li key={b.name}>
-            <a href={b.href} target="_blank" rel="nofollow sponsored noopener noreferrer">
+            {/* eslint-disable-next-line react/jsx-no-target-blank -- no noreferrer: the ad network is to see where the click came from */}
+            <a href={b.href} target="_blank" rel="nofollow sponsored noopener">
               {/* eslint-disable-next-line @next/next/no-img-element -- A8.net's own banner, used as issued */}
               <img src={b.img} width={120} height={60} alt={b.name} onError={() => drop(i)} />
             </a>

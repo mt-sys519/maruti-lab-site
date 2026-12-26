@@ -13,7 +13,6 @@ import { KindleLine } from "./KindleLine";
 import "../bowling.css";
 import { WorkNotes } from "../../blog/NoteWork";
 import { PrAds } from "../../PrAds";
-import { CoffeeMark } from "../../icons";
 
 const title = "ボウリングのブラウザゲーム｜BOWLING";
 const description =
@@ -94,14 +93,13 @@ export default function BowlingPage() {
         ]).map(([ja, en]) => <T key={en} ja={ja} en={en} />)}
       />
 
+      {/* on here while the rest of the site waits for the AdSense review; the shops are in Japan */}
+      <T ja={<PrAds kind="rakuten" always />} en={null} />
       <BowlingGuide />
-      <PrAds kind="a8" />
 
       <BitCartridgeNav current="bowling" />
       <WorkNotes href="/bit/bowling" />
-      <p className="bwCoffee">
-        <a href="https://buymeacoffee.com/marutilab" target="_blank" rel="noreferrer"><CoffeeMark />Buy Me a Coffee</a>
-      </p>
+      <T ja={<PrAds kind="a8" always />} en={null} />
       <BitFooter label="MARUTIBIT / GAME 013" />
     </BowlingMain>
   );
