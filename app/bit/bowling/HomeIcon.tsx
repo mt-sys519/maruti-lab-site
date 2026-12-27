@@ -1,0 +1,67 @@
+"use client";
+
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { T } from "./BowlingLang";
+
+// One line on phones and tablets: put BOWLING's icon on the home screen. Where the browser can do
+// it from the page (Chrome on Android) a tap asks right away; elsewhere the tap says how. Opened
+// from that icon, the line is gone. There is no service worker, so a new version is never held back.
+type Offer = Event & { prompt: () => Promise<void>; userChoice: Promise<{ outcome: string }> };
+type Phone = "ios" | "other" | null;
+
+const still = () => () => {};
+function phone(): Phone {
+  if (matchMedia("(display-mode: standalone)").matches || (navigator as Navigator & { standalone?: boolean }).standalone) return null;
+  if (/iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1)) return "ios";
+  return /Android|Mobi/i.test(navigator.userAgent) ? "other" : null;
+}
+
+export function HomeIcon() {
+  const kind = useSyncExternalStore<Phone>(still, phone, () => null);
+  const offer = useRef<Offer | null>(null);
+  const [how, setHow] = useState(false);
+  const [done, setDone] = useState(false);
+
+  useEffect(() => {
+    const onOffer = (e: Event) => { e.preventDefault(); offer.current = e as Offer; };
+    const onDone = () => setDone(true);
+    window.addEventListener("beforeinstallprompt", onOffer);
+    window.addEventListener("appinstalled", onDone);
+    return () => {
+      window.removeEventListener("beforeinstallprompt", onOffer);
+      window.removeEventListener("appinstalled", onDone);
+    };
+  }, []);
+
+  if (!kind || done) return null;
+  const tap = async () => {
+    const o = offer.current;
+    if (!o) return setHow((v) => !v);
+    offer.current = null; // an offer can be used once
+    await o.prompt().catch(() => setHow(true));
+  };
+  return (
+    <div className="bwHome">
+      <button type="button" onClick={tap} aria-expanded={how}>
+        {/* eslint-disable-next-line @next/next/no-img-element -- the icon itself, already small */}
+        <img src="/bit/bowling/icon-192.png" alt="" width={40} height={40} loading="lazy" />
+        <span><b><T ja="ホーム画面に置く" en="Add to Home Screen" /></b><small><T ja="次からアイコンで開けます" en="Open it from an icon next time" /></small></span>
+      </button>
+      {how && (kind === "ios" ? (
+        <p>
+          <T
+            ja={<>共有ボタン（□に↑）を押して、<b>「ホーム画面に追加」</b>を選びます。出てこない時は、Safariで開き直してください。記録は、アイコンの方で新しく始まります。</>}
+            en={<>Tap Share (the box with an arrow) and choose <b>Add to Home Screen</b>. If it is not there, open this page in Safari. Your records start fresh in the icon.</>}
+          />
+        </p>
+      ) : (
+        <p>
+          <T
+            ja={<>ブラウザのメニューから<b>「ホーム画面に追加」</b>を選びます。出てこない時は、Chromeで開き直してください。</>}
+            en={<>Choose <b>Add to Home screen</b> in the browser&apos;s menu. If it is not there, open this page in Chrome.</>}
+          />
+        </p>
+      ))}
+    </div>
+  );
+}

@@ -1,5 +1,5 @@
 import { FramePlayCounter } from "../PlayCounter";
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import type { CSSProperties } from "react";
 import { BitCartridgeNav } from "../BitCartridgeNav";
 import { BitFooter } from "../BitFooter";
@@ -9,6 +9,7 @@ import { BitSeriesNav } from "../BitSeriesNav";
 import { BowlingGame } from "../BowlingGame";
 import { BowlingGuide } from "../BowlingGuide";
 import { BowlingMain, LangSwitch, T } from "./BowlingLang";
+import { HomeIcon } from "./HomeIcon";
 import { KindleLine } from "./KindleLine";
 import "../bowling.css";
 import { WorkNotes } from "../../blog/NoteWork";
@@ -22,6 +23,10 @@ export const metadata: Metadata = {
   title: { absolute: title },
   description,
   alternates: { canonical: "/bit/bowling" },
+  // the game as an icon on the home screen; it opens this page, not the bare game
+  manifest: "/bit/bowling/manifest.webmanifest",
+  icons: { apple: [{ url: "/bit/bowling/apple-touch-icon.png", sizes: "180x180", type: "image/png" }] },
+  appleWebApp: { capable: true, title: "BOWLING", statusBarStyle: "black" },
   openGraph: {
     title,
     description,
@@ -33,6 +38,8 @@ export const metadata: Metadata = {
   },
   twitter: { card: "summary_large_image", title, description, images: ["/og/bit/bowling.png"] },
 };
+
+export const viewport: Viewport = { themeColor: "#05080e" };
 
 export default function BowlingPage() {
   return (
@@ -71,6 +78,7 @@ export default function BowlingPage() {
 
       <BowlingGame />
       <KindleLine />
+      <HomeIcon />
 
       <BitHowToPlay
         heading={<T ja="遊び方" en="How to play" />}

@@ -414,7 +414,7 @@ const sameBall = (a, b) => a.who === b.who && a.down === b.down && a.up === b.up
 // 部屋に無い自分の一投を、続いている分だけ送る。相手の一投が抜けている所で止まり、それが届いたら続きを送る
 function again(i) { for (; net.log[i]?.who === net.you; i++) net.link.send({ t: 'throw', n: net.n, i, ...net.log[i] }); }
 // 画面の外側(相手の欄、待っている間の案内、終わりの画面)を、いまの様子に合わせる
-function netShow() { if (!net?.begun) return; if (mode === 'end') return netEndBtn(); hudGame(); if (mode === 'wait') hint(!net.up ? ja('通信が切れました。つなぎ直しています') : !net.on[1 - net.you] ? ja('相手の通信が切れています。戻ると続きから始まります') : ja('相手が投げるのを待っています')); }
+function netShow() { if (!net?.begun) return; if (mode === 'end') return netEndBtn(); hudGame(); if (mode === 'wait') hint(!net.up ? ja('通信が切れました。つなぎ直しています') : !net.on[1 - net.you] ? ja('相手の通信が切れています。戻ると続きから始まります') : ja('相手が投げるのを待っています')); if (mode === 'wait' && net.up && !net.on[1 - net.you]) { const b = document.createElement('button'); b.textContent = ja('対戦をやめる'); b.onclick = () => pane('quitP'); $('hint').append(b); } }
 const pending = () => net.log.filter(e => e.who !== net.you).length > foe.rolls.length, gone = () => net.left != null && !foe.over && !pending();
 // 始まり、もう一度、読み直した後。それまでの一投から、点、残りピン、オイルを組み立てる
 async function startNet(m) {
