@@ -22,7 +22,7 @@ export function camAt(s, b = 0) { const c = lensAt(s); let { z, h, f, hy } = c; 
 const leave = v => lerp(.66, .46, clamp((v - 5) / 5.5, 0, 1));
 function chase(zb, z0, v) { const S0 = V.G.f / (K.CAM.d - z0), R = leave(v), s0 = (K.CAM.d - z0) / (K.CAM.d - zb), want = S0 * Math.pow((s0 ** 4 + R ** 4) / (1 + R ** 4), .25); let a = 0, b = 1; const S = s => { const c = lensAt(s); return c.f / Math.max(.5, c.z - zb); }; if (S(1) <= want) return 1; for (let i = 0; i < 18; i++) { const m = (a + b) / 2; if (S(m) < want) a = m; else b = m; } return a; }
 export function follow(z, s, dt) { V.push = 0; const c0 = V.camS; V.camS = Math.max(c0, chase(Math.max(z, HEAD_Z), s.z, s.v)); if (dt > 0) V.camV = lerp(V.camV, (V.camS - c0) / dt, .5); }
-export function rush(dt) { if (V.hd && V.camS > .9) V.push = Math.min(1, V.push + dt / 2.6); const w = CALM ? 90 : 18, e = Math.exp(-w * dt), d = 1 - V.camS, q = w * d - V.camV; V.camS = clamp(1 - (d + q * dt) * e, 0, 1); V.camV = Math.max(0, (V.camV + w * q * dt) * e); } // 当たった瞬間に寄る
+export function rush(dt) { if (V.hd && V.camS > .9) V.push = Math.min(1, V.push + dt / 2.6); const w = CALM ? 90 : 10, e = Math.exp(-w * dt), d = 1 - V.camS, q = w * d - V.camV; V.camS = clamp(1 - (d + q * dt) * e, 0, 1); V.camV = Math.max(0, (V.camV + w * q * dt) * e); } // 当たった瞬間に寄る
 
 // ── 重ねて描く線。水色=指の線と、その先。橙=球が通った道 ──
 export const INK = { f: '#8ce8ff', b: '#ff9a56', s: '#fff4d8' };
