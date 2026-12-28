@@ -17,12 +17,17 @@ export const PATTERN = {
 };
 // 球: dry=乾いた板での摩擦(公表値は約.20)、wet=オイルの上での摩擦(約.04)、bite=オイルの上でも食いつく強さ
 export const BALLS = {
-  ure: { name: ja('ウレタン'), note: ja('手前から静かに動く。曲がりは小さく、いちばん読みやすい'), dry: .06, bite: .95, wet: .028, rg: .0640 },
-  solid: { name: ja('ソリッド'), note: ja('早めに食いつき、なだらかに曲がる'), dry: .2, bite: .6, wet: .037, rg: .0635 },
-  hyb: { name: ja('ハイブリッド'), note: ja('ソリッドとパールの中間。迷ったらこれ'), dry: .22, bite: .45, wet: .03, rg: .0635 },
-  pearl: { name: ja('パール'), note: ja('奥まで滑り、最後に鋭く曲がる'), dry: .25, bite: .3, wet: .021, rg: .0640 },
-  core: { name: ja('ヘビーロール'), note: ja('オイルの上でも曲がる。濃いレーン向き、乾くと曲がりすぎる'), dry: .25, bite: .8, wet: .048, rg: .0628 },
+  ure: { name: ja('ウレタン'), tag: ja('曲がりは小さめ'), note: ja('手前から静かに動く。曲がりは小さく、いちばん読みやすい'), dry: .06, bite: .95, wet: .028, rg: .0640 },
+  solid: { name: ja('ソリッド'), tag: ja('早めに曲がる'), note: ja('早めに食いつき、なだらかに曲がる'), dry: .2, bite: .6, wet: .037, rg: .0635 },
+  hyb: { name: ja('ハイブリッド'), tag: ja('迷ったらこれ'), note: ja('ソリッドとパールの中間。迷ったらこれ'), dry: .22, bite: .45, wet: .03, rg: .0635 },
+  pearl: { name: ja('パール'), tag: ja('奥で鋭く曲がる'), note: ja('奥まで滑り、最後に鋭く曲がる'), dry: .25, bite: .3, wet: .021, rg: .0640 },
+  core: { name: ja('ヘビーロール'), tag: ja('濃いオイル向き'), note: ja('オイルの上でも曲がる。濃いレーン向き、乾くと曲がりすぎる'), dry: .25, bite: .8, wet: .048, rg: .0628 },
   spare: { name: ja('スペア用'), note: ja('ほとんど曲がらない。残ったピンを狙う'), dry: .045, bite: .5, wet: .022, wear: .4, rg: .0690 },
+  // プロモードのごほうび(need: solo.js の PRIZE)。強い球ではなく、上の5つにない曲がり方をする球
+  mod: { name: ja('モダンウレタン'), tag: ja('長い弧で曲がる'), note: ja('手前から長い弧を描く。レーンが変わっても形が崩れにくい'), dry: .10, bite: 2, wet: .042, rg: .0650, prize: 0 },
+  flip: { name: ja('フリップ'), tag: ja('奥で急に折れる'), note: ja('いちばん奥まで滑り、急に折れる'), dry: .36, bite: .16, wet: .013, rg: .0625, prize: 1 },
+  grit: { name: ja('グリット'), tag: ja('いちばん曲がる'), note: ja('濃いオイルにも食いつく。手前から、いちばん大きく曲がる'), dry: .12, bite: 2.6, wet: .075, rg: .0645, prize: 2 },
+  crys: { name: ja('クリスタル'), tag: ja('オイルが減りにくい'), note: ja('表面がつるつるで、オイルが減りにくい。同じ線を長く使える'), dry: .23, bite: .4, wet: .026, wear: .5, rg: .0638, prize: 3 },
   // 2026-12-24 に公開した時のウレタン。いちばん曲がる球になっていた。その日に送られたリンクを同じ道で見せるためだけに残す(選ぶ欄には出さない)
   ure0: { name: ja('ウレタン'), note: '', dry: .135, bite: .95, wet: .058, rg: .0685, old: true },
 };

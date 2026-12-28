@@ -50,15 +50,15 @@ export function HomeIcon() {
       {how && (kind === "ios" ? (
         <p>
           <T
-            ja={<>共有ボタン（□に↑）を押して、<b>「ホーム画面に追加」</b>を選びます。出てこない時は、Safariで開き直してください。記録は、アイコンの方で新しく始まります。</>}
-            en={<>Tap Share (the box with an arrow) and choose <b>Add to Home Screen</b>. If it is not there, open this page in Safari. Your records start fresh in the icon.</>}
+            ja={<>右下の「…」から「共有」を押して、<b>「ホーム画面に追加」</b>を選びます。画面に共有ボタン（□に↑）がある時は、そこからです。見当たらない時は「その他」の中を見るか、Safariで開き直してください。記録は、アイコンの方で新しく始まります。</>}
+            en={<>Tap … at the bottom right, then Share, and choose <b>Add to Home Screen</b>. If you see a Share button (a box with an arrow), start there. If it is not listed, look under More, or open this page in Safari. Your records start fresh in the icon.</>}
           />
         </p>
       ) : (
         <p>
           <T
-            ja={<>ブラウザのメニューから<b>「ホーム画面に追加」</b>を選びます。出てこない時は、Chromeで開き直してください。</>}
-            en={<>Choose <b>Add to Home screen</b> in the browser&apos;s menu. If it is not there, open this page in Chrome.</>}
+            ja={<>ブラウザのメニュー（︙）から<b>「ホーム画面に追加」</b>か「インストール」を選びます。出てこない時は、Chromeで開き直してください。</>}
+            en={<>Choose <b>Add to Home screen</b> or Install in the browser&apos;s menu (⋮). If it is not there, open this page in Chrome.</>}
           />
         </p>
       ))}

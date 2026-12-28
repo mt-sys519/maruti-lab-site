@@ -10,6 +10,8 @@ export function size() { const W = V.W = innerWidth, H = V.H = innerHeight, wide
 export const toU = (px, py) => [(px - V.G.cx) / V.G.U, (V.G.yF - py) / V.G.U], toPx = (u, q) => [V.G.cx + u * V.G.U, V.G.yF - q * V.G.U], lanePx = (x, z) => toPx(K.uOf(x, z), K.qOf(z));
 // 地平線の高さ hy を保ったまま、レンズをずらして見下ろす(縦の線が傾かない)
 function view(z, h, f, hy, near) { const { W, H } = V, half = Math.max(hy, H - hy), full = half * 2, cam = st.cam; cam.near = near; cam.far = 60; cam.aspect = W / full; cam.setViewOffset(W, full, 0, half - hy, W, H); P3.set(0, h, z); L3.set(0, h, z - 10); st.aim(P3, L3, 2 * Math.atan(half / f) * DEG); }
+// 欄で隠れていない所(幅 w、高さ h の左上)の真ん中に写す
+export function lookIn(p, l, f, w, h) { const cam = st.cam; cam.near = .1; cam.far = 60; cam.aspect = w / h; cam.setViewOffset(w, h, 0, 0, V.W, V.H); st.aim({ x: p[0], y: p[1], z: p[2] }, { x: l[0], y: l[1], z: l[2] }, f); }
 // ふつうのカメラ(題字の後ろ、リプレイ)
 export function look(p, l, f) { const cam = st.cam; cam.clearViewOffset(); cam.near = .1; cam.far = 60; cam.aspect = V.W / V.H; st.aim({ x: p[0], y: p[1], z: p[2] }, { x: l[0], y: l[1], z: l[2] }, f); }
 const lensAt = s => { const { W, H, G, wide, hd } = V, k = ease(clamp(s, 0, 1)), fe = hd ? Math.min(3.7 * W, 2.9 * H) : Math.min(4.3 * W, 3.6 * H); return { z: lerp(K.CAM.d, HEAD_Z + (hd ? 5.9 - .7 * ease(V.push) : 7.4), k), h: lerp(K.CAM.h, hd ? 2.16 - .06 * ease(V.push) : 1.8, k), f: Math.exp(lerp(Math.log(G.f), Math.log(fe), k)), hy: lerp(G.hy, hd ? (wide ? H * -.34 : H * .07) : wide ? H * -.06 : H * .03, k) }; };

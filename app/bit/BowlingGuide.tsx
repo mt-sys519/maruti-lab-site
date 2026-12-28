@@ -35,19 +35,19 @@ function GuideJa() {
       <table>
         <tbody>
           <tr>
-            <th>ハウス</th>
+            <th style={{ whiteSpace: "nowrap" }}>ハウス</th>
             <td>真ん中が濃く、外は薄い。外へ外れても戻ってくるので、いちばん投げやすい</td>
           </tr>
           <tr>
-            <th>ショート</th>
+            <th style={{ whiteSpace: "nowrap" }}>ショート</th>
             <td>油が短く、同じ線でも大きく曲がる</td>
           </tr>
           <tr>
-            <th>ロング</th>
+            <th style={{ whiteSpace: "nowrap" }}>ロング</th>
             <td>油が長く、奥まで滑って曲がりが小さい</td>
           </tr>
           <tr>
-            <th>フラット</th>
+            <th style={{ whiteSpace: "nowrap" }}>フラット</th>
             <td>内も外も同じ濃さ。外れたら戻ってこない</td>
           </tr>
         </tbody>
@@ -58,12 +58,22 @@ function GuideJa() {
 
       <h3>球の種類と重さ</h3>
       <p>
-        画面の下の球をタップすると、種類、重さ、パワー、色を選べます。<strong>迷ったらハイブリッド</strong>。早めに曲がりはじめるソリッド、奥で鋭く曲がるパール、動きの読みやすいウレタン、油の多いレーンでも曲がるヘビーロールがあります。
+        画面の下の球をタップすると、種類、重さ、パワー、色を選べます。<strong>迷ったらハイブリッド</strong>。早めに曲がりはじめるソリッド、奥で鋭く曲がるパール、動きの読みやすいウレタン、油の多いレーンでも曲がるヘビーロールがあります。ほかに、メダルを36個集めた人とプロモードに合格した人がもらえる球が4つあります。
+      </p>
+
+      <h3>投げる人と服</h3>
+      <p>
+        「設定」の<strong>「投げる人」</strong>で、男性か女性か、右投げか左投げか、服を選べます。服はボウリングシャツとユニフォームの2種類で、色は5色ずつです。どれを選んでも、球の転がり方は変わりません。
       </p>
 
       <h3>遊べるモード</h3>
       <p>
-        シングルは、10級の70点からマスターの225点まで、段ごとの合格点に挑みます。合格のほかに課題が2つずつあり、集めると新しい球の色が増えます。大会は、一回戦の久我から決勝の鷹野まで、投げ方の違う4人との勝ち抜きです。どちらも、途中でやめても続きから投げられます。チャレンジでは、離れて残ったピンをねらうスプリットが10問、3投まで。1投目で取れば星が3つ付きます。100ピンは、広いレーンに並んだ100本を倒す1ゲームで、満点は3000点です。
+        シングルは、10級の70点からマスターの225点まで、段ごとの合格点に挑みます。段ごとにメダルが3個あり、合格で1個、2つの課題で1個ずつもらえます。集めると、選べる球の色が増えます。大会は、一回戦の久我から決勝の鷹野まで、投げ方の違う4人との勝ち抜きです。どちらも、途中でやめても続きから投げられます。チャレンジでは、離れて残ったピンをねらうスプリットが10問、3投まで。1投目で取れば星が3つ付きます。100ピンは、広いレーンに並んだ100本を倒す1ゲームで、満点は3000点です。
+      </p>
+
+      <h3>プロモード</h3>
+      <p>
+        シングルのメダルを36個すべて集めると、<strong>「プロモード」</strong>が開きます。1級、三段、五段、マスターの4段を、狙いの目印とヒントなしでもう一度登り、最後にパーフェクトの300点に挑みます。難しさは全員「ふつう」です。開いた時に「モダンウレタン」、1つ合格すると「フリップ」、3つで「グリット」、300点で「クリスタル」の球がもらえます。
       </p>
 
       <h3>オンライン対戦のはじめ方</h3>
@@ -71,12 +81,12 @@ function GuideJa() {
         はじめの画面の「オンライン対戦」で<strong>「友だちを招待する」</strong>を押すと、招待のリンクができます。相手がリンクを開いて名前を入れると始まります。1フレームずつ交互に投げて、10フレームの点を比べます。相手の投げた球は、自分の画面でも同じ線を通り、同じようにピンが倒れます。
       </p>
       <p>
-        レーンは2人で同じ1本を使います。難しさを「やさしい」にしていても、対戦ではオイルが減ります。途中で通信が切れたときは、開き直せば続きから投げられます。
+        難しさは招待する人が決めます。「やさしい」「ふつう」「プロ」なら2人とも同じ条件になり、「各自」ならそれぞれの設定で投げます。相手の難しさは、名前の横に出ます。レーンは2人で同じ1本を使い、オイルは「やさしい」のほかでは2人ぶん減っていきます。場内の光は、通常とナイトから、自分の画面のぶんを選べます。途中で通信が切れたときは、開き直せば続きから投げられます。
       </p>
 
       <h3>ナイトモード</h3>
       <p>
-        はじめの画面で「通常」と<strong>「ナイト」</strong>を切り替えられます。ナイトでは場内の灯りが落ちて球とピンが光り、店内に音楽が流れます。ストライクが続くと、文字と歓声が派手になっていきます。球の転がり方とピンの倒れ方は通常と同じなので、いつもの線で投げられます。
+        はじめの画面で「通常」と<strong>「ナイト」</strong>を切り替えられます。ナイトでは場内の灯りが落ちて球とピンが光り、店内に音楽が流れます。曲は6曲あり、曲ごとに照明が変わります。選ぶ時は、投げる前に画面の下の<strong>音符のボタン</strong>を押してください。ストライクが続くと、文字と歓声が派手になっていきます。球の転がり方とピンの倒れ方は通常と同じなので、いつもの線で投げられます。
       </p>
 
       <h3>投げた一投の送り方</h3>
@@ -135,12 +145,22 @@ function GuideEn() {
 
       <h3>Balls and weights</h3>
       <p>
-        Tap the ball at the bottom of the screen to choose its type, weight, power and color. <strong>Not sure? Take the Hybrid</strong>. Solid starts to hook early, Pearl turns sharply at the end, Urethane is easy to read, and Heavy Roll hooks even on heavy oil.
+        Tap the ball at the bottom of the screen to choose its type, weight, power and color. <strong>Not sure? Take the Hybrid</strong>. Solid starts to hook early, Pearl turns sharply at the end, Urethane is easy to read, and Heavy Roll hooks even on heavy oil. Four more balls are prizes, for collecting all 36 medals and for passing ranks in Pro Mode.
+      </p>
+
+      <h3>Bowler and outfit</h3>
+      <p>
+        Under Settings, <strong>Bowler</strong> lets you pick a man or a woman, right- or left-handed, and an outfit. There are bowling shirts and uniforms, in five colors each. None of them changes how the ball rolls.
       </p>
 
       <h3>Modes</h3>
       <p>
-        Single has a score to pass for each rank, from 70 at Kyu 10 to 225 at Master. Each rank also has two goals, and the medals you collect unlock new ball colors. Tournament is a knockout against four bowlers with different styles, from Kuga in round 1 to Takano in the final. You can leave either one and pick it up later. Challenge has 10 splits to clear within three balls, with three stars for doing it on the first. 100 Pins is one game against 100 pins on a wide lane, where a perfect score is 3000.
+        Single has a score to pass for each rank, from 70 at Kyu 10 to 225 at Master. Each rank has three medals, one for passing and one for each of its two goals, and collecting them unlocks new ball colors. Tournament is a knockout against four bowlers with different styles, from Kuga in round 1 to Takano in the final. You can leave either one and pick it up later. Challenge has 10 splits to clear within three balls, with three stars for doing it on the first. 100 Pins is one game against 100 pins on a wide lane, where a perfect score is 3000.
+      </p>
+
+      <h3>Pro Mode</h3>
+      <p>
+        Collect all 36 medals in Single to open <strong>Pro Mode</strong>. You climb four of the ranks again without the aiming guide or hints, and then try for a perfect 300. Everyone plays it on Normal. You get the Modern Urethane ball when it opens, Flip for passing one rank, Grit for three, and Crystal for the 300.
       </p>
 
       <h3>Playing a friend online</h3>
@@ -148,12 +168,12 @@ function GuideEn() {
         Choose Online match on the title screen and press <strong>Invite a friend</strong> to make a link. The match starts when your friend opens it and enters a name. You take turns, a frame each, and compare scores after 10 frames. Your friend&apos;s ball takes the same line on your screen, and the pins fall the same way.
       </p>
       <p>
-        You both bowl on the same lane. The oil wears in a match even if you play on Easy. If the connection drops, open the page again and carry on from there.
+        Whoever sends the invitation sets the difficulty. Easy, Normal and Pro put both of you on the same terms, and Each lets you keep your own setting. Your friend&apos;s difficulty is shown next to their name. You both bowl on the same lane, and except on Easy the oil wears from both players&apos; balls. Day or Night is up to you, on your own screen. If the connection drops, open the page again and carry on from there.
       </p>
 
       <h3>Night mode</h3>
       <p>
-        Switch between Day and <strong>Night</strong> on the title screen. At night the lights go down, the ball and pins glow, and music plays in the hall. The lettering and the cheers get bigger as you string strikes together. The ball and the pins behave the same as by day, so your usual line still works.
+        Switch between Day and <strong>Night</strong> on the title screen. At night the lights go down, the ball and pins glow, and music plays in the hall. There are six songs, each with its own lighting. To pick one, press the <strong>note button</strong> at the bottom of the screen before you throw. The lettering and the cheers get bigger as you string strikes together. The ball and the pins behave the same as by day, so your usual line still works.
       </p>
 
       <h3>Sending a throw</h3>

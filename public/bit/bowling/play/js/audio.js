@@ -1,20 +1,26 @@
 // 音。素材はすべてCC0の実録(snd/ と credits.json)。強さ・距離・左右で鳴らし分ける。
-const ONE = ['strike1', 'strike2', 'strike3', 'hit1', 'hit2', 'hit3', 'hit4', 'hit5', 'hit6', 'hit7', 'hit8', 'ring1', 'ring2', 'ring3', 'ring4', 'ring5', 'ring6', 'ring7', 'ring8', 'ring9', 'ring10', 'fall1', 'fall2', 'fall3', 'fall4', 'fall5', 'fall6', 'fall7', 'fall8', 'fall9', 'fall10', 'drop1', 'drop2', 'reset', 'clap', 'clap2', 'ooh', 'step1', 'step2', 'step3', 'sweep', 'cap', 'clink1', 'clink2', 'clink3', 'five', 'yell', 'heh'], LOOP = ['roll', 'rollbody', 'alley'];
+const ONE = ['strike1', 'strike2', 'strike3', 'hit1', 'hit2', 'hit3', 'hit4', 'hit5', 'hit6', 'hit7', 'hit8', 'ring1', 'ring2', 'ring3', 'ring4', 'ring5', 'ring6', 'ring7', 'ring8', 'ring9', 'ring10', 'fall1', 'fall2', 'fall3', 'fall4', 'fall5', 'fall6', 'fall7', 'fall8', 'fall9', 'fall10', 'drop1', 'drop2', 'reset', 'clap', 'clap2', 'ooh', 'step1', 'step2', 'step3', 'sweep', 'cap', 'clink1', 'clink2', 'clink3', 'five', 'yell', 'heh'], LOOP = ['roll', 'rollbody', 'hall', 'far'];
 // 録音ごとの大きさの違いを打ち消す倍率(いちばん大きい50ミリ秒を、同じ仲間の中でそろえる)
 const EVEN = {hit1: 0.85, hit2: 0.77, hit3: 1.0, hit4: 1.6, hit5: 0.91, hit6: 0.94, hit7: 1.27, hit8: 1.07, ring1: 0.92, ring2: 0.83, ring3: 0.89, ring4: 0.82, ring5: 1.0, ring6: 1.28, ring7: 0.71, ring8: 1.62, ring9: 1.44, ring10: 1.18, fall1: 1.05, fall2: 1.3, fall3: 0.85, fall4: 0.92, fall5: 0.97, fall6: 0.87, fall7: 0.92, fall8: 1.16, fall9: 1.06, fall10: 1.06};
-const LEN = {roll: 2.498549, rollbody: 4.794014, alley: 30.604444};   // 輪の長さ(秒)
+// 音をためておく長さ(秒)。最小(interactive)だと、ナイトでストライクの後など処理が詰まるたびに途切れて、バリバリ割れて聞こえた(2026-12-28)。
+// 増えた遅れのぶんは、鳴る時刻が先に分かっている音(球が落ちる、ピンに当たる、足音)を lead 秒だけ早く出して消す
+const ROOM = .08, USUAL = .012;
+const LEN = {roll: 2.498549, rollbody: 4.794014, hall: 58.8};   // 輪の長さ(秒)
+// 遠くのレーンの音(far.mp3 の中の場所、長さ、ざわめきより何dB大きいか)。前の10個がピン、後ろの6個が球の落ちる音
+const FAR = [[0.2, 1.76, 18.1], [2.11, 2.06, 11.5], [4.32, 2.06, 13.9], [6.53, 2.06, 14], [8.74, 1.71, 13], [10.6, 1.61, 20], [12.36, 2.06, 15.1], [14.57, 1.21, 16.3], [15.93, 2.06, 16.7], [18.14, 2.06, 16.9], [20.35, 1.66, 10.2], [22.16, 2.06, 11.1], [24.37, 2.06, 12.9], [26.58, 1.51, 14.7], [28.24, 2.06, 21.5], [30.45, 2.06, 27.3]], FARPIN = 10;
 export class Sound {
   constructor() { this.buf = {}; this.on = true; this.lx = 0; this.lz = 6; this.raw = Promise.all([...ONE, ...LOOP].map(async n => { try { return [n, await (await fetch(`snd/${n}.mp3`)).arrayBuffer()]; } catch { return null; } })).then(l => l.filter(Boolean)); }   // 1つ読めなくても、ほかの音は鳴らす
   async start() { // 最初のタップで呼ぶ
     if (this.ctx) { this.ctx.resume(); return; }
-    const C = this.ctx = new (window.AudioContext || window.webkitAudioContext)({ latencyHint: 'interactive' }); C.resume();
+    const C = this.ctx = new (window.AudioContext || window.webkitAudioContext)({ latencyHint: ROOM }); C.resume();
     // 場内の響き(録音ではなく計算)。天井と壁の初めの反射と、高い音ほど早く消える残り。種を決めてあるので、いつも同じ響きになる
     const sr = C.sampleRate, n = sr * 1.25 | 0, ir = C.createBuffer(2, n, sr); let sd = 20261223; const rnd = () => (sd = (sd * 48271) % 2147483647) / 2147483647, A = f => 1 - Math.exp(-2 * Math.PI * f / sr), aL = A(330), aM = A(2300), aH = A(6500);
     for (let c = 0; c < 2; c++) { const d = ir.getChannelData(c); let l = 0, m = 0, h = 0; for (let i = 0; i < n; i++) { const t = i / sr, w = rnd() * 2 - 1, up = Math.min(1, Math.max(0, (t - .016) / .035)); l += (w - l) * aL; m += (w - m) * aM; h += (w - h) * aH; d[i] = up * (l * 2.1 * Math.exp(-t * 6.4) + (m - l) * .95 * Math.exp(-t * 6.6) + (h - m) * .62 * Math.exp(-t * 12.5)); }
       for (const [t, g] of [[.0085, .9], [.0137, -.7], [.0189, .62], [.0243, .55], [.0312, -.46], [.0405, .4], [.0527, -.3]]) { const k = (t * (1 + (c ? .07 : -.05) * (rnd() + .3))) * sr | 0; for (let q = 0; q < 9; q++) d[k + q] += g * .55 * Math.exp(-q * .55); } }
     this.ir = ir; this.wire(C);
     for (const [k, a] of await this.raw) try { this.buf[k] = await C.decodeAudioData(a.slice(0)); } catch { }
-    this.loop('alley', 1.1);
+    this.loop('hall', .78, false, -.8); this.loop('hall', .78, false, .8, LEN.hall * .43);   // 同じざわめきを、ずらして左右から。前は30秒の輪に大きな当たりが焼き込まれていて、くり返しに聞こえた(2026-12-28)
+    this.far = { w: 3 + Math.random() * 6, q: [], bag: [[], []] };
     this.rollA = this.loop('roll', 0, true); this.rollB = this.loop('rollbody', 0, true);
   }
   wire(C) { this.ctx = C; const comp = C.createDynamicsCompressor(); comp.threshold.value = -7; comp.knee.value = 5; comp.ratio.value = 14; comp.attack.value = .001; comp.release.value = .09;   // 割れを止めるだけ。ふだんの大小には触らない
@@ -24,8 +30,16 @@ export class Sound {
     const O = window.OfflineAudioContext || window.webkitOfflineAudioContext; if (!O || !this.ir || !this.buf.hit1 || !(plan.want > 0)) return; const t0 = plan[0].t, sr = this.ctx.sampleRate, goal = REAL.a * 20 * Math.log10(plan.want) + REAL.b;
     try { for (let i = 0; i < 2; i++) { const C = new O(2, sr * 1.1 | 0, sr), q = Object.create(this); q.on = true; q.lz = -18.288 + 7.4; q.wire(C); for (const p of plan) if (p.t - t0 < .9) q.play(p.n, { ...p, at: .02 + p.t - t0 }); const k = Math.pow(10, Math.max(-6, Math.min(6, goal - loudness(await C.startRendering()))) / 20); if (plan.used) return; for (const p of plan) { p.g *= k; } if (Math.abs(k - 1) < .03) return; } } catch { }
   }
+  get lead() { return Math.max(0, Math.min(.1, (this.ctx?.baseLatency || 0) - USUAL)); }
   mute(v) { this.on = !v; if (this.out) this.out.gain.setTargetAtTime(this.on ? PRE : 0, this.ctx.currentTime, .03); }
-  loop(n, g, tone) { const b = this.buf[n]; if (!b) return null; const C = this.ctx, s = C.createBufferSource(), v = C.createGain(); s.buffer = b; s.loop = true; s.loopStart = .1; s.loopEnd = .1 + LEN[n]; v.gain.value = g; let f = null, p = C.createStereoPanner(); if (tone) { f = C.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 5000; const h = C.createBiquadFilter(); h.type = 'highshelf'; h.frequency.value = 650; h.gain.value = 6; s.connect(h).connect(f).connect(p); } else s.connect(p); p.connect(v).connect(this.out); let w = null; if (tone) { w = C.createGain(); w.gain.value = 0; v.connect(w).connect(this.rev); } s.start(0, .1); return { s, v, f, p, w }; }
+  // 遠くのレーンの一投。球が落ちて、2.4〜3.2秒でピンに届く。間も、左右も、大きさも、音の種類もそのつど変わる。自分の球が転がっている間は、新しい一投を始めない
+  hall(dt, busy) {
+    const f = this.far; if (!f || this.ctx.state !== 'running') return; const R = (a, b) => a + Math.random() * (b - a); f.w -= dt;
+    if (f.w <= 0) { if (busy) f.w = R(2, 8); else { f.w = R(7, 17); const x = R(-.9, .9), up = R(9, 16), t = R(2.4, 3.2); if (Math.random() < .75) f.q.push([0, 1, x, up - 2]); if (Math.random() < .85) f.q.push([t, 0, x, up]); } }
+    for (const e of f.q) e[0] -= dt; while (f.q[0]?.[0] <= 0) { const [, k, x, up] = f.q.shift(), b = f.bag[k]; if (!b.length) { for (let i = k ? FARPIN : 0; i < (k ? FAR.length : FARPIN); i++) b.push(i); b.sort(() => Math.random() - .5); if (b[0] === f.last) b.push(b.shift()); } this.distant(f.last = b.shift(), x, up); }
+  }
+  distant(i, x, up) { const b = this.buf.far, [o, d, p] = FAR[i]; if (!b) return; const C = this.ctx, s = C.createBufferSource(), v = C.createGain(), q = C.createStereoPanner(); s.buffer = b; v.gain.value = 1.1 * Math.pow(10, (up - p) / 20); q.pan.value = x; s.connect(v).connect(q).connect(this.out); s.start(0, o, d); }
+  loop(n, g, tone, x = 0, from = 0) { const b = this.buf[n]; if (!b) return null; const C = this.ctx, s = C.createBufferSource(), v = C.createGain(); s.buffer = b; s.loop = true; s.loopStart = .1; s.loopEnd = .1 + LEN[n]; v.gain.value = g; let f = null, p = C.createStereoPanner(); p.pan.value = x; if (tone) { f = C.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 5000; const h = C.createBiquadFilter(); h.type = 'highshelf'; h.frequency.value = 650; h.gain.value = 6; s.connect(h).connect(f).connect(p); } else s.connect(p); p.connect(v).connect(this.out); let w = null; if (tone) { w = C.createGain(); w.gain.value = 0; v.connect(w).connect(this.rev); } s.start(0, .1 + from); return { s, v, f, p, w }; }
   play(n, { g = 1, rate = 1, x = 0, z = this.lz, lp = 0, wet = .25, at = 0, off = 0, dur = 0, fade = .05, tau = 0, hold = 0, hs = 0 } = {}) {
     const b = this.buf[n]; if (!b || g < .004) return; const C = this.ctx, d = Math.hypot(x - this.lx, z - this.lz, 1), t = C.currentTime + at + d / 343, s = C.createBufferSource(), v = C.createGain(), p = C.createStereoPanner(); s.buffer = b; s.playbackRate.value = rate;
     const k = g * (EVEN[n] ?? 1) / PRE * Math.min(1, 1.35 / Math.pow(Math.max(1, d / 3), .75)); v.gain.value = k; p.pan.value = Math.max(-.7, Math.min(.7, (x - this.lx) / (d * .35 + .6))); let o = s; const cut = lp || Math.max(2500, 16000 - d * 420); { const f = C.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = cut; o.connect(f); o = f; } if (hs) { const f = C.createBiquadFilter(); f.type = 'highshelf'; f.frequency.value = 1300; f.gain.value = Math.max(-9, Math.min(8, hs)); o.connect(f); o = f; }

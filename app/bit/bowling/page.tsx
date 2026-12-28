@@ -90,12 +90,14 @@ export default function BowlingPage() {
         rulesSub={<T ja="1フレームに2投。1投目で全部倒せばストライク、2投目で残りを倒せばスペアです。ストライクには次の2投、スペアには次の1投の本数が足されるので、続けて取るほど点が伸びます。" en="You get two balls a frame. Knock everything down with the first for a strike, or clear the rest with the second for a spare. A strike adds the pins of your next two balls and a spare those of the next one, so runs of them score high." />}
         chips={([
           ["シングル：10級からマスターまで、12段の合格点", "Single: 12 ranks to pass, Kyu 10 to Master"],
+          ["プロモード：メダル36個で開く、ヒントなしの5段", "Pro Mode: five ranks without hints, opened by 36 medals"],
           ["大会：4人の相手と、1対1の勝ち抜き", "Tournament: four opponents, one at a time"],
           ["チャレンジ：スプリット10問 / 連続ストライク", "Challenge: 10 splits / strike streak"],
           ["100ピン：ピンが100本のレーンで1ゲーム", "100 Pins: one game against 100 pins"],
-          ["ナイトモード：暗い場内で球とピンが光る", "Night mode: ball and pins glow in the dark"],
+          ["ナイトモード：暗い場内で球とピンが光る、曲は6曲", "Night mode: glowing ball and pins, six songs"],
           ["やさしい / ふつう / プロ", "Easy / Normal / Pro"],
           ["右投げ / 左投げ", "Right-handed / Left-handed"],
+          ["着せ替え：ボウリングシャツとユニフォーム、5色ずつ", "Outfits: bowling shirts and uniforms, five colors each"],
           ["オンライン対戦：リンクを送って友だちと1対1", "Online match: send a friend a link"],
           ["シェア：投げた一投をリンクで送る", "Share: send any throw as a link"],
         ]).map(([ja, en]) => <T key={en} ja={ja} en={en} />)}

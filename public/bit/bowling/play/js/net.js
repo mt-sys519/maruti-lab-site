@@ -3,7 +3,9 @@ const HERE = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
 const ASK = () => { try { return top.location.search; } catch { return location.search; } };
 export const SERVER = (HERE && new URLSearchParams(ASK()).get('ws')) || 'wss://bowling-room.mt-kiryu.workers.dev';   // ?ws= は手元で確かめる時だけ
 // 部屋の名前。読み違えやすい字(0とO、1とI)は使わない
-export const newCode = () => { const A = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; return [...crypto.getRandomValues(new Uint8Array(8))].map(v => A[v & 31]).join(''); }, isCode = c => /^[A-Z0-9]{8}$/.test(c || '');
+const MARK = { easy: '1', normal: 'I', pro: '0' };   // 頭の字は、ホストが決めた難しさのしるし(2人とも同じになる)。しるしの無い名前は「各自」。どれも、ふつうの部屋の名前には出ない字で、サーバーはそのまま名前として扱う
+export const roomLv = c => Object.keys(MARK).find(k => MARK[k] === c?.[0]) || null;
+export const newCode = lv => { const A = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; return [...crypto.getRandomValues(new Uint8Array(8))].map((v, i) => !i && MARK[lv] || A[v & 31]).join(''); }, isCode = c => /^[A-Z0-9]{8}$/.test(c || '');
 export class Link {
   // hello: つながるたびに最初に送る物を返す。on: 届いた物を受け取る({ t: 'down' } は、切れて、つなぎ直している)
   constructor(code, hello, on) { Object.assign(this, { code, hello, on, ws: null, dead: false, n: 0, heard: 0 }); this.wake = () => { if (document.hidden) return; if (!this.ws) this.n = 0; this.check(true); }; document.addEventListener('visibilitychange', this.wake); addEventListener('online', this.wake); addEventListener('pageshow', this.wake); this.beat = setInterval(() => this.check(), 25000); this.since = 0; this.open(); }

@@ -23,26 +23,37 @@ export const STAGES = [
   { n: ja('三段'), key: 'long', pass: 180, g: [G.st(6), G.end(20)] }, { n: ja('四段'), key: 'house', pass: 190, g: [G.run(4), G.op(1)] },
   { n: ja('五段'), key: 'flat', pass: 205, g: [G.mk(8), G.st(6)] }, { n: ja('マスター'), key: 'house', pass: 225, g: [G.run(5), G.op(0)] },
 ];
+// プロモード。上の12段のメダル36個がそろった人にだけ開く。いまある段を、手がかりなし(mute)でもう一度登る。レーン、合格点、課題は元の段のまま、難しさは設定に関係なく「ふつう」。並びが記録の番号なので、足す時は最後に足す
+const again = (i, id) => ({ ...STAGES[i], id, r: { lv: 'normal', mute: 1 } });
+STAGES.push(again(5, 'p-1k'), again(8, 'p-3d'), again(10, 'p-5d'), again(11, 'p-m'), { n: ja('300'), key: 'house', pass: 300, g: [G.run(6), G.run(9)], id: 'p-300', r: { lv: 'normal', mute: 1 }, t: ja('300点（パーフェクト）で合格') });
+export const BASE = 12, HALL = STAGES.length - BASE;
+// プロモードの球。has(solo) がそろったかどうか、t はもらい方
+export const PRIZE = [{ k: 'mod', t: ja('メダル36個'), has: q => q.open }, { k: 'flip', t: ja('プロモードを1つ合格'), has: q => q.halls >= 1 }, { k: 'grit', t: ja('プロモードを3つ合格'), has: q => q.halls >= 3 }, { k: 'crys', t: ja('プロモードの「300」に合格'), has: q => !!(q.d.m[STAGES.findIndex(s => s.id === 'p-300')] & 1) }];
 export const goalState = (q, g) => { const v = q.now(g); if (q.need) return { v, ok: v >= q.need, dead: false, s: `${Math.min(v, q.need)} / ${q.need}` }; return { v, ok: g.over && v <= q.cap, dead: v > q.cap, s: q.cap ? `${v} / ${q.cap}` : v ? '' : '' }; };
 const NEW = () => ({ at: 0, m: STAGES.map(() => 0), best: {}, last: [], n: 0, st: 0, ball: 0, sp: 0, tr: 0 });
 export class Solo {
   constructor(store) { this.store = store; const d = store.get('solo', null); this.d = Object.assign(NEW(), d); if (!d) { const b = store.get('best', 0); if (b) this.d.best.all = { s: b }; } while (this.d.m.length < STAGES.length) this.d.m.push(0); }
   save() { this.store.set('solo', this.d); }
-  get medals() { return this.d.m.reduce((n, b) => n + (b & 1) + (b >> 1 & 1) + (b >> 2 & 1), 0); }
-  get top() { let i = 0; while (i < STAGES.length && this.d.m[i] & 1) i++; return Math.min(i, STAGES.length - 1); }   // いま挑める一番上の段
-  get rank() { let r = ''; STAGES.forEach((s, i) => { if (this.d.m[i] & 1) r = s.n; }); return r; }
+  get medals() { return this.d.m.slice(0, BASE).reduce((n, b) => n + (b & 1) + (b >> 1 & 1) + (b >> 2 & 1), 0); }
+  get open() { return this.medals === BASE * 3; }
+  get halls() { return this.d.m.slice(BASE).filter(b => b & 1).length; }
+  get balls() { return this.open ? PRIZE.filter(p => p.has(this)).map(p => p.k) : []; }
+  // 合格した後に進む段。プロモードでは、まだ合格していない段
+  after(i) { if (i < BASE - 1 && !this.open) return i + 1; if (!this.open) return null; for (let k = 1; k <= HALL; k++) { const j = BASE + (Math.max(0, i - BASE + 1) + k - 1) % HALL; if (!(this.d.m[j] & 1)) return j; } return null; }
+  get top() { let i = 0; while (i < BASE && this.d.m[i] & 1) i++; return Math.min(i, BASE - 1); }   // いま挑める一番上の段
+  get rank() { let r = ''; STAGES.slice(0, BASE).forEach((s, i) => { if (this.d.m[i] & 1) r = s.n; }); return r; }
   get avg() { const l = this.d.last.slice(-10); return l.length ? Math.round(l.reduce((a, b) => a + b, 0) / l.length) : 0; }
   bestOf(key) { return this.d.best[key] || null; }
   // 自己ベストの試合の、同じ所(投げ終えたフレーム)までの点との差。まだ点が決まっていなければ null
   pace(g, key) { const b = this.d.best[key]; if (!b?.r) return null; const h = new Game(); h.rolls = b.r; const A = F(g), B = F(h); let k = -1; A.forEach((f, i) => { if (f.total != null) k = i; }); return k < 0 ? { best: b.s, d: null } : { best: b.s, d: A[k].total - (B[k].total ?? 0), k: k + 1 }; }
   // 試合が終わった。戻り値: 何が新しく決まったか
-  finish(g, key, stage) { const d = this.d, s = g.score, out = { s, news: [], pass: false, before: this.rank, medalsBefore: this.medals }; const r = g.rolls.slice(); d.n++; d.last.push(s); d.last = d.last.slice(-20); const bs = balls(g); d.ball += bs.length; d.st += bs.filter(v => v === 10).length; d.sp += spares(g); d.tr += bs.filter(v => v < 10).length;
+  finish(g, key, stage) { const d = this.d, s = g.score, out = { s, news: [], pass: false, before: this.rank, medalsBefore: this.medals, ballsBefore: this.balls, openBefore: this.open }; const H = STAGES[stage]?.id; if (H) key = H; const r = g.rolls.slice(); d.n++; if (!H) { d.last.push(s); d.last = d.last.slice(-20); } const bs = balls(g); d.ball += bs.length; d.st += bs.filter(v => v === 10).length; d.sp += spares(g); d.tr += bs.filter(v => v < 10).length;
     const old = d.best[key]?.s ?? 0, all = d.best.all?.s ?? 0; out.old = old; if (s > old) { d.best[key] = { s, r }; out.newBest = old > 0; } if (s > all) { d.best.all = { s, r }; out.newAll = all > 0; }
-    if (stage != null) { const S = STAGES[stage], bits = (s >= S.pass ? 1 : 0) | (goalState(S.g[0], g).ok ? 2 : 0) | (goalState(S.g[1], g).ok ? 4 : 0); out.pass = !!(bits & 1); out.bits = bits; out.first = out.pass && !(d.m[stage] & 1); out.gain = [0, 1, 2].filter(i => bits >> i & 1 && !(d.m[stage] >> i & 1)); d.m[stage] |= bits; if (out.first && stage + 1 < STAGES.length) d.at = stage + 1; }
-    out.rank = this.rank; out.medals = this.medals; this.save(); return out; }
+    if (stage != null) { const S = STAGES[stage], bits = (s >= S.pass ? 1 : 0) | (goalState(S.g[0], g).ok ? 2 : 0) | (goalState(S.g[1], g).ok ? 4 : 0); out.pass = !!(bits & 1); out.bits = bits; out.first = out.pass && !(d.m[stage] & 1); out.gain = [0, 1, 2].filter(i => bits >> i & 1 && !(d.m[stage] >> i & 1)); d.m[stage] |= bits; if (out.first) d.at = this.after(stage) ?? stage; }
+    out.rank = this.rank; out.medals = this.medals; out.balls = this.balls.filter(k => !out.ballsBefore.includes(k)); out.opened = this.open && !out.openBefore; this.save(); return out; }
   get rates() { const d = this.d; return { st: d.ball ? Math.round(100 * d.st / d.ball) : 0, sp: d.tr ? Math.round(100 * d.sp / d.tr) : 0 }; }
 }
 // 球の色。印(メダル)が増えると選べる色が増える
 export const SKINS = [
-  { k: 'a', n: ja('青'), need: 0 }, { k: 'b', n: ja('赤'), need: 0 }, { k: 'c', n: ja('翠'), need: 0 }, { k: 'd', n: ja('黒'), need: 3 }, { k: 'e', n: ja('琥珀'), need: 6 }, { k: 'f', n: ja('桜'), need: 10 }, { k: 'g', n: ja('白磁'), need: 15 }, { k: 'h', n: ja('夜光'), need: 21 }, { k: 'i', n: ja('金箔'), need: 28 },
+  { k: 'a', c: '#2a5bd0', n: ja('青'), need: 0 }, { k: 'b', c: '#c02a22', n: ja('赤'), need: 0 }, { k: 'c', c: '#1f9b6c', n: ja('翠'), need: 0 }, { k: 'd', c: '#4a4d57', n: ja('黒'), need: 3 }, { k: 'e', c: '#d08322', n: ja('琥珀'), need: 6 }, { k: 'f', c: '#e78fa8', n: ja('桜'), need: 10 }, { k: 'g', c: '#ecebe6', n: ja('白磁'), need: 15 }, { k: 'h', c: '#6a45c8', n: ja('夜光'), need: 21 }, { k: 'i', c: '#b79a55', n: ja('金箔'), need: 28 },
 ];

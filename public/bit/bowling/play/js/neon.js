@@ -8,6 +8,7 @@ const G = {
   E: [58, 'M56 12H8V100H56M8 55H48'], P: [62, 'M8 100V12H36Q60 12 60 37Q60 62 36 62H8'], A: [64, 'M2 100L32 12L62 100M13 70H51'], D: [64, 'M8 12V100H28Q62 100 62 56Q62 12 28 12Z'], O: [68, 'M34 12Q64 12 64 56Q64 100 34 100Q4 100 4 56Q4 12 34 12Z'],
   U: [66, 'M6 12V70Q6 100 33 100Q60 100 60 70V12'], B: [64, 'M8 12V100H38Q62 100 62 77Q62 55 38 55H8M38 55Q56 55 56 34Q56 12 36 12H8'], L: [58, 'M8 12V100H56'], Y: [64, 'M2 12L32 56L62 12M32 56V100'], '!': [16, 'M8 12V70M8 97V100'],
   F: [56, 'M56 12H8V100M8 55H48'], H: [64, 'M8 12V100M56 12V100M8 55H56'], V: [64, 'M2 12L32 100L62 12'], X: [62, 'M4 12L58 100M58 12L4 100'], G: [68, 'M62 28Q54 12 34 12Q4 12 4 56Q4 100 34 100Q62 100 62 70V60H38'], N: [64, 'M8 100V12L56 100V12'], C: [64, 'M60 28Q53 12 34 12Q4 12 4 56Q4 100 34 100Q53 100 60 84'],
+  M: [76, 'M8 100V12L38 70L68 12V100'], Z: [62, 'M6 12H56L6 100H58'], 9: [64, 'M58 40Q58 66 32 66Q6 66 6 39Q6 12 32 12Q58 12 58 40V62Q58 100 28 100Q14 100 9 90'],
 };
 const COL = ['#ff3d9a', '#9d63ff', '#22c4ff', '#24f5a6', '#ffae2b'], TALL = 1.34, SLANT = .17, GAP = 25, PAD = 40, HT = 100 * TALL;
 // 線を、縦に伸ばして前へ傾ける(管の太さは変えない)
@@ -24,6 +25,9 @@ export function sign(x, word, cx, cy, w, h, night) {
   if (night) { x.globalCompositeOperation = 'lighter'; for (const s of [-1, 1]) { const y = cy + s * (HT / 2 + 27) * k, l = (tw / 2 + 14) * k, sx = -s * HT / 2 * SLANT * k * .75; for (const [lw, a] of [[13, .14], [6, .4], [2.4, 1]]) { x.strokeStyle = lw < 3 ? '#fffaf2' : COL[s + 2]; x.lineWidth = lw * k * 1.3; x.globalAlpha = a; x.beginPath(); x.moveTo(cx + sx - l, y); x.lineTo(cx + sx + l, y); x.stroke(); } } x.globalAlpha = 1; x.globalCompositeOperation = 'source-over'; L.forEach(([ch, a, b], i) => { const im = sprite(ch, COL[i % 5], k); x.drawImage(im, cx + (a + b / 2 + 50 * SLANT - tw / 2) * k - im.width / 2, cy - im.height / 2); }); }
   else for (const [c, lw, dy] of [['rgba(10,6,4,.35)', 46, 7], ['#130c08', 36, 4], ['#ff8a4c', 28, 1.5], ['#fff3df', 19, 0]]) for (const [ch, a] of L) { x.save(); x.translate(cx + (a - tw / 2) * k, cy - HT / 2 * k + dy * k); x.scale(k, k); x.strokeStyle = c; x.lineWidth = lw; x.stroke(bend(G[ch][1])); x.restore(); }
   x.restore(); }
+// 曲名などを、細いネオン管の一列で描く(色なし)。赤=光る芯、緑=にじみ。色は使う側で付ける
+export function tubes(s) { const L = []; let p = 0; for (const ch of s.toUpperCase()) { if (!G[ch]) { p += 40; continue; }   /* 空白と、まだ形の無い字 */  L.push([ch, p]); p += G[ch][0] + GAP; } const w = p - GAP + 100 * SLANT + 60, h = HT + 60, k = 128 / h, c = document.createElement('canvas'); c.width = Math.ceil(w * k); c.height = 128; const x = c.getContext('2d'); x.fillStyle = '#000'; x.fillRect(0, 0, c.width, 128); x.scale(k, k); x.translate(30, 30); x.lineCap = x.lineJoin = 'round'; x.globalCompositeOperation = 'lighter';
+  for (const [lw, st] of [[44, 'rgba(0,255,0,.10)'], [30, 'rgba(0,255,0,.16)'], [19, 'rgba(0,255,0,.34)'], [8.5, 'rgb(255,120,0)']]) for (const [ch, a] of L) { x.save(); x.translate(a, 0); x.strokeStyle = st; x.lineWidth = lw; x.stroke(bend(G[ch][1])); x.restore(); } return c; }
 export class Neon {
   constructor() { this.on = false; }
   // word: 出す字、sub: 下に添える字、life: 出ている秒数、echo: 弾けて広がる残像の数

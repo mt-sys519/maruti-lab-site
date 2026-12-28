@@ -1,21 +1,54 @@
 import { ja } from './i18n.js';
-// ナイトモードの店内BGM。原曲を1曲まるごと、いつも同じ大きさで流し続ける。場面で変えない(変えると不自然と言われた)。
-// 店のスピーカーらしさは、場内の響き(ピンの音と同じもの)を薄く足すだけ。MP3 の作り方は ../../曲/make_bgm.py
-const BPM = 155, HEAD = .041;   // HEAD: 原曲の中で、拍の頭がある時刻(秒)
-const LEVEL = .25, ROOM = 2.6;   // 大きさと、響きへ送る量。先の回路で2倍になるので、.4 を超えると、ピンの音と重なった時に音がつぶれる
+// ナイトモードの店内BGM。原曲を1曲まるごと、いつも同じ大きさで流し、終わったら同じ曲を頭から流す。場面で変えない(変えると不自然と言われた)。
+// 曲は、本人が選んだ時しか変わらない(2026-12-28、「勝手に変わらないようにして」)。次に開いた時も同じ曲。設定のジュークボックスで選ぶ(pick)
+// 店のスピーカーらしさ(場内の響きと、低い音・高い音の削り)は、先にファイルへ入れてある。曲の足し方は ../../曲/README.md
+// 曲は、ピンの音とは別の出口から流す。ピンの音は反応優先(ためる量が最小)なので、同じ出口だと、処理が詰まるたびに曲がブツブツ途切れた(2026-12-28)。曲は AHEAD 秒ぶんためる
+// bpm と head(原曲の中で、拍の頭がある時刻、秒)は、場内の光を拍に合わせるため。大きさは曲ごとに変えない(原曲はどれも -15.5 LUFS ほど)
+// map は、途中で速さが揺れる曲の拍の表([秒, 拍の番号]。間はまっすぐ)。曲/beatmap.py で作る。5曲目は182の速さなので、キックのある1つおきの拍だけで光らせる
+export const SONGS = [{ n: 'Neon Night Arcade', f: 'night_song1.m4a', e: '6667773777777777777778777778888888888887688888999998778', bpm: 155, head: .041 }, { n: 'Velvet Mallets', f: 'night_song2.m4a', e: '000100117776777777766775187788887988788831888888874000000049989999870', bpm: 114, head: .307 }, { n: 'Phosphor 99', f: 'night_song3.m4a', e: '01212233487877777777878878787667777777888776777778288777778886000088888888899898870540', bpm: 94.13, head: .137 },
+  { n: 'Kaleido Drop', f: 'night_song4.m4a', e: '03456644321121555565750067777777444443477777768887887765655205565554777777764545568887887789888873024444888888773', bpm: 132, map: [[0.0,0.714],[19.65,43.054],[37.6,81.871],[51.45,111.685],[58.1,126.09],[70.5,153.15],[84.0,182.685],[122.75,267.861],[131.7,287.516],[141.3,308.757],[160.95,352.286],[185.65,406.925],[207.0,454.284],[217.2,476.86],[226.7,497.987]] },
+  { n: 'Last Frame Hero', f: 'night_song5.m4a', e: '667667777786666676777677777687888888779889985', bpm: 91.2, map: [[0.0,0.463],[15.05,23.256],[27.5,42.185],[41.95,64.091],[67.25,102.55],[90.6,138.116]] }, { n: 'Halogen Heart', f: 'night_song6.m4a', e: '00356778877777988777777777758878777888877576788868888778776798998888888888886888888886', bpm: 138, map: [[0.0,0.513],[34.0,78.625],[71.95,165.907],[110.2,253.936],[173.55,399.931]] }];
+const LEVEL = .5, TAIL = 1.3, AHEAD = .2;   // ファイルは、流す大きさの2倍で入れてある。最後の TAIL 秒は響きの余韻だけ
+const GAP = 1.6, EARLY = 30;      // 終わってから頭に戻るまでの間(秒)と、次の回を予約する残り時間(秒)
 export class Music {
-  constructor(snd) { this.snd = snd; this.src = null; this.busy = false; this.want = false; }
-  load() { return this.raw ??= fetch('snd/night_bgm.mp3').then(r => { if (!r.ok) throw new Error('night_bgm'); return r.arrayBuffer(); }); }
-  // 音の回路ができてから(最初に触った後)鳴らし始める。読めなければ、曲なしでそのまま遊べる
-  async start() {
-    this.want = true; const C = this.snd.ctx; if (this.src || this.busy || this.bad || !C || !this.snd.lim) return; this.busy = true;
-    try { if (!this.buf) { this.buf = await C.decodeAudioData(await this.load()); this.raw = null; } } catch (e) { this.bad = true; this.busy = false; console.warn(ja('曲を読み込めませんでした'), e); return; }
-    this.busy = false; if (!this.want) return;
-    const s = C.createBufferSource(), g = C.createGain(), hp = C.createBiquadFilter(), hs = C.createBiquadFilter(), w = C.createGain(), t0 = C.currentTime + .05;
-    s.buffer = this.buf; s.loop = true; hp.type = 'highpass'; hp.frequency.value = 70; hs.type = 'highshelf'; hs.frequency.value = 5000; hs.gain.value = -3; w.gain.value = ROOM; g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(LEVEL, t0 + .6);
-    s.connect(hp).connect(hs).connect(g); g.connect(this.snd.lim); g.connect(w).connect(this.snd.rev); s.start(t0); this.src = { s, g, w, t0 };
+  // on: いま曲を流す場面か。出口は触った時に開く(iPhone は、触った時しか開けない)
+  constructor(snd, store, on) { Object.assign(this, { snd, store, on, C: null, i: null, from: null, chg: 0, buf: null, src: null, nx: null, busy: false, want: false, turn: 0, bad: new Set() }); for (const e of ['pointerup', 'touchend', 'click']) addEventListener(e, () => this.open()); document.addEventListener('visibilitychange', () => { if (document.hidden) this.C?.suspend(); else this.open(); }); }
+  open() { if (!this.on() || !this.snd.lim || document.hidden) return; this.C ??= new (window.AudioContext || window.webkitAudioContext)({ latencyHint: AHEAD }); if (this.C.state !== 'running') this.C.resume().catch(() => { }); }
+  get first() { const n = this.store?.get('song', -1); return Number.isInteger(n) && SONGS[n] && !this.bad.has(n) ? n : this.after(-1); }   // 開いて最初の曲。前に流していた曲
+  after(i) { for (let k = 1; k <= SONGS.length; k++) { const j = (i + k) % SONGS.length; if (!this.bad.has(j)) return j; } return null; }
+  async read(i) { try { const r = await fetch('snd/' + SONGS[i].f); if (!r.ok) throw new Error(SONGS[i].f); return await this.C.decodeAudioData(await r.arrayBuffer()); } catch (e) { this.bad.add(i); console.warn(ja('曲を読み込めませんでした'), e); return null; } }
+  // 毎フレーム呼ぶ。音の回路ができてから(最初に触った後)鳴らし始める。読めない曲は飛ばし、全部読めなければ、曲なしでそのまま遊べる
+  step() {
+    if (!this.want || !this.C) { this.want = true; this.open(); } const C = this.C; if (!C) return; const q = this.src;
+    if (q && this.nx && C.currentTime >= this.nx.t0) { this.lead = this.src = this.nx; this.nx = this.from = null; return; }
+    if (q && !this.nx && C.currentTime > q.end + GAP) this.src = null;   // 画面を閉じていた間に、終わっていた
+    if (this.busy) return; if (this.src) { if (!this.nx && this.src.end - C.currentTime < EARLY) this.ready(this.i, true); return; }
+    if (this.i == null) this.i = this.first; if (this.i != null) this.ready(this.i, false);
   }
-  stop() { this.want = false; const q = this.src; if (!q) return; this.src = null; const t = this.snd.ctx.currentTime; q.g.gain.cancelScheduledValues(t); q.g.gain.setTargetAtTime(0, t, .15); q.s.stop(t + 1); }
+  async ready(i, next) { if (i == null) return; this.busy = true; const turn = this.turn, same = i === this.i && this.buf, b = same || await this.read(i), C = this.C; this.busy = false; if (turn !== this.turn) { if (b && i === this.i) this.buf = b; return; }   // 読んでいる間に、別の盤が選ばれた
+    if (!b) { if (!next) this.i = this.after(i); return; } if (!this.want) { if (!next) this.mark(i, b); return; }
+    if (next && this.src) this.nx = this.play(i, b, Math.max(C.currentTime + .05, this.src.end + GAP)); else { const cold = this.from == null; this.src = this.play(i, b, C.currentTime + (cold ? .05 : .95)); if (cold) this.lead = this.src; this.mark(i, b); } }
+  // 盤を選ぶ。いまの曲を絞り、選んだ曲を読めしだい鳴らす(もう読んであれば、すぐ)。読んでいる間や、入れ替わる間に選び直してもよい
+  pick(j) { const q = this.src, C = this.C, cur = q ? q.i : this.i ?? this.first; if (j == null || j === cur || this.bad.has(j)) return false; const n = this.nx, t = C?.currentTime ?? 0, on = q && t >= q.t0, ms = performance.now();
+    if (q) { q.g.gain.cancelScheduledValues(t); q.g.gain.setTargetAtTime(0, t, .12); q.s.stop(on ? t + .8 : t); } if (n) { n.s.stop(); n.g.disconnect(); }
+    Object.assign(this, { src: null, nx: null, chg: on || this.from == null ? ms : this.chg, from: on ? q.i : this.from ?? cur, i: j, buf: n && n.i === j ? n.s.buffer : null, turn: this.turn + 1 }); this.store?.set('song', j); return true; }   // 覚えるのは、本人が選んだ曲だけ(読めずに飛ばした時に、覚えた曲を変えない)
+  mark(i, b) { this.i = i; this.buf = b; }
+  play(i, b, t0) {
+    const C = this.C, s = C.createBufferSource(), g = C.createGain(); s.buffer = b; g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(LEVEL, t0 + .6);
+    s.connect(g).connect(C.destination); s.start(t0); return { i, s, g, t0, end: t0 + b.duration - TAIL };
+  }
+  stop() { this.want = false; this.from = null; this.turn++; const t = this.C?.currentTime; for (const q of [this.src, this.nx]) if (q) { q.g.gain.cancelScheduledValues(t); q.g.gain.setTargetAtTime(0, t, .15); q.s.stop(t + 1); } this.src = this.nx = null; setTimeout(() => { if (!this.want) this.C?.suspend(); }, 1500); }
+  // いま耳に届いている所(曲の時計、秒)。C.currentTime は、ためる量(AHEAD)ごとに飛び飛びにしか進まない(1秒に6回ほど)。そのまま使うと、盤も拍の光もコマ送りになるので、ふつうの時計で進めて、ずれを少しずつ合わせる
+  get heard() { const C = this.C, p = performance.now() / 1000, r = C.currentTime - (C.outputLatency || C.baseLatency || 0) - p; if (this.off == null || Math.abs(r - this.off) > .5) this.off = r; else this.off += (r - this.off) * (1 - Math.exp((this.offP - p) / .8)); this.offP = p; return p + this.off; }
+  // 盤と照明に使う、いまの様子。{ i 出ている盤, n 次の盤, sw 入れ替えの進み 0〜1, lit 照明 0〜1 }。選び直した時は暗くなり、新しい曲の頭で点く。同じ曲が頭に戻る時は、暗くしない
+  now() { const q = this.src, C = this.C, c01 = x => Math.max(0, Math.min(1, x)), F = .10;
+    if (!q) { if (this.from == null) { const i = this.i ?? this.first ?? 0; return { i, n: i, sw: 0, lit: 1 }; } const t = (performance.now() - this.chg) / 1000; return { i: this.from, n: this.i ?? this.from, sw: .5 * c01(t / .75), lit: Math.max(F, 1 - t / .35) }; }
+    if (C.state !== 'running') return { i: q.i, n: q.i, sw: 0, lit: 1 }; const t = this.heard, up = Math.max(F, c01(.25 + (t - q.t0) / .16));
+    if (t < q.t0) return this.from == null ? { i: q.i, n: q.i, sw: 0, lit: 1 } : { i: this.from, n: q.i, sw: .5 + .5 * c01(1 - (q.t0 - .12 - t) / .75), lit: F };
+    return { i: q.i, n: q.i, sw: 0, lit: this.alone(q) ? 1 : up }; }
+  alone(q) { return this.lead === q; }
+  // いま聞こえている所の盛り上がり(0〜1)。e は、2秒ごとの数字(曲/rise.py)
+  get rise() { const q = this.src, C = this.C, e = q && SONGS[q.i].e; if (!e || C.state !== 'running') return .8; const t = Math.max(0, Math.min(e.length - 1.001, (this.heard - q.t0) / 2 - .5)), i = t | 0; return (+e[i] + (+e[i + 1] - +e[i]) * Math.min(1, (t - i) * 3)) / 9; }
   // いま聞こえている拍の番号(小数)。曲が鳴っていない時は、ふつうの時計で同じ速さに進む
-  get beat() { const q = this.src, C = this.snd.ctx; if (!q || C.state !== 'running') return performance.now() / 1000 * BPM / 60; const t = Math.max(0, C.currentTime - q.t0 - (C.outputLatency || C.baseLatency || 0)) % this.buf.duration; return (t - HEAD) * BPM / 60 + 1; }
+  get beat() { const q = this.src, C = this.C, m = SONGS[q ? q.i : this.i ?? 0]; if (!q || C.state !== 'running') return performance.now() / 1000 * m.bpm / 60; const t = Math.max(0, this.heard - q.t0); if (m.map) { const M = m.map; let i = 1; while (i < M.length - 1 && M[i][0] < t) i++; const [a, x] = M[i - 1], [b, y] = M[i]; return x + (y - x) * (t - a) / (b - a); } return (t - m.head) * m.bpm / 60 + 1; }
 }
