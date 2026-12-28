@@ -50,8 +50,8 @@ export function HomeIcon() {
       {how && (kind === "ios" ? (
         <p>
           <T
-            ja={<>右下の「…」から「共有」を押して、<b>「ホーム画面に追加」</b>を選びます。画面に共有ボタン（□に↑）がある時は、そこからです。見当たらない時は「その他」の中を見るか、Safariで開き直してください。記録は、アイコンの方で新しく始まります。</>}
-            en={<>Tap … at the bottom right, then Share, and choose <b>Add to Home Screen</b>. If you see a Share button (a box with an arrow), start there. If it is not listed, look under More, or open this page in Safari. Your records start fresh in the icon.</>}
+            ja={<>右下の「…」から「共有」を押して、<b>「ホーム画面に追加」</b>を選びます。画面に共有ボタン（□に↑）がある時は、そこからです。見当たらない時は「その他」の中を見るか、Safariで開き直してください。アプリの方で遊ぶと、しばらく遊ばなくても記録が消えません。記録は最初からになります。</>}
+            en={<>Tap … at the bottom right, then Share, and choose <b>Add to Home Screen</b>. If you see a Share button (a box with an arrow), start there. If it is not listed, look under More, or open this page in Safari. Played from the app, your records stay even after a long break. They start fresh there.</>}
           />
         </p>
       ) : (
