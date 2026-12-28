@@ -10,7 +10,7 @@ import { BowlingGame } from "../BowlingGame";
 import { BowlingGuide } from "../BowlingGuide";
 import { BowlingMain, LangSwitch, T } from "./BowlingLang";
 import { HomeIcon } from "./HomeIcon";
-import { KindleLine } from "./KindleLine";
+import { AmazonLine } from "./AmazonLine";
 import "../bowling.css";
 import { WorkNotes } from "../../blog/NoteWork";
 import { PrAds } from "../../PrAds";
@@ -77,7 +77,7 @@ export default function BowlingPage() {
       </section>
 
       <BowlingGame />
-      <KindleLine />
+      <AmazonLine />
       <HomeIcon />
 
       <BitHowToPlay
