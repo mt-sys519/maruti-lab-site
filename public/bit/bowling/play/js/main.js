@@ -24,7 +24,7 @@ import { markHTML, rankHTML, shelfHTML } from './rank.js';
 import * as KP from './keep.js';
 import { board, stale, SPANS, lineHTML, listHTML, nowin } from './board.js';
 import { ja, EN, LANG, choose, page } from './i18n.js';
-import { whole } from './build.js'; whole('e95b51459a');
+import { whole } from './build.js'; whole('3eacf90c78');
 const { V, INK } = W, POWER = K.POWER, SEED = 7; // SEED: ピンの計算の種。いつも同じなので、同じ球なら同じ倒れ方になる
 const LIGHTS = { day: ja('通常'), night: ja('ナイト') };  // 場内の光
 // 難しさ。球の出方は、どれも同じ。変わるのは、見える線と助言、オイルの減る早さだけ
@@ -389,8 +389,13 @@ function lesson() { if (!les) return; const L = les, a = L.end ? 1 - clamp((L.t 
 const HOME = (() => { try { return top.location.pathname ? top.location : location; } catch { return location; } })(), framed = HOME !== location;
 // 外側のページへ伝える。ml-stage: 投げる場面になった(レーン全体が見える所まで、ページを送ってもらう)、ml-play: 新しく遊び始めた(遊ばれた回数。続きからと、届いた一投を見るだけ、は数えない)
 const tell = k => { if (framed) parent.postMessage(k, location.origin); }, played = () => { tell('ml-play'); tell('ml-stage'); };
+// 全画面の間は、ページの広告が見えない。代わりに、最初の画面の一番下と、1人で遊んだ結果の一番下に、1枚だけ出す(対戦の結果と、英語の時は出さない)。リンク・画像・数える1×1は、A8 が出した物のまま
+// 絵は 120×60 のまま、文も A8 の文のまま(大きさと文言を変えるのは、A8 の決まりで不可)
+let full = false; const A8 = '4BELTJ+9DKWMY+5W58+', adFill = box => { if (box.firstChild) return; const el = (t, o) => Object.assign(document.createElement(t), o), link = (id, cls) => el('a', { href: 'https://px.a8.net/svt/ejp?a8mat=' + A8 + id, target: '_blank', rel: 'nofollow sponsored noopener', className: cls }), dot = (n, id) => el('img', { width: 1, height: 1, alt: '', className: 'dot', src: `https://www${n}.a8.net/0.gif?a8mat=${A8}${id}` }), pic = link('601S1', 'pic'), txt = link('5YJRM', 'txt'), row = el('div', { className: 'row' });
+  pic.append(el('img', { width: 120, height: 60, alt: '楽天モバイル', onerror: () => box.remove(), src: 'https://www22.a8.net/svt/bgt?aid=261021943567&wid=006&eno=01&mid=s00000027494001008000&mc=1' })); txt.textContent = 'データ無制限・国内通話無料・楽天ポイントでお得に使える【楽天モバイル】'; row.append(pic, txt); box.append(el('small', { textContent: '広告' }), row, dot(12, '601S1'), dot(13, '5YJRM')); };
+const adShow = () => { const jp = document.documentElement.lang !== 'en', t = $('adT'), e = $('adE'); if (t) { t.hidden = !(full && jp); if (!t.hidden) adFill(t); } if (e) { e.hidden = !(full && jp && !net && !$('end').hidden); if (!e.hidden) adFill(e); } }, adsOn = v => { full = v; adShow(); }; new MutationObserver(adShow).observe($('end'), { attributes: true, attributeFilter: ['hidden'] });
 // 全画面は外側のページの仕事。外側から「いま全画面」と届いたら、終わるボタンを、最初の画面の右上(≡ と同じ所)と、対戦中の ≡ の欄に出す。ml-full-ok を返すと、外側は自分のボタンを引っ込める
-if (framed) { addEventListener('message', e => { if (e.origin !== location.origin || e.data !== 'ml-full-on' && e.data !== 'ml-full-off') return; $('fullX').hidden = $('quitF').hidden = e.data !== 'ml-full-on'; tell('ml-full-ok'); }); $('fullX').onclick = () => tell('ml-full-exit'); $('quitF').onclick = () => { pane(); tell('ml-full-exit'); }; tell('ml-full-hi'); }
+if (framed) { addEventListener('message', e => { if (e.origin !== location.origin || e.data !== 'ml-full-on' && e.data !== 'ml-full-off') return; $('fullX').hidden = $('quitF').hidden = e.data !== 'ml-full-on'; adsOn(e.data === 'ml-full-on'); tell('ml-full-ok'); }); $('fullX').onclick = () => tell('ml-full-exit'); $('quitF').onclick = () => { pane(); tell('ml-full-exit'); }; tell('ml-full-hi'); }
 // ── シェア ── 一投はリンク(share.js の pack)、見せるのは画像。どちらも一つの欄から渡す
 let mineQ = null, endQ = null, shareNow = null; const numbers = L => L.map((p, i) => p ? i + 1 : 0).filter(Boolean);
 // 良い一投の順: パーフェクト、続いたストライク、割れたピンのスペア、ストライク、スペア、本数。100ピンはストライクの次が、倒した本数。同じなら後の一投
