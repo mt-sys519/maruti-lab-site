@@ -68,7 +68,7 @@ function GuideJa() {
 
       <h3>遊べるモード</h3>
       <p>
-        シングルは、10級の70点からマスターの225点まで、段ごとの合格点に挑みます。段ごとにメダルが3個あり、合格で1個、2つの課題で1個ずつもらえます。集めると、選べる球の色が増えます。大会は、一回戦の久我から決勝の鷹野まで、投げ方の違う4人との勝ち抜きです。どちらも、途中でやめても続きから投げられます。チャレンジでは、離れて残ったピンをねらうスプリットが10問、3投まで。1投目で取れば星が3つ付きます。100ピンは、広いレーンに並んだ100本を倒す1ゲームで、満点は3000点です。
+        シングルは、10級の70点からマスターの225点まで、段ごとの合格点に挑みます。段ごとにメダルが3個あり、合格で1個、2つの課題で1個ずつもらえます。集めると、選べる球の色が増えます。大会は、一回戦の久我から決勝の鷹野まで、投げ方の違う4人との勝ち抜きです。どちらも、途中でやめても続きから投げられます。チャレンジでは、離れて残ったピンをねらうスプリット、レーンの上の壁をよけてピンを倒す壁、両方を合わせたスプリット＋壁が10問ずつあります。どれも3投までで、1投目で取れば星が3つ付きます。壁の問題は、1つ取ると次が開きます。100ピンは、広いレーンに並んだ100本を倒す1ゲームで、満点は3000点です。
       </p>
 
       <h3>プロモード</h3>
@@ -81,7 +81,7 @@ function GuideJa() {
         はじめの画面の「オンライン対戦」で<strong>「相手を探す」</strong>を押すと、同じように待っている人の中から、アベレージの近い人と1対1で対戦できます。待っている間は練習を投げられます。難しさは2人とも「ふつう」です。投げる時間は1投60秒で、残り20秒から秒読みが出ます。
       </p>
       <p>
-        勝った数でランクが上がり、球の柄がもらえます。柄を変えても、転がり方は変わりません。負けてもランクは下がりません。同じ相手からの勝ちは、1日3回まで数えます。
+        勝った数でランクが上がり、球の柄がもらえます。柄を変えても、転がり方は変わりません。負けてもランクは下がりません。同じ相手からの勝ちは、1日3回まで数えます。途中でやめると、負けが1つ付きます。相手が途中で抜けた時は、コンピューターを相手に最後まで投げられます。
       </p>
       <table>
         <tbody>
@@ -209,7 +209,7 @@ function GuideEn() {
 
       <h3>Modes</h3>
       <p>
-        Single has a score to pass for each rank, from 70 at Kyu 10 to 225 at Master. Each rank has three medals, one for passing and one for each of its two goals, and collecting them unlocks new ball colors. Tournament is a knockout against four bowlers with different styles, from Kuga in round 1 to Takano in the final. You can leave either one and pick it up later. Challenge has 10 splits to clear within three balls, with three stars for doing it on the first. 100 Pins is one game against 100 pins on a wide lane, where a perfect score is 3000.
+        Single has a score to pass for each rank, from 70 at Kyu 10 to 225 at Master. Each rank has three medals, one for passing and one for each of its two goals, and collecting them unlocks new ball colors. Tournament is a knockout against four bowlers with different styles, from Kuga in round 1 to Takano in the final. You can leave either one and pick it up later. Challenge has three sets of 10: splits, walls to steer the ball around, and splits behind walls. You get three balls for each, with three stars for clearing it on the first. In the wall sets, clearing one opens the next. 100 Pins is one game against 100 pins on a wide lane, where a perfect score is 3000.
       </p>
 
       <h3>Pro Mode</h3>
@@ -222,7 +222,7 @@ function GuideEn() {
         Choose Online match on the title screen and press <strong>Find an opponent</strong> to play one on one with someone else who is waiting, matched by average. You can throw practice balls while you wait. Both of you play on Normal. You have 60 seconds for each ball, with a countdown over the last 20.
       </p>
       <p>
-        Wins raise your rank and earn ball designs. A design changes only the look, not the roll. Losing never lowers your rank. Up to three wins a day count against the same opponent.
+        Wins raise your rank and earn ball designs. A design changes only the look, not the roll. Losing never lowers your rank. Up to three wins a day count against the same opponent. Leaving a match counts as a loss. If your opponent leaves, you can play the rest against the computer.
       </p>
       <table>
         <tbody>

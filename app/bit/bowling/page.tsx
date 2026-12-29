@@ -92,7 +92,7 @@ export default function BowlingPage() {
           ["シングル：10級からマスターまで、12段の合格点", "Single: 12 ranks to pass, Kyu 10 to Master"],
           ["プロモード：メダル36個で開く、ヒントなしの5段", "Pro Mode: five ranks without hints, opened by 36 medals"],
           ["大会：4人の相手と、1対1の勝ち抜き", "Tournament: four opponents, one at a time"],
-          ["チャレンジ：スプリット10問 / 連続ストライク", "Challenge: 10 splits / strike streak"],
+          ["チャレンジ：スプリット、壁、スプリット＋壁が10問ずつ / 連続ストライク", "Challenge: 10 splits, 10 walls, 10 of both / strike streak"],
           ["100ピン：ピンが100本のレーンで1ゲーム", "100 Pins: one game against 100 pins"],
           ["ナイトモード：暗い場内で球とピンが光る、曲は6曲", "Night mode: glowing ball and pins, six songs"],
           ["やさしい / ふつう / プロ", "Easy / Normal / Pro"],

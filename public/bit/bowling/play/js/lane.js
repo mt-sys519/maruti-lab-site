@@ -66,10 +66,14 @@ const clamp01 = x => Math.max(0, Math.min(1, x));
 export const SLIP = { creep: .5 };
 const grip = s => Math.tanh(s / SLIP.creep);
 function spin(q, w, dt) { const ax = w[0] * dt / 2, ay = w[1] * dt / 2, az = w[2] * dt / 2, [x, y, z, s] = q, a = x + ax * s + ay * z - az * y, b = y + ay * s + az * x - ax * z, c = z + az * s + ax * y - ay * x, e = s - ax * x - ay * y - az * z, n = 1 / Math.hypot(a, b, c, e); q[0] = a * n; q[1] = b * n; q[2] = c * n; q[3] = e * n; }
+// レーンに立つ壁(チャレンジの「壁」だけ。wall.js)。球の面が触れたら、その向きへはね返す。{x, z, w: 幅の半分, t: 厚みの半分}
+const BOUNCE = .26; function strike(b, walls) { const { p, v, w } = b; for (let i = 0; i < walls.length; i++) { const a = walls[i], cx = Math.max(a.x - a.w, Math.min(a.x + a.w, p[0])), cz = Math.max(a.z - a.t, Math.min(a.z + a.t, p[2])), dx = p[0] - cx, dz = p[2] - cz, d = Math.hypot(dx, dz); if (d >= BALL_R || !d) continue;
+  const nx = dx / d, nz = dz / d, vn = v[0] * nx + v[2] * nz; p[0] = cx + nx * BALL_R; p[2] = cz + nz * BALL_R; if (vn >= 0) continue; const k = (1 + BOUNCE) * vn; v[0] -= k * nx; v[2] -= k * nz; for (let c = 0; c < 3; c++) w[c] *= .45; return { i, j: -vn, x: cx, z: cz, n: [nx, nz] }; } return null; }
 // stopZ まで進める。frames は 1/120 秒ごとの [p,q]。
-export function roll(shot, { stopZ = HEAD_Z + .42, oil = HOUSE, ball = BALLS.solid, rec = true, dt = 1 / 1000, geo = null } = {}) {
+// 壁に当たって、溝へ落ちるか、勢いがなくなって2秒以内にピンへ届かない時は、dead に決まった時刻が入る(転がりきるまで待つと11秒かかる)。球の動きは、その先も少し続ける
+export function roll(shot, { stopZ = HEAD_Z + .42, oil = HOUSE, ball = BALLS.solid, rec = true, dt = 1 / 1000, geo = null, walls = null } = {}) {
   const off = geo?.off ?? 0, END = geo ? geo.pit - .045 : GUT.end, BACK = geo ? geo.back : CUSHION_Z; // geo: 幅の広い場。溝は、広い分だけ外にある
-  const KI = (ball.rg ?? RG) ** 2, b = release(shot), frames = [], ev = [], path = []; let t = 0, acc = 0, gutter = 0, down = false, nextP = 0, slipEnd = null, arrows = null;
+  const KI = (ball.rg ?? RG) ** 2, b = release(shot), frames = [], ev = [], path = []; let t = 0, acc = 0, gutter = 0, down = false, nextP = 0, slipEnd = null, arrows = null, hitAt = null, dead = false;
   const snap = (e = 0) => { const q = [...b.q]; if (e) spin(q, b.w, -e); frames.push([b.p[0] - b.v[0] * e, b.p[1] - (b.p[1] > BALL_R + .001 ? b.v[1] * e : 0), b.p[2] - b.v[2] * e, ...q]); }; /* e: 刻みのはみ出し。その分だけ戻して、コマの間隔をそろえる */ if (rec) snap();
   let tEdge = null; const C = LANE_HW + GUTTER_W / 2;
   while (t < 14) {
@@ -91,12 +95,13 @@ export function roll(shot, { stopZ = HEAD_Z + .42, oil = HOUSE, ball = BALLS.sol
       if (p[2] < BACK + BALL_R && v[2] < 0) { if (v[2] < -.6) ev.push({ t, k: 'curtain', j: -v[2], x: p[0], z: p[2] }); v[2] *= v[2] < -.6 ? -.14 : 0; w[0] *= .3; p[2] = BACK + BALL_R; }
     }
     p[0] += v[0] * dt; p[1] += v[1] * dt; p[2] += v[2] * dt; if (rec) spin(b.q, w, dt); t += dt; acc += dt;
+    if (walls && !gutter) { const h = strike(b, walls); if (h) { ev.push({ t, k: 'wall', i: h.i, j: h.j, x: h.x, z: h.z, n: h.n }); hitAt ??= t; } }
     if (rec && acc >= 1 / 120 - 1e-9) { acc -= 1 / 120; snap(Math.max(0, acc)); }
     if (-p[2] >= nextP) { path.push([p[0], p[2]]); nextP += .15; }
     if (!arrows && p[2] < -4.57) arrows = p[0];
-    if (gutter ? tEdge != null && t > tEdge + .75 : p[2] <= stopZ) break; if (tEdge == null && Math.abs(v[2]) < .3) break;
+    if (gutter ? tEdge != null && t > tEdge + .75 : p[2] <= stopZ) break; if (hitAt != null && !dead && t > hitAt + .45 && (gutter || v[2] > -.6 || p[2] - stopZ > -2 * v[2])) dead = t; if (dead && (!rec || t > dead + 2.6)) break; if (tEdge == null && hitAt == null && Math.abs(v[2]) < .3) break;
   }
-  return { ...b, t, frames, ev, path, gutter, tEdge, arrows, slipEnd };
+  if (dead) { t = dead; gutter = 0; } return { ...b, t, frames, ev, path, gutter, tEdge, arrows, slipEnd, ...(walls ? { hitAt, dead } : null) };
 }
 // 球の軌道から、玄人が見る数字を出す
 export function stats(shot, r) {

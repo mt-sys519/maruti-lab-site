@@ -36,7 +36,7 @@
   <div id="stg" role="radiogroup" aria-label="段"></div><div id="stgT"></div><button id="stgGo" class="go">挑む</button><button id="lowB" class="tx" hidden></button><button id="free" class="tx">レーンのオイルを選んで練習する</button>
   <div id="freeP" hidden><div class="row four" role="radiogroup" aria-label="オイルの塗り方" id="oils"></div><p id="oilN"></p><button id="play">このレーンで1ゲーム</button></div></div></div>
 <div id="chal" class="pane" role="dialog" aria-label="チャレンジ" hidden><div class="in"><div class="hd"><b>チャレンジ</b><button class="x">閉じる</button></div>
-  <button id="runB"></button><p>スプリット　3投までに全部倒す</p><div id="leaves"></div></div></div>
+  <button id="runB"></button><div class="row" role="radiogroup" aria-label="問題" id="kinds"></div><p id="kindT"></p><div id="leaves"></div><div id="walls"></div><div id="mixes"></div></div></div>
 <div id="setP" class="pane" role="dialog" aria-label="設定" hidden><div class="in"><div class="hd"><b>設定</b><button class="x">閉じる</button></div>
   <h3>投げる人</h3><button id="whoB"><i></i><span id="whoT"></span></button>
   <h3>難しさ</h3><div class="row" role="radiogroup" aria-label="難しさ" id="lv"></div><p id="lvT"></p>
@@ -59,7 +59,7 @@
   <button id="netBack" hidden>前の対戦に戻る</button><p id="netN" aria-live="polite"></p><button id="netX" class="tx" hidden>やめる</button>
   <p id="netH"></p><p id="netV"></p></div></div>
 <div id="recP" class="pane" role="dialog" aria-label="記録" hidden><div class="in"><div class="hd"><b id="recT"></b><button class="x">閉じる</button></div><div id="recB"></div></div></div>
-<div id="quitP" class="pane" role="dialog" aria-label="対戦をやめる" hidden><div class="in"><div class="hd"><b>対戦をやめますか</b></div><p>やめると、この対戦は終わります。相手の画面にも、退出したことが出ます。</p><button id="quitX" class="go">続ける</button><button id="quitM" hidden></button><button id="quitF" hidden>全画面を終わる</button><button id="quitGo">対戦をやめる</button></div></div>
+<div id="quitP" class="pane" role="dialog" aria-label="対戦をやめる" hidden><div class="in"><div class="hd"><b>対戦をやめますか</b></div><p id="quitT">やめると、この対戦は終わります。相手の画面にも、退出したことが出ます。</p><button id="quitX" class="go">続ける</button><button id="quitM" hidden></button><button id="quitF" hidden>全画面を終わる</button><button id="quitGo">対戦をやめる</button></div></div>
 <div id="end" hidden><div class="in"><h2 id="endT"></h2><strong id="endS"></strong><div id="endSheet"></div><div id="endG"></div><p id="endN"></p><button id="endKeep" class="tx" hidden>記録を保存</button><button class="go" id="again">もう1ゲーム</button><button id="endShr" hidden>シェア</button><button id="endNext" hidden>次の相手を探す</button><button id="toMenu">メニューへ</button></div></div>
 <div id="mat" role="dialog" aria-label="対戦相手" hidden></div>
 <div id="gift" hidden><div id="giftL" role="img" aria-label="BOWLING"></div><div class="in"><h2 id="giftT"></h2><p id="giftS"></p><button id="giftMe" hidden>自分も投げる</button><button class="go" id="giftGo">見る</button></div></div>

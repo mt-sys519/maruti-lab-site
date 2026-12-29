@@ -9,7 +9,7 @@ const top = v => { const o = obj(v), r = list(o.r, 21, 0, 10); return { s: int(o
 // 読み込むファイルは、人が作った物かもしれない。決まった形の数だけを通す
 const SHAPE = {
   solo: v => { const d = obj(v); return { at: int(d.at, 0, STAGES.length - 1), m: STAGES.map((_, i) => int(Array.isArray(d.m) ? d.m[i] : 0, 0, 7)), best: Object.fromEntries(Object.entries(obj(d.best)).filter(([k]) => /^[\w-]{1,16}$/.test(k) && k !== '__proto__').slice(0, 60).map(([k, b]) => [k, top(b)])), last: list(d.last, 20, 0, 300), nm: list(d.nm, 10, 0, 300), n: int(d.n, 0, 1e7), st: int(d.st, 0, 1e8), ball: int(d.ball, 0, 1e8), sp: int(d.sp, 0, 1e8), tr: int(d.tr, 0, 1e8) }; },
-  chal: v => { const d = obj(v); return { s: list(d.s, 200, 0, 3), run: int(d.run, 0, 1e6), at: int(d.at, 0, 199) }; },
+  chal: v => { const d = obj(v); return { s: list(d.s, 200, 0, 3), run: int(d.run, 0, 1e6), at: int(d.at, 0, 199), w: list(d.w, 200, 0, 3), wat: int(d.wat, 0, 199), x: list(d.x, 200, 0, 3), xat: int(d.xat, 0, 199) }; },
   best: v => int(v, 0, 300), h100: v => int(v, 0, 300), cups: v => int(v, 0, 1e6), n: v => int(v, 0, 1e8), n8: v => int(v, 0, 1e8), tour: v => ({ r: int(obj(v).r, 0, 20), lap: int(obj(v).lap, 0, 1e6) }),
   vs: count, on: count, name: v => typeof v === 'string' ? v.slice(0, 48) : '', gst: v => v === true,
   bag: v => { const b = obj(v), w = k => /^[\w-]{1,12}$/.test(b[k]) ? b[k] : undefined; return { ball: w('ball'), lb: int(b.lb, 1, 20, 15), pow: int(b.pow, 0, 9, 2), skin: w('skin') }; },
