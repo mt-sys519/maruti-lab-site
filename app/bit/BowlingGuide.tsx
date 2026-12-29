@@ -142,6 +142,11 @@ function GuideJa() {
       <p>
         段位、メダル、もらった球、対戦の勝ち数は、お使いの端末の中にあります。はじめの画面の「設定」の<strong>「記録を保存」</strong>でファイルにしておくと、機種を変えた時やアプリに移る時に「前の記録を読み込む」で戻せます。
       </p>
+
+      <h3>実況・配信・動画</h3>
+      <p>
+        実況、配信、動画やスクリーンショットの投稿は<strong>自由</strong>にどうぞ。収益化もOKで、連絡はいりません。ナイトの曲は、このゲームのために作ったオリジナル曲なので、そのまま流せます。
+      </p>
     </BitGuide>
   );
 }
@@ -277,6 +282,11 @@ function GuideEn() {
       <h3>Keeping your records</h3>
       <p>
         Your ranks, medals, balls and online wins are stored on your device. Under Settings on the title screen, <strong>Save records</strong> puts them in a file, and Load earlier records brings them back when you change phones or move to the app.
+      </p>
+
+      <h3>Streams and videos</h3>
+      <p>
+        You are free to stream BOWLING and to post videos and screenshots of it. Monetizing them is fine, and there is no need to ask. The night songs are originals made for this game, so you can leave them playing.
       </p>
     </BitGuide>
   );
