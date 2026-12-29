@@ -10,7 +10,7 @@ import { BowlingGame } from "../BowlingGame";
 import { BowlingGuide } from "../BowlingGuide";
 import { BowlingMain, LangSwitch, T } from "./BowlingLang";
 import { HomeIcon } from "./HomeIcon";
-import { AdLine } from "./AdLine";
+import { AdLine, AudibleNote } from "./AdLine";
 import "../bowling.css";
 import { WorkNotes } from "../../blog/NoteWork";
 import { PrAds } from "../../PrAds";
@@ -109,7 +109,7 @@ export default function BowlingPage() {
 
       <BitCartridgeNav current="bowling" />
       <WorkNotes href="/bit/bowling" />
-      <T ja={<PrAds kind="a8" always />} en={null} />
+      <T ja={<><PrAds kind="a8" always /><AudibleNote /></>} en={null} />
       <BitFooter label="MARUTIBIT / GAME 013" />
     </BowlingMain>
   );
