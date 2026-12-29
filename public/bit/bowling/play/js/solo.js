@@ -1,7 +1,7 @@
 // シングルモード: ひとりで10フレームを投げ、段を上がっていく。段ごとにレーンと合格点と課題が2つ。記録も残す。
 import { Game } from './score.js';
 import { ja } from './i18n.js';
-import { RANKS, JOKES } from './rank.js';
+import { RANKS, JOKES, STARS } from './rank.js';
 // ── 課題。now(g) は いまの数、need は要る数 ──
 const F = g => g.frames(), done = g => F(g).filter(f => f.done), mark = f => f.rolls[0] === 10 || f.rolls[0] + f.rolls[1] === 10, strikes = g => g.tally.x;
 const spares = g => g.tally.s;
@@ -60,6 +60,6 @@ export class Solo {
 // 球の色。印(メダル)が増えると選べる色が増える。win の付いた物は、知らない人との対戦でもらう柄。並びがリンクの番号なので、足す時は最後に足す
 export const SKINS = [
   { k: 'a', c: '#2a5bd0', n: ja('青'), need: 0 }, { k: 'b', c: '#c02a22', n: ja('赤'), need: 0 }, { k: 'c', c: '#1f9b6c', n: ja('翠'), need: 0 }, { k: 'd', c: '#4a4d57', n: ja('黒'), need: 3 }, { k: 'e', c: '#d08322', n: ja('琥珀'), need: 6 }, { k: 'f', c: '#e78fa8', n: ja('桜'), need: 10 }, { k: 'g', c: '#ecebe6', n: ja('白磁'), need: 15 }, { k: 'h', c: '#6a45c8', n: ja('夜光'), need: 21 }, { k: 'i', c: '#b79a55', n: ja('金箔'), need: 28 },
-  ...[...RANKS, ...JOKES].map(g => ({ k: g.k, n: g.n, win: g.w })),
+  ...[...RANKS, ...JOKES, ...STARS].map(g => ({ k: g.k, n: g.n, win: g.w })),
 ];
-;(globalThis.__bf ??= {})['solo.js'] = '250f05f5b9';
+;(globalThis.__bf ??= {})['solo.js'] = '0a0fe05937';

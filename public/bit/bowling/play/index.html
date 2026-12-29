@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html data-b="da0867adf1" lang="ja"><head><meta charset="utf-8"><title>BOWLING</title>
+<html data-b="33035b6c81" lang="ja"><head><meta charset="utf-8"><title>BOWLING</title>
 <meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><link rel="stylesheet" href="style.css"></head>
 <body>
@@ -48,12 +48,13 @@
 <div id="who" class="pane" role="dialog" aria-label="投げる人" hidden><div class="in"><div class="two"><div class="seg" role="radiogroup" aria-label="投げる人" id="fig"></div><div class="seg" role="radiogroup" aria-label="投げる手" id="arm"></div></div>
   <div class="seg" role="radiogroup" aria-label="服" id="suit"></div><div id="wear" role="radiogroup" aria-label="服の色"></div><button class="go" id="whoX">決める</button></div></div>
 <div id="juke" class="pane" role="dialog" aria-label="ジュークボックス" hidden><p id="songBy">Music by MARUTI</p><div class="in"><div id="songs" role="radiogroup" aria-label="曲"></div><label id="songL">曲の音量<input type="range" id="songV" min="0" max="100" step="5" value="60"></label><label id="lightL">光の強さ<input type="range" id="lightV" min="0" max="100" step="5" value="50"></label><button class="go" id="jukeX">閉じる</button></div></div>
+<div id="bdP" class="pane" role="dialog" aria-label="勝利数ランキング" hidden><div class="in"><div class="hd"><b>勝利数ランキング</b><button class="x">閉じる</button></div><div class="seg" role="radiogroup" aria-label="期間" id="bdK"></div><div id="bdL"></div></div></div>
 <div id="netP" class="pane" role="dialog" aria-label="オンライン対戦" hidden><div class="in"><div class="hd"><b>オンライン対戦</b><button class="x">閉じる</button></div>
   <p id="netT" class="big" aria-live="polite" hidden></p>
   <div id="netRk" hidden></div>
   <label id="netL">難しさ</label><div class="seg" role="radiogroup" aria-label="難しさ" id="netM"><button type="button" role="radio" data-k="easy">やさしい</button><button type="button" role="radio" data-k="normal">ふつう</button><button type="button" role="radio" data-k="pro">プロ</button><button type="button" role="radio" data-k="each">各自</button></div><p id="netR" hidden></p>
   <label id="netJ">場内の光（自分の画面）</label><div class="seg" role="radiogroup" aria-label="場内の光" id="netK"></div>
-  <form id="netF"><label for="netNm">相手に見える名前</label><input id="netNm" type="text" maxlength="24" placeholder="12文字まで" autocomplete="nickname" enterkeyhint="done"><button class="go" id="netGo">招待のリンクを作る</button><button type="button" id="netGst" hidden>ゲストのまま探す</button></form>
+  <form id="netF"><label for="netNm">名前（相手とランキングに出ます）</label><input id="netNm" type="text" maxlength="24" placeholder="12文字まで" autocomplete="nickname" enterkeyhint="done"><button class="go" id="netGo">招待のリンクを作る</button><button type="button" id="netGst" hidden>ゲストのまま探す</button></form>
   <div id="netApp" hidden></div><div id="netBox"></div><div id="netPick"><button id="netFind" class="go">相手を探す<small>だれかと1対1</small></button><button id="netInv">友だちを招待する<small>リンクを送って1対1</small></button></div>
   <div id="netS" hidden><button class="go" id="netSend">リンクを送る</button><button id="netCopy">リンクをコピー</button></div>
   <button id="netBack" hidden>前の対戦に戻る</button><p id="netN" aria-live="polite"></p><button id="netX" class="tx" hidden>やめる</button>

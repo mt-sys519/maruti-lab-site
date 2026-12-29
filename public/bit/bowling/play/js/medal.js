@@ -35,7 +35,17 @@ const FACE = {}; const face = (k, i, s) => FACE[k + i + (s > 0 ? 'a' : 'b')] ??=
 // 直線 (ax, ay)-(bx, by) からの距離。原点の側が負
 const side2 = (px, py, ax, ay, bx, by) => { const dx = bx - ax, dy = by - ay, l = hypot(dx, dy), s = (ax * dy - ay * dx) > 0 ? 1 : -1; return s * ((px - ax) * dy - (py - ay) * dx) / l; };
 const c8 = cos(A8), s8 = sin(A8), GX = GR, SX = SR * c8, SY = SR * s8;
-export function gem(o, N, [a, b, c, d], x, y, z, night) { polar(x, y, z, P); const { ro, s } = P, ph = (P.ph + 2 * PI) % (2 * PI), k = round(ph / (2 * A8)), q = ph - k * 2 * A8, f = abs(q), px = ro * cos(f), py = ro * sin(f), hs = q < 0 ? -1 : 1, i0 = (k + 8) % 8, i1 = hs > 0 ? i0 : (i0 + 7) % 8, ig = hs > 0 ? i0 * 2 : (i0 * 2 + 15) % 16;
+// ダイヤの先(100勝より上)。石の色が変わり、まん中の面に、金の星を勝ち数の段だけはめ込む。at: 星の場所 [右, 上]、R: 星の大きさ、rim: 石の継ぎ目の色
+export const STONE = {
+  w6: { at: [[0, -.01]], R: .335 },
+  w7: { at: [[-.200, -.01], [.200, -.01]], R: .180 },
+  w8: { at: [[0, .185], [-.190, -.130], [.190, -.130]], R: .168 },
+  w9: { at: [[0, .235], [-.235, 0], [.235, 0], [0, -.235]], R: .165, rim: [[1, .62, .16], [1, .74, .26]] },
+};
+const GOLD = [[[.42, .19, .015], [1, .80, .30]], [[.80, .40, .02], [1, .92, .42]]];
+const inlay = (o, N, G, n, ro, ph, night) => { const u = ro * sin(ph), v = ro * cos(ph); for (const [au, av] of G.at) { const U = u - au, W = v - av, m = hypot(U, W); if (m > G.R + .04) continue; const e = star(5, G.R, G.R * .44, m, atan2(U, W)), v0 = V[0], v1 = V[1], sd = side, inn = aa(0, -e), gap = aa(0, -e - .016) * (1 - inn);
+  mix(o, [0, 0, 0], gap * .62); if (inn <= 0) continue; const [lo, hi] = GOLD[night ? 1 : 0], t = .5 + .5 * sd; for (let i = 0; i < 3; i++) o[i] += (lo[i] + (hi[i] - lo[i]) * (.18 + .82 * t) - o[i]) * inn; const q = [n[0], n[1], n[2]]; tilt(q, v0, v1, .42); const l = hypot(...q); for (let i = 0; i < 3; i++) N[i] += (q[i] / l - N[i]) * inn; N[3] += (.10 - N[3]) * inn; } };
+export function gem(o, N, [a, b, c, d], x, y, z, night, G = null) { polar(x, y, z, P); const { ro, s } = P, ph = (P.ph + 2 * PI) % (2 * PI), k = round(ph / (2 * A8)), q = ph - k * 2 * A8, f = abs(q), px = ro * cos(f), py = ro * sin(f), hs = q < 0 ? -1 : 1, i0 = (k + 8) % 8, i1 = hs > 0 ? i0 : (i0 + 7) % 8, ig = hs > 0 ? i0 * 2 : (i0 * 2 + 15) % 16;
   const t = px * c8 + py * s8 - TB * c8, sg = side2(px, py, SX, SY, GX, 0), gb = ro - GR; let K, I, e, u;   // u: 面の中を左右に割る線
   if (t < 0) { K = 't'; I = 0; e = -t; u = 0; } else if (gb > 0) { K = 'b'; I = ig; e = min(gb, f * ro, (A8 - f) * ro); u = 0; } else if (sg > 0) { K = 'g'; I = ig; e = min(sg, -gb, (A8 - f) * ro, f * ro + .001); u = 0; }
   else { const l = (py - 0) * (SX - TB) - (px - TB) * SY; if (l > 0) { K = 's'; I = i1; e = min(t, abs(l) / hypot(SX - TB, SY)); u = 0; } else { K = 'k'; I = i0; e = min(abs(l) / hypot(SX - TB, SY), -sg); u = hs; } }
@@ -43,8 +53,8 @@ export function gem(o, N, [a, b, c, d], x, y, z, night) { polar(x, y, z, P); con
   // 中の映り込み: 奥の面が、手前の面の中に細かく見える。まん中の面には、ほかのランクと同じ星が透ける
   const id = 'tskgb'.indexOf(K) * 40 + I + (s > 0 ? 0 : 200), w = K === 't' ? 0 : K === 'k' ? (hs > 0 ? 1 : 2) + (ro > .86 ? 2 : 0) : K === 'g' ? (ro > 1.02 + (f - .2) * .8 ? 1 : 2) : K === 's' ? (hs > 0 ? 1 : 2) : 1;
   let v = rnd(id * 7 + w * 13); v = v < .24 ? .10 + v * .5 : v < .60 ? .44 + (v - .24) * .6 : .82 + (v - .60) * .45; const g = .82 + .32 * ((ro * 2.3 + rnd(id + w) + ph * .6) % 1); v = min(1, v * g);
-  if (K === 't') { const es = star(8, .425, .20, ro, P.ph), q1 = .5 + .5 * side, on = aa(0, -es); v = .34 + .16 * min(1, max(0, .5 - .5 * side)) + .10 * st(.30, .44, ro); v += ((.66 + .34 * q1) - v) * on; v *= 1 - .10 * aa(.10, ro) * on; }
+  if (K === 't' && G) v = .40 + .20 * st(.44, .10, ro) + .10 * cos(P.ph * 8) * st(.10, .40, ro); else if (K === 't') { const es = star(8, .425, .20, ro, P.ph), q1 = .5 + .5 * side, on = aa(0, -es); v = .34 + .16 * min(1, max(0, .5 - .5 * side)) + .10 * st(.30, .44, ro); v += ((.66 + .34 * q1) - v) * on; v *= 1 - .10 * aa(.10, ro) * on; }
   mix(o, a, 1); mix(o, b, st(0, .35, v)); mix(o, c, st(.35, .75, v)); mix(o, d, st(.75, 1, v));
   const h = rnd(id * 3 + w * 5 + 1); if (K !== 't' && h > .80) { const z1 = (ro * 3.2 + h * 9) % 1; mix(o, [0, 1, 2].map(j => .5 + .5 * cos(2 * PI * (z1 + j / 3))), night ? .70 : .55); }
-  mix(o, d, aa(.004, e) * .55); }
-;(globalThis.__bf ??= {})['medal.js'] = '70bb70d24f';
+  mix(o, G?.rim ? G.rim[night ? 1 : 0] : d, aa(G?.rim ? .008 : .004, e) * (G?.rim ? .9 : .55)); if (G && K === 't') inlay(o, N, G, n, ro, P.ph, night); }
+;(globalThis.__bf ??= {})['medal.js'] = '5205da6b35';
