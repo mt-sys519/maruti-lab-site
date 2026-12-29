@@ -49,3 +49,4 @@ export class Neon {
     if (this.sub) { const a = clamp01((t - this.land) / .15) * al, y = cy + (HT / 2 + 58) * k; x.setTransform(this.r, 0, 0, this.r, 0, 0); x.globalAlpha = a; x.font = `700 ${Math.round(Math.max(17, 34 * k))}px Num,${BOLD}`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.lineJoin = 'round'; x.lineWidth = 6; x.strokeStyle = 'rgba(8,3,20,.85)'; x.strokeText(this.sub, cx, y); x.fillStyle = '#fffaf2'; x.fillText(this.sub, cx, y); }
     x.restore(); }
 }
+;(globalThis.__bf ??= {})['neon.js'] = '110b70e7f1';

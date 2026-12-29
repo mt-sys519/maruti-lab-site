@@ -39,4 +39,4 @@ export function pathPx(s, path, at) { const o = [lanePx(s.x, s.z)]; for (const p
 export const onLane = P => P.map(p => { const [u, q] = toU(p[0], p[1]), z = K.zOf(Math.min(q, K.Q_PIN)); P3.set(K.xOf(u, Math.min(q, K.Q_PIN)), 0, z).project(st.cam); return [(P3.x + 1) / 2 * V.W, (1 - P3.y) / 2 * V.H]; });
 // 置いてある線は今のカメラのレーンの上に、指がなぞる間は、なぞる通りの画面の位置に描く(w: 1=画面の位置)
 export const mixLane = (P, w) => { if (w >= 1) return P; const L = onLane(P); return w <= 0 ? L : P.map((p, i) => [lerp(L[i][0], p[0], w), lerp(L[i][1], p[1], w)]); };
-
+;(globalThis.__bf ??= {})['view.js'] = 'c391457357';

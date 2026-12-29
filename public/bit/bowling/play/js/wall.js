@@ -36,3 +36,4 @@ export const wallsOf = (i, m = 1, k = 'wall') => QS[k][i].W.map(([x, z, w]) => (
 export const WAYS = [[.03, .01], [.045, .01], [-.03, -.02], [0, 0], [.045, .05], [-.045, -.05], [.07, .07], [-.07, -.07], [.02, .04], [.03, .08], [0, .06], [0, -.06], [.07, .12], [-.07, -.11], [.06, .02], [.09, .05], [.09, .10], [-.06, 0], [-.09, -.05], [0, .11], [0, -.11], [.02, .11], [.03, .14], [.045, .16], [-.02, -.11], [-.03, -.14]];
 // 選ぶ欄の小さな絵: 上がピン、下が真上から見た壁
 export const wallSvg = (i, m, tri, k) => `<svg viewBox="0 0 100 92"><rect x="14" y="0" width="72" height="92" rx="4" fill="rgba(255,255,255,.07)"/><g transform="translate(21 2) scale(.58)">${tri}</g>${wallsOf(i, m, k).map(a => `<rect x="${(50 + (a.x - a.w) / LANE_HW * 36).toFixed(1)}" y="${(50 + (a.z + 15.6) * 3.6).toFixed(1)}" width="${(a.w / LANE_HW * 72).toFixed(1)}" height="8" rx="2" fill="#ff7d6b"/>`).join('')}</svg>`;
+;(globalThis.__bf ??= {})['wall.js'] = '8b2225548d';

@@ -20,9 +20,10 @@ import { Link, newCode, isCode, roomLv } from './net.js';
 import { Seek, getPass, now as lobbyNow } from './lobby.js';
 import { sayer, sayFor } from './say.js';
 import { cardOf, cardHTML, preload } from './card.js';
-import { rankHTML, shelfHTML } from './rank.js';
+import { markHTML, rankHTML, shelfHTML } from './rank.js';
 import * as KP from './keep.js';
 import { ja, EN, LANG, choose, page } from './i18n.js';
+import { whole } from './build.js'; whole('63a63ae903');
 const { V, INK } = W, POWER = K.POWER, SEED = 7; // SEED: ピンの計算の種。いつも同じなので、同じ球なら同じ倒れ方になる
 const LIGHTS = { day: ja('通常'), night: ja('ナイト') };  // 場内の光
 // 難しさ。球の出方は、どれも同じ。変わるのは、見える線と助言、オイルの減る早さだけ
@@ -99,7 +100,7 @@ let hist = null, tip = '';
 function hudGame() { $('sheet').hidden = !game; if (game) sheet($('sheet'), game); const S = !tour && stage != null && game ? STAGES[stage] : null, P = !tour && game && S ? solo.pace(game, S.id || oil.key) : null; $('vs').hidden = !duel() && !S && !P && !ch; $('vs').classList.toggle('seek', !!find && !net); $('vs').classList.toggle('st', !duel() && !find); $('vs').classList.toggle('ch', !!ch); $('vs').classList.toggle('duo', !!net); $('hud').classList.toggle('foeT', !!net && turn === 'bot');
   if (find && !net) return seekBar();
   if (ch) { const b = ch.k === 'run', w = walled(); $('vs').innerHTML = b ? ja`<p><b>連続ストライク</b><strong>${ch.n}</strong><span>最高 ${chal.d.run}</span></p>` : ja`<p><b>${ch.i + 1}問目　${ch.k === 'mix' ? ja`${nameOf(leaveNow())}＋壁` : w ? ja('壁') : nameOf(SPLITS[ch.i].L)}</b>${stars(chal.got(ch.k)[ch.i])}</p><p><span>${ch.won ? ja('取れました') : ch.n >= TRY ? ja('もう一度、3投から') : ch.n ? ja`あと${TRY - ch.n}投` : ja('あと3投　1投目で取れば星3つ')}</span></p>`; return; }
-  if (net) { $('vs').innerHTML = `<p><b>${esc(foeName())}</b>${foeLv() ? `<small>${foeLv()}</small>` : ''}<span>${net.sub ? ja('相手の代わり') : net.up ? net.on[1 - net.you] ? ja('対戦中') : ja('相手 切断中') : ja('つなぎ直し中')}</span></p><div class="sheet"></div>`; sheet($('vs').querySelector('.sheet'), foe); return; } // 相手の点も、自分と同じ10フレームの表
+  if (net) { const on = net.up && net.on[1 - net.you]; /* 知らない人とは難しさが同じなので、そこにランクを出す */ $('vs').innerHTML = `<p><b>${esc(foeName())}</b>${net.o ? on && !net.sub ? markHTML(net.cards?.[1 - net.you]?.won) : '' : foeLv() ? `<small>${foeLv()}</small>` : ''}<span${net.o && on && !net.sub ? ' class="ok"' : ''}>${net.sub ? ja('相手の代わり') : net.up ? net.on[1 - net.you] ? ja('対戦中') : ja('相手 切断中') : ja('つなぎ直し中')}</span></p><div class="sheet"></div>`; sheet($('vs').querySelector('.sheet'), foe); return; } // 相手の点も、自分と同じ10フレームの表
   if (duel()) { const F = foe.frames(), k = Math.min(9, foe.over ? 9 : Math.max(0, foe.current - (F[foe.current].rolls.length ? 0 : 1))), l = F[k]; $('vs').innerHTML = `<span>${TOUR[tour.r].title}</span><b>${esc(foeName())}</b><i>${foe.score}</i><em>${[0, 1, 2].map(j => symbol(l, j, k === 9)).join(' ')}</em>`; return; }
   const df = P ? ja`<span class="d">自己ベスト ${P.best}${P.d == null ? '' : `<i class="${P.d < 0 ? 'lo' : 'hi'}">${P.d > 0 ? '+' : P.d < 0 ? '−' : '±'}${Math.abs(P.d)}</i>`}</span>` : ''; if (!S) { $('vs').innerHTML = `<p>${df}</p>`; return; }
   $('vs').innerHTML = ja`<p><b>${S.n}</b><span>合格 ${S.pass}点</span>${df}</p><p>${S.g.map(q => { const g = goalState(q, game); return `<span class="g${g.ok ? ' ok' : g.dead ? ' no' : ''}">${q.t}${g.s ? `<u>${g.s}</u>` : ''}</span>`; }).join('')}</p>`; }

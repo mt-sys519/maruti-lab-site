@@ -230,3 +230,4 @@ export function makeDeck({ pins, ball, seed = 1, tMax = 5, rec = true, still = f
   const result = () => ({ t, hitT, hits, frames, ok: quiet > 0, stand: P.map(b => b && !b.out && b.u[1] > .93 && b.p[2] > PIT_Z - .01 && b.p[1] > PIN_CG - .03 ? [b.p[0], b.p[2]] : null) });
   return { step, more, result, hits, frames, B, P, run() { while (!step()); return result(); }, get t() { return t; }, get done() { return done; } };
 }
+;(globalThis.__bf ??= {})['deck.js'] = '3c0a697808';

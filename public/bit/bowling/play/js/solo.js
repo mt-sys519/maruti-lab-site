@@ -62,3 +62,4 @@ export const SKINS = [
   { k: 'a', c: '#2a5bd0', n: ja('青'), need: 0 }, { k: 'b', c: '#c02a22', n: ja('赤'), need: 0 }, { k: 'c', c: '#1f9b6c', n: ja('翠'), need: 0 }, { k: 'd', c: '#4a4d57', n: ja('黒'), need: 3 }, { k: 'e', c: '#d08322', n: ja('琥珀'), need: 6 }, { k: 'f', c: '#e78fa8', n: ja('桜'), need: 10 }, { k: 'g', c: '#ecebe6', n: ja('白磁'), need: 15 }, { k: 'h', c: '#6a45c8', n: ja('夜光'), need: 21 }, { k: 'i', c: '#b79a55', n: ja('金箔'), need: 28 },
   ...[...RANKS, ...JOKES].map(g => ({ k: g.k, n: g.n, win: g.w })),
 ];
+;(globalThis.__bf ??= {})['solo.js'] = '250f05f5b9';

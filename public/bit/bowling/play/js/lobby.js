@@ -28,3 +28,4 @@ export class Seek {
   send(o) { if (this.ws?.readyState === 1) this.ws.send(JSON.stringify(o)); }
   close() { if (this.dead) return; this.dead = true; clearTimeout(this.rt); clearInterval(this.beat); document.removeEventListener('visibilitychange', this.sees); removeEventListener('pageshow', this.sees); removeEventListener('online', this.sees); const ws = this.ws; this.ws = null; try { ws?.close(1000); } catch { } }
 }
+;(globalThis.__bf ??= {})['lobby.js'] = '6f327d8c2f';

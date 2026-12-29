@@ -36,3 +36,4 @@ export function needNow(me, target, Game) { // 次の一投で k 本倒した時
   const sc = (rolls) => { const g = new Game(); g.rolls = rolls; const F = g.frames(); if (g.over) return g.score; return null; };
   const left = me.fresh ? 10 : 10 - me.rolls[me.rolls.length - 1], fill = r => { const g = new Game(); g.rolls = r.slice(); let n = 0; while (!g.over && n++ < 30) g.rolls.push(0); return g.score; };
   for (let k = 0; k <= left; k++) if (fill([...me.rolls, k]) > target) return { k, all: k === left, left }; return null; }
+;(globalThis.__bf ??= {})['tour.js'] = '20a2381dc6';

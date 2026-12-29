@@ -10,3 +10,4 @@ export function field({ kx = KX, kz = KZ, side = .083, tail = .35, mass = .60 } 
 export const F100 = field();
 // 二投目の狙い: 残ったピンのうち、まっすぐ奥へ続く一筋(横17cm)に、いちばん多く並んでいる所の手前
 export function dense(rack) { const L = rack.map((p, i) => p ? (p === true ? F100.spots[i] : p) : null).filter(Boolean); let b = null, bn = -1; for (const p of L) { let n = 0, x = 0; for (const q of L) if (Math.abs(q[0] - p[0]) < .17 && q[1] <= p[1] + .05) { n++; x += q[0]; } if (n > bn || n === bn && p[1] > b.z) { bn = n; b = { x: x / n, z: p[1] }; } } return b; }
+;(globalThis.__bf ??= {})['hundred.js'] = '9941c266c5';

@@ -47,3 +47,4 @@ export function gem(o, N, [a, b, c, d], x, y, z, night) { polar(x, y, z, P); con
   mix(o, a, 1); mix(o, b, st(0, .35, v)); mix(o, c, st(.35, .75, v)); mix(o, d, st(.75, 1, v));
   const h = rnd(id * 3 + w * 5 + 1); if (K !== 't' && h > .80) { const z1 = (ro * 3.2 + h * 9) % 1; mix(o, [0, 1, 2].map(j => .5 + .5 * cos(2 * PI * (z1 + j / 3))), night ? .70 : .55); }
   mix(o, d, aa(.004, e) * .55); }
+;(globalThis.__bf ??= {})['medal.js'] = '70bb70d24f';

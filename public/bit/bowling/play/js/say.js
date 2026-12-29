@@ -28,3 +28,4 @@ export function sayer(o) {
     end() { my = got = null; for (const k in tm) off(k); pillOff(); bigOff(); },
   };
 }
+;(globalThis.__bf ??= {})['say.js'] = 'c610070210';

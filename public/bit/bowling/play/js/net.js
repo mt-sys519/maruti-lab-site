@@ -25,3 +25,4 @@ export class Link {
   send(o) { if (this.ws?.readyState !== 1) return false; this.ws.send(JSON.stringify(o)); return true; }
   close(bye) { if (this.dead) return; if (bye) this.send({ t: 'bye', ...bye.late ? { late: 1 } : {} }); this.dead = true; clearTimeout(this.rt); clearInterval(this.beat); document.removeEventListener('visibilitychange', this.wake); removeEventListener('online', this.wake); removeEventListener('pageshow', this.wake); const ws = this.ws; this.ws = null; try { ws?.close(1000); } catch { } }
 }
+;(globalThis.__bf ??= {})['net.js'] = 'a08bfdc43a';

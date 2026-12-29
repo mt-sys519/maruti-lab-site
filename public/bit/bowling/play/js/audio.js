@@ -104,3 +104,4 @@ export function crowdPlan(hits, frames) {
   plan.sort((a, b) => a.t - b.t); plan.want = top; return plan;
 }
 const HZ = -18.288;
+;(globalThis.__bf ??= {})['audio.js'] = '3d89e92472';

@@ -23,3 +23,4 @@ export class Chal {
   took(i, n, k) { const S = this.got(k), v = TRY + 1 - n, up = v > S[i]; if (up) S[i] = v; this.d[KEEP[k][1]] = Math.min(S.length - 1, i + 1); this.save(); return { v, up }; }
   streak(n) { const best = n > this.d.run; if (best) { this.d.run = n; this.save(); } return best; }
 }
+;(globalThis.__bf ??= {})['chal.js'] = '530a98c709';

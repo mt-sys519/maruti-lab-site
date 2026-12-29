@@ -95,3 +95,4 @@ float g=ln*(.016+.10*fold*fold*fold+1.25*run*(.35+.65*fold)+.55*lit);gl_FragColo
     shock(k) { shT = 0; shK = k; if (sty >= 2 && sty <= 4) for (let i = 0; i < (sty === 4 ? 320 : 900) * k; i++) { const j = rnd() * (sty === 4 ? 2000 : N) | 0, a = rnd() * 6.283, d = .15 + .9 * rnd(); put(j, Math.sin(a) * d, HEAD_Z + Math.cos(a) * d); life[j] = 1.2 + 1.6 * rnd(); age[j] = .3; } drop(0, HEAD_Z, 1.6 * k); wave(0, HEAD_Z, 1.5 * k); },
     render(R) { if (!on || sty === 1) return; if (!A) { A = mk(); B = mk(); cold = true; } if (cold) { for (const t of [A, B]) { R.setRenderTarget(t); R.clear(); } cold = false; } const ac = R.autoClear, q = A; A = B; B = q; U.t.value = B.texture; R.autoClear = false; R.setRenderTarget(A); R.render(sc, oc); R.setRenderTarget(null); R.autoClear = ac; LT.value = A.texture; } };
 }
+;(globalThis.__bf ??= {})['light.js'] = 'd46092b9c7';

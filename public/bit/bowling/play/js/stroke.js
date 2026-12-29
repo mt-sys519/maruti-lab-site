@@ -94,3 +94,4 @@ export function held(line) {
 export function startAt(r) { const l = r.line, e = l[l.length - 1], a = l[0]; if (e[2] >= -.045 && a[2] <= HAND * .9) return held(l); const q = ballQ(Math.max(e[2], -.045)), u = a[2] > q ? r.A[0] + (q - r.A[1]) * Math.tan(r.psi) : e[1] + (q - e[2]) * Math.tan(r.psi); return [Math.max(-LANE_HW + .02, Math.min(LANE_HW - .02, xOf(u, q))), zOf(q)]; }
 // 引いた所で指が回り込んだ分(Uの字の底)を、前へ振った線から外す。まっすぐ折り返した線には触れない
 export function unhook(pts) { const f = forward(pts), n = f.length; if (n < 6) return pts; const q0 = f[0][2], up = f[n - 1][2] - q0, h = Math.min(.05, up * .18), i = f.findIndex(p => p[2] >= q0 + h), j = f.findIndex(p => p[2] >= q0 + h * 3); if (i < 1 || j <= i || pts.length - n < 3) return pts; const g = (a, b) => Math.atan2(b[1] - a[1], b[2] - a[2]); return Math.abs(g(f[0], f[i]) - g(f[i], f[j])) > .35 ? f.slice(i) : pts; }
+;(globalThis.__bf ??= {})['stroke.js'] = 'b1939e852c';

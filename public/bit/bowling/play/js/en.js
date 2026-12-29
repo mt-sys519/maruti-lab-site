@@ -91,3 +91,4 @@ export default {
   '画面の「…」から「共有」を押して、「ホーム画面に追加」を選びます。「共有」（□に↑）が見えている時は、そこからです。': 'Tap … on the screen, then Share, and choose Add to Home Screen. If you see a Share button (a box with an arrow), start there.',
   'アプリの記録は最初からになります。先に記録を保存して、アプリの設定で読み込んでください。': 'The app starts with new records. Save yours first, then load them in the app\'s Settings.',
 };
+;(globalThis.__bf ??= {})['en.js'] = '3b9f093fcc';

@@ -5,6 +5,8 @@ export const RANKS = [{ k: 'w1', w: 1, n: ja('ブロンズ') }, { k: 'w2', w: 5,
 export const JOKES = [{ k: 'j1', w: 10, n: ja('スイカ') }, { k: 'j2', w: 25, n: ja('地球') }, { k: 'j3', w: 70, n: ja('8番ボール') }];
 const ALL = [...RANKS, ...JOKES].sort((a, b) => a.w - b.w);
 export const rankAt = w => RANKS.filter(r => w >= r.w).pop() || null, nextAt = w => ALL.find(g => g.w > w) || null, lastAt = w => ALL.filter(g => g.w <= w).pop() || null;
+// 対戦中、相手の名前の横に付ける印。勝ちがまだなら何も付けない
+export const markHTML = w => { const r = rankAt(w || 0); return r ? `<small class="mk ${r.k}"><i style="background-image:url(card/${r.k}.webp)"></i>${r.n}</small>` : ''; };
 const isJoke = g => g.k[0] === 'j', pic = g => `<i style="background-image:url(card/${g.k}.webp)"></i>`;
 const goal = (w, x) => isJoke(x) ? ja`あと${x.w - w}勝で「${x.n}」の柄` : ja`あと${x.w - w}勝で${x.n}`;
 // オンライン対戦の画面の一列: もらえる柄の全部と、要る勝ち数。まだの柄は暗く、次の柄は輪で囲む
@@ -15,3 +17,4 @@ export function rankHTML(w, was = w, use = false) { const r = rankAt(w), x = nex
   const bar = x ? `<u><s style="width:${Math.round(100 * (w - from) / (x.w - from))}%"></s></u><small>${goal(w, x)}</small>` : '';
   if (g) return `<section class="wr up">${pic(g)}<div><b>${isJoke(g) ? ja`「${g.n}」の柄をもらいました` : ja`${g.n}に上がりました`}</b>${use ? `<div class="b2"><button data-skin="${g.k}">${ja('この柄にする')}</button><button class="keep">${ja('記録を保存')}</button></div>` : `<small>${ja('球の欄の「色」で選べます')}</small>`}</div></section>`;
   return `<section class="wr${r ? '' : ' no'}">${pic(r || x)}<div><p>${r ? `<b>${r.n}</b>` : ''}<span>${ja`${w}勝`}</span></p>${bar}</div></section>`; }
+;(globalThis.__bf ??= {})['rank.js'] = '9a3c06baba';

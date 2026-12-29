@@ -108,3 +108,4 @@ export function stats(shot, r) {
   let bp = r.path[0]; const s = Math.sign(shot.axis) || 1; for (const p of r.path) if (p[0] * s > bp[0] * s) bp = p;
   const e = Math.hypot(r.v[0], r.v[2]); return { kmh: shot.v * 3.6, rpm: Math.round(shot.rpm), endKmh: e * 3.6, entry: Math.atan2(-r.v[0], -r.v[2]) * 180 / Math.PI, arrow: r.arrows == null ? null : boardOf(r.arrows), breakBoard: boardOf(bp[0]), breakM: -bp[1], at: r.p[0] + r.v[0] / -r.v[2] * (r.p[2] - HEAD_Z) };
 }
+;(globalThis.__bf ??= {})['lane.js'] = 'be60f83a0b';

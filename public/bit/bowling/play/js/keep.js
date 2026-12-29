@@ -35,3 +35,4 @@ export const anew = store => { store.set('on', { w: 0, l: 0, d: 0 }); const b = 
 // ブラウザに、勝手に消さないように頼む(画面には何も出ない。Firefox は聞いてくるので頼まない)
 export const hold = () => { try { if (!/Firefox/.test(navigator.userAgent)) navigator.storage?.persist?.().catch(() => { }); } catch { } };
 export const dayOf = day;
+;(globalThis.__bf ??= {})['keep.js'] = '976ac88e24';

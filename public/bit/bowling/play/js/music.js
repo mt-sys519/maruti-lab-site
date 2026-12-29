@@ -62,3 +62,4 @@ export class Music {
   // いま聞こえている拍の番号(小数)。曲が鳴っていない時は、ふつうの時計で同じ速さに進む
   get beat() { const q = this.src, C = this.C, m = SONGS[q ? q.i : this.i ?? 0]; if (!q || C.state !== 'running') return performance.now() / 1000 * m.bpm / 60; const t = Math.max(0, this.heard - q.t0); if (m.map) { const M = m.map; let i = 1; while (i < M.length - 1 && M[i][0] < t) i++; const [a, x] = M[i - 1], [b, y] = M[i]; return x + (y - x) * (t - a) / (b - a); } return (t - m.head) * m.bpm / 60 + 1; }
 }
+;(globalThis.__bf ??= {})['music.js'] = 'ae193cdd93';

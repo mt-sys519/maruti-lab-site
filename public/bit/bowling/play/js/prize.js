@@ -56,3 +56,4 @@ const DRAW = {
   w5() { },
 };
 export const paint = (k, night) => { const T = TONE[k].slice(night ? 4 : 0, night ? 8 : 4), f = DRAW[k]; return (o, x, y, z) => f(o, T, x, y, z); };
+;(globalThis.__bf ??= {})['prize.js'] = 'e7d5f5b64b';

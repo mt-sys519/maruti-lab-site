@@ -13,3 +13,4 @@ export function solveAim(p, oil, ball, want, z = HEAD_Z) { return seek(aim => re
 // 手本の線。画面の座標で、下から上へなぞる線。c はふくらみ(左へ曲がるのが+)、u0/u1 は出だしと先
 export function sketch(u0, u1, c, ms = 118) { return Array.from({ length: 41 }, (_, i) => { const s = i / 40; return [s * ms * 1.7, u0 + (u1 - u0) * s + c * Math.sin(Math.PI * s ** 1.12), -.20 + .62 * s]; }); }
 export function sample({ oil, ball, lb, pow = 1, want, z = HEAD_Z, c = 0, u0 = 0 }) { let line, s; const at = u1 => { line = sketch(u0, u1, c); s = shotOf(read(line), lb, undefined, pow); return reach(s, oil, ball, z).x; }, u1 = seek(at, want, u0 - .32, u0 + .32, 13); if (u1 == null) return null; at(u1); return { line, s, u1 }; }
+;(globalThis.__bf ??= {})['aim.js'] = '2320a5c108';

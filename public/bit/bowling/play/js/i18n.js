@@ -10,3 +10,4 @@ export function ja(s, ...v) { if (typeof s === 'string') return EN ? en[s] ?? s 
 export function choose(l) { try { localStorage.setItem(KEY, l); } catch { } }
 // index.html に書いてある文
 export function page(root = document) { document.documentElement.lang = LANG; if (!EN) return; const w = document.createTreeWalker(root.body, NodeFilter.SHOW_TEXT); for (let n; (n = w.nextNode());) { const t = n.data.trim(); if (t in en) n.data = n.data.replace(t, en[t]); } for (const e of root.querySelectorAll('[aria-label],[placeholder],[alt]')) for (const a of ['aria-label', 'placeholder', 'alt']) { const t = e.getAttribute(a); if (t && t in en) e.setAttribute(a, en[t]); } }
+;(globalThis.__bf ??= {})['i18n.js'] = 'a678ddf4f6';

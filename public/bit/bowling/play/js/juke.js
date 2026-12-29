@@ -42,3 +42,4 @@ void main(){vec3 d=p-C0,A=sq(t0,v,${K(0)}),X=texture2D(t1,v).rgb;float al=min(1.
     draw(o) { const i = o.sw > .5 ? o.next : o.look, [a, b] = LABEL[i % LABEL.length], e = x => x * x * (3 - 2 * x); const [t, w] = name(names[i]); U.ti.value = 1; U.txt.value = t; U.ta.value = w; U.la.value.set(...a); U.lb.value.set(...b);
       U.dn.value = .46 * e(1 - Math.abs(o.sw * 2 - 1)); U.tm.value = (U.tm.value + o.dt) % 2000; U.bt.value = ((o.beat % 4096) + 4096) % 4096; U.rot.value = (U.rot.value - o.dt * 3.49 * (o.sw > 0 && o.sw < 1 ? .25 : 1)) % 6.28318530718; U.lit.value = o.lit; } };
 }
+;(globalThis.__bf ??= {})['juke.js'] = 'c7aa07ffec';
