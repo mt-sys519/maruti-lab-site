@@ -4,14 +4,14 @@ import { ja } from './i18n.js';
 import { STAGES } from './solo.js';
 const HEAD = 'BOWL1', RID = /^[0-9a-f]{32}$/, enc = new TextEncoder(), dec = new TextDecoder();
 const int = (v, a, b, d = 0) => Number.isInteger(v) && v >= a && v <= b ? v : d, list = (v, n, a, b) => Array.isArray(v) ? v.slice(0, n).map(x => int(x, a, b)) : [], obj = v => v && typeof v === 'object' && !Array.isArray(v) ? v : {}, pick = (v, all, d) => all.includes(v) ? v : d;
-const count = v => { const o = obj(v); return { w: int(o.w, 0, 99999), l: int(o.l, 0, 99999), d: int(o.d, 0, 99999) }; };
+const count = v => { const o = obj(v); return { w: int(o.w, 0, 99999), l: int(o.l, 0, 99999), d: int(o.d, 0, 99999) }; }, online = v => { const q = obj(v).q; return { ...count(v), ...(typeof q === 'string' && /^[01]{1,20}$/.test(q) ? { q } : {}) }; };
 const top = v => { const o = obj(v), r = list(o.r, 21, 0, 10); return { s: int(o.s, 0, 300), ...(r.length ? { r } : {}) }; };
 // 読み込むファイルは、人が作った物かもしれない。決まった形の数だけを通す
 const SHAPE = {
   solo: v => { const d = obj(v); return { at: int(d.at, 0, STAGES.length - 1), m: STAGES.map((_, i) => int(Array.isArray(d.m) ? d.m[i] : 0, 0, 7)), best: Object.fromEntries(Object.entries(obj(d.best)).filter(([k]) => /^[\w-]{1,16}$/.test(k) && k !== '__proto__').slice(0, 60).map(([k, b]) => [k, top(b)])), last: list(d.last, 20, 0, 300), nm: list(d.nm, 10, 0, 300), n: int(d.n, 0, 1e7), st: int(d.st, 0, 1e8), ball: int(d.ball, 0, 1e8), sp: int(d.sp, 0, 1e8), tr: int(d.tr, 0, 1e8) }; },
   chal: v => { const d = obj(v); return { s: list(d.s, 200, 0, 3), run: int(d.run, 0, 1e6), at: int(d.at, 0, 199), w: list(d.w, 200, 0, 3), wat: int(d.wat, 0, 199), x: list(d.x, 200, 0, 3), xat: int(d.xat, 0, 199) }; },
   best: v => int(v, 0, 300), h100: v => int(v, 0, 300), cups: v => int(v, 0, 1e6), n: v => int(v, 0, 1e8), n8: v => int(v, 0, 1e8), tour: v => ({ r: int(obj(v).r, 0, 20), lap: int(obj(v).lap, 0, 1e6) }),
-  vs: count, on: count, name: v => typeof v === 'string' ? v.slice(0, 48) : '', gst: v => v === true,
+  vs: count, on: online, name: v => typeof v === 'string' ? v.slice(0, 48) : '', gst: v => v === true,
   bag: v => { const b = obj(v), w = k => /^[\w-]{1,12}$/.test(b[k]) ? b[k] : undefined; return { ball: w('ball'), lb: int(b.lb, 1, 20, 15), pow: int(b.pow, 0, 9, 2), skin: w('skin') }; },
   fig: v => pick(v, ['m', 'f'], 'm'), arm: v => pick(v, ['r', 'l'], 'r'), wear: v => int(v, 0, 99), lv: v => pick(v, ['easy', 'normal', 'pro'], 'normal')
 };
@@ -35,4 +35,4 @@ export const anew = store => { store.set('on', { w: 0, l: 0, d: 0 }); const b = 
 // ブラウザに、勝手に消さないように頼む(画面には何も出ない。Firefox は聞いてくるので頼まない)
 export const hold = () => { try { if (!/Firefox/.test(navigator.userAgent)) navigator.storage?.persist?.().catch(() => { }); } catch { } };
 export const dayOf = day;
-;(globalThis.__bf ??= {})['keep.js'] = '976ac88e24';
+;(globalThis.__bf ??= {})['keep.js'] = '64577c00c2';
