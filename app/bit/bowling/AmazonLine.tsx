@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useSyncExternalStore } from "react";
 import { useBowlingLang } from "./BowlingLang";
 
@@ -25,6 +26,8 @@ export function AmazonLine() {
           {holidays && <span>年末年始に集まる人へ。</span>}<span>ボードゲームの売れ筋ランキング</span><small>Amazonで見る</small>
         </span>
       </a>
+      {/* the same line is open to advertisers; until one comes, Amazon's stays */}
+      <Link className="bwAdAsk" href="/contact">ここに広告を出す</Link>
     </aside>
   );
 }
