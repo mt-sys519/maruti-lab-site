@@ -23,11 +23,18 @@ export function HomeIcon() {
   const [done, setDone] = useState(false);
 
   useEffect(() => {
-    const onOffer = (e: Event) => { e.preventDefault(); offer.current = e as Offer; };
-    const onDone = () => setDone(true);
+    // The game, in its frame, shows its own "make it an app" button while this is here (page/js/main.js)
+    const page = window as Window & { bowlApp?: () => void };
+    const onOffer = (e: Event) => {
+      e.preventDefault();
+      offer.current = e as Offer;
+      page.bowlApp = () => { offer.current?.prompt().catch(() => {}); offer.current = null; delete page.bowlApp; };
+    };
+    const onDone = () => { delete page.bowlApp; setDone(true); };
     window.addEventListener("beforeinstallprompt", onOffer);
     window.addEventListener("appinstalled", onDone);
     return () => {
+      delete page.bowlApp;
       window.removeEventListener("beforeinstallprompt", onOffer);
       window.removeEventListener("appinstalled", onDone);
     };
@@ -38,6 +45,7 @@ export function HomeIcon() {
     const o = offer.current;
     if (!o) return setHow((v) => !v);
     offer.current = null; // an offer can be used once
+    delete (window as Window & { bowlApp?: () => void }).bowlApp;
     await o.prompt().catch(() => setHow(true));
   };
   return (

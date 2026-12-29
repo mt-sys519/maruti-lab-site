@@ -10,10 +10,14 @@ export const SONGS = [{ n: 'Neon Night Arcade', f: 'night_song1.m4a', e: '666777
   { n: 'Last Frame Hero', f: 'night_song5.m4a', e: '667667777786666676777677777687888888779889985', bpm: 91.2, map: [[0.0,0.463],[15.05,23.256],[27.5,42.185],[41.95,64.091],[67.25,102.55],[90.6,138.116]] }, { n: 'Halogen Heart', f: 'night_song6.m4a', e: '00356778877777988777777777758878777888877576788868888778776798998888888888886888888886', bpm: 138, map: [[0.0,0.513],[34.0,78.625],[71.95,165.907],[110.2,253.936],[173.55,399.931]] }];
 const LEVEL = .5, TAIL = 1.3, AHEAD = .2;   // ファイルは、流す大きさの2倍で入れてある。最後の TAIL 秒は響きの余韻だけ
 const GAP = 1.6, EARLY = 30;      // 終わってから頭に戻るまでの間(秒)と、次の回を予約する残り時間(秒)
+// 曲の音量のつまみ。0〜100、60 が元の大きさ。上は1.5倍まで(ファイルは2倍まで割れない)
+export const VOL = 60; const loud = v => v <= VOL ? (v / VOL) ** 1.6 : 1 + (v - VOL) / (100 - VOL) * .5;
 export class Music {
   // on: いま曲を流す場面か。出口は触った時に開く(iPhone は、触った時しか開けない)
   constructor(snd, store, on) { Object.assign(this, { snd, store, on, C: null, i: null, from: null, chg: 0, buf: null, src: null, nx: null, busy: false, want: false, turn: 0, bad: new Set() }); for (const e of ['pointerup', 'touchend', 'click']) addEventListener(e, () => this.open()); document.addEventListener('visibilitychange', () => { if (document.hidden) this.C?.suspend(); else this.open(); }); }
   open() { if (!this.on() || !this.snd.lim || document.hidden) return; this.C ??= new (window.AudioContext || window.webkitAudioContext)({ latencyHint: AHEAD }); if (this.C.state !== 'running') this.C.resume().catch(() => { }); }
+  get vol() { const v = this.store?.get('songv', VOL); return Number.isInteger(v) && v >= 0 && v <= 100 ? v : VOL; }
+  set vol(v) { this.store?.set('songv', v); if (this.out) this.out.gain.setTargetAtTime(loud(v), this.C.currentTime, .03); }
   get first() { const n = this.store?.get('song', -1); return Number.isInteger(n) && SONGS[n] && !this.bad.has(n) ? n : this.after(-1); }   // 開いて最初の曲。前に流していた曲
   after(i) { for (let k = 1; k <= SONGS.length; k++) { const j = (i + k) % SONGS.length; if (!this.bad.has(j)) return j; } return null; }
   async read(i) { try { const r = await fetch('snd/' + SONGS[i].f); if (!r.ok) throw new Error(SONGS[i].f); return await this.C.decodeAudioData(await r.arrayBuffer()); } catch (e) { this.bad.add(i); console.warn(ja('曲を読み込めませんでした'), e); return null; } }
@@ -35,7 +39,7 @@ export class Music {
   mark(i, b) { this.i = i; this.buf = b; }
   play(i, b, t0) {
     const C = this.C, s = C.createBufferSource(), g = C.createGain(); s.buffer = b; g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(LEVEL, t0 + .6);
-    s.connect(g).connect(C.destination); s.start(t0); return { i, s, g, t0, end: t0 + b.duration - TAIL };
+    if (!this.out) { this.out = C.createGain(); this.out.gain.value = loud(this.vol); this.out.connect(C.destination); } s.connect(g).connect(this.out); s.start(t0); return { i, s, g, t0, end: t0 + b.duration - TAIL };
   }
   stop() { this.want = false; this.from = null; this.turn++; const t = this.C?.currentTime; for (const q of [this.src, this.nx]) if (q) { q.g.gain.cancelScheduledValues(t); q.g.gain.setTargetAtTime(0, t, .15); q.s.stop(t + 1); } this.src = this.nx = null; setTimeout(() => { if (!this.want) this.C?.suspend(); }, 1500); }
   // いま耳に届いている所(曲の時計、秒)。C.currentTime は、ためる量(AHEAD)ごとに飛び飛びにしか進まない(1秒に6回ほど)。そのまま使うと、盤も拍の光もコマ送りになるので、ふつうの時計で進めて、ずれを少しずつ合わせる

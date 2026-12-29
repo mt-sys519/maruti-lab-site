@@ -98,7 +98,7 @@ export default function BowlingPage() {
           ["やさしい / ふつう / プロ", "Easy / Normal / Pro"],
           ["右投げ / 左投げ", "Right-handed / Left-handed"],
           ["着せ替え：ボウリングシャツとユニフォーム、5色ずつ", "Outfits: bowling shirts and uniforms, five colors each"],
-          ["オンライン対戦：リンクを送って友だちと1対1", "Online match: send a friend a link"],
+          ["オンライン対戦：相手を探す / リンクを送って友だちと", "Online match: find an opponent / send a friend a link"],
           ["シェア：投げた一投をリンクで送る", "Share: send any throw as a link"],
         ]).map(([ja, en]) => <T key={en} ja={ja} en={en} />)}
       />

@@ -76,9 +76,17 @@ function GuideJa() {
         シングルのメダルを36個すべて集めると、<strong>「プロモード」</strong>が開きます。1級、三段、五段、マスターの4段を、狙いの目印とヒントなしでもう一度登り、最後にパーフェクトの300点に挑みます。難しさは全員「ふつう」です。開いた時に「モダンウレタン」、1つ合格すると「フリップ」、3つで「グリット」、300点で「クリスタル」の球がもらえます。
       </p>
 
-      <h3>オンライン対戦のはじめ方</h3>
+      <h3>相手を探して対戦する</h3>
       <p>
-        はじめの画面の「オンライン対戦」で<strong>「友だちを招待する」</strong>を押すと、招待のリンクができます。相手がリンクを開いて名前を入れると始まります。1フレームずつ交互に投げて、10フレームの点を比べます。相手の投げた球は、自分の画面でも同じ線を通り、同じようにピンが倒れます。
+        はじめの画面の「オンライン対戦」で<strong>「相手を探す」</strong>を押すと、同じように待っている人の中から、アベレージの近い人と1対1で対戦できます。待っている間は練習を投げられます。難しさは2人とも「ふつう」です。投げる時間は1投60秒で、残り20秒から秒読みが出ます。
+      </p>
+      <p>
+        勝った数でランクが上がり、ブロンズからダイヤまでの球と、スイカ、地球、8番ボールの球がもらえます。負けてもランクは下がりません。同じ相手からの勝ちは、1日3回まで数えます。
+      </p>
+
+      <h3>友だちと対戦する</h3>
+      <p>
+        「オンライン対戦」で<strong>「友だちを招待する」</strong>を押すと、招待のリンクができます。相手がリンクを開いて名前を入れると始まります。1フレームずつ交互に投げて、10フレームの点を比べます。相手の投げた球は、自分の画面でも同じ線を通り、同じようにピンが倒れます。
       </p>
       <p>
         難しさは招待する人が決めます。「やさしい」「ふつう」「プロ」なら2人とも同じ条件になり、「各自」ならそれぞれの設定で投げます。相手の難しさは、名前の横に出ます。レーンは2人で同じ1本を使い、オイルは「やさしい」のほかでは2人ぶん減っていきます。場内の光は、通常とナイトから、自分の画面のぶんを選べます。途中で通信が切れたときは、開き直せば続きから投げられます。
@@ -86,12 +94,17 @@ function GuideJa() {
 
       <h3>ナイトモード</h3>
       <p>
-        はじめの画面で「通常」と<strong>「ナイト」</strong>を切り替えられます。ナイトでは場内の灯りが落ちて球とピンが光り、店内に音楽が流れます。曲は6曲あり、曲ごとに照明が変わります。選ぶ時は、投げる前に画面の下の<strong>音符のボタン</strong>を押してください。ストライクが続くと、文字と歓声が派手になっていきます。球の転がり方とピンの倒れ方は通常と同じなので、いつもの線で投げられます。
+        はじめの画面で「通常」と<strong>「ナイト」</strong>を切り替えられます。ナイトでは場内の灯りが落ちて球とピンが光り、店内に音楽が流れます。曲は6曲あり、曲ごとに照明が変わります。選ぶ時は、投げる前に画面の下の<strong>音符のボタン</strong>を押してください。曲の音量と光の強さも、そこで変えられます。ストライクが続くと、文字と歓声が派手になっていきます。球の転がり方とピンの倒れ方は通常と同じなので、いつもの線で投げられます。
       </p>
 
       <h3>投げた一投の送り方</h3>
       <p>
         投げ終わったあとの<strong>「シェア」</strong>を押すと、ピンが弾けた瞬間の画像と、その一投のリンクができます。リンクを開いた相手の画面では、同じ球が同じ線を通って、同じようにピンが倒れます。相手はアプリも登録もいりません。見終わったら、そのまま相手も投げられます。
+      </p>
+
+      <h3>記録を残しておく</h3>
+      <p>
+        段位、メダル、もらった球、対戦の勝ち数は、お使いの端末の中にあります。はじめの画面の「設定」の<strong>「記録を保存」</strong>でファイルにしておくと、機種を変えた時やアプリに移る時に「前の記録を読み込む」で戻せます。
       </p>
     </BitGuide>
   );
@@ -163,9 +176,17 @@ function GuideEn() {
         Collect all 36 medals in Single to open <strong>Pro Mode</strong>. You climb four of the ranks again without the aiming guide or hints, and then try for a perfect 300. Everyone plays it on Normal. You get the Modern Urethane ball when it opens, Flip for passing one rank, Grit for three, and Crystal for the 300.
       </p>
 
+      <h3>Finding an opponent</h3>
+      <p>
+        Choose Online match on the title screen and press <strong>Find an opponent</strong> to play one on one with someone else who is waiting, matched by average. You can throw practice balls while you wait. Both of you play on Normal. You have 60 seconds for each ball, with a countdown over the last 20.
+      </p>
+      <p>
+        Wins raise your rank and earn balls: Bronze to Diamond, plus a watermelon, the Earth and an 8 ball. Losing never lowers your rank. Up to three wins a day count against the same opponent.
+      </p>
+
       <h3>Playing a friend online</h3>
       <p>
-        Choose Online match on the title screen and press <strong>Invite a friend</strong> to make a link. The match starts when your friend opens it and enters a name. You take turns, a frame each, and compare scores after 10 frames. Your friend&apos;s ball takes the same line on your screen, and the pins fall the same way.
+        Under Online match, press <strong>Invite a friend</strong> to make a link. The match starts when your friend opens it and enters a name. You take turns, a frame each, and compare scores after 10 frames. Your friend&apos;s ball takes the same line on your screen, and the pins fall the same way.
       </p>
       <p>
         Whoever sends the invitation sets the difficulty. Easy, Normal and Pro put both of you on the same terms, and Each lets you keep your own setting. Your friend&apos;s difficulty is shown next to their name. You both bowl on the same lane, and except on Easy the oil wears from both players&apos; balls. Day or Night is up to you, on your own screen. If the connection drops, open the page again and carry on from there.
@@ -173,12 +194,17 @@ function GuideEn() {
 
       <h3>Night mode</h3>
       <p>
-        Switch between Day and <strong>Night</strong> on the title screen. At night the lights go down, the ball and pins glow, and music plays in the hall. There are six songs, each with its own lighting. To pick one, press the <strong>note button</strong> at the bottom of the screen before you throw. The lettering and the cheers get bigger as you string strikes together. The ball and the pins behave the same as by day, so your usual line still works.
+        Switch between Day and <strong>Night</strong> on the title screen. At night the lights go down, the ball and pins glow, and music plays in the hall. There are six songs, each with its own lighting. To pick one, press the <strong>note button</strong> at the bottom of the screen before you throw. The music volume and the strength of the light show are set there too. The lettering and the cheers get bigger as you string strikes together. The ball and the pins behave the same as by day, so your usual line still works.
       </p>
 
       <h3>Sending a throw</h3>
       <p>
         Press <strong>Share</strong> after a throw to make a picture of the moment the pins scatter and a link to that throw. Whoever opens the link sees the same ball take the same line and the pins fall the same way. They need no app and no account, and can bowl right after watching.
+      </p>
+
+      <h3>Keeping your records</h3>
+      <p>
+        Your ranks, medals, balls and online wins are stored on your device. Under Settings on the title screen, <strong>Save records</strong> puts them in a file, and Load earlier records brings them back when you change phones or move to the app.
       </p>
     </BitGuide>
   );

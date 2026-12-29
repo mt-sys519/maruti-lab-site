@@ -36,6 +36,8 @@
   Cache-Control: public, max-age=86400
 /bit/bowling/play/tex/*
   Cache-Control: public, max-age=86400
+/bit/bowling/play/card/*
+  Cache-Control: public, max-age=86400
 /bit/bowling/play/*.json
   Cache-Control: public, max-age=86400
 
