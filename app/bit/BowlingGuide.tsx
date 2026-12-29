@@ -81,8 +81,44 @@ function GuideJa() {
         はじめの画面の「オンライン対戦」で<strong>「相手を探す」</strong>を押すと、同じように待っている人の中から、アベレージの近い人と1対1で対戦できます。待っている間は練習を投げられます。難しさは2人とも「ふつう」です。投げる時間は1投60秒で、残り20秒から秒読みが出ます。
       </p>
       <p>
-        勝った数でランクが上がり、ブロンズからダイヤまでの球と、スイカ、地球、8番ボールの球がもらえます。負けてもランクは下がりません。同じ相手からの勝ちは、1日3回まで数えます。
+        勝った数でランクが上がり、球がもらえます。負けてもランクは下がりません。同じ相手からの勝ちは、1日3回まで数えます。
       </p>
+      <table>
+        <tbody>
+          <tr>
+            <th>1勝</th>
+            <td>ブロンズ</td>
+          </tr>
+          <tr>
+            <th>5勝</th>
+            <td>シルバー</td>
+          </tr>
+          <tr>
+            <th>10勝</th>
+            <td>スイカ</td>
+          </tr>
+          <tr>
+            <th>15勝</th>
+            <td>ゴールド</td>
+          </tr>
+          <tr>
+            <th>25勝</th>
+            <td>地球</td>
+          </tr>
+          <tr>
+            <th>40勝</th>
+            <td>プラチナ</td>
+          </tr>
+          <tr>
+            <th>70勝</th>
+            <td>8番ボール</td>
+          </tr>
+          <tr>
+            <th>100勝</th>
+            <td>ダイヤ</td>
+          </tr>
+        </tbody>
+      </table>
 
       <h3>友だちと対戦する</h3>
       <p>
@@ -181,8 +217,44 @@ function GuideEn() {
         Choose Online match on the title screen and press <strong>Find an opponent</strong> to play one on one with someone else who is waiting, matched by average. You can throw practice balls while you wait. Both of you play on Normal. You have 60 seconds for each ball, with a countdown over the last 20.
       </p>
       <p>
-        Wins raise your rank and earn balls: Bronze to Diamond, plus a watermelon, the Earth and an 8 ball. Losing never lowers your rank. Up to three wins a day count against the same opponent.
+        Wins raise your rank and earn balls. Losing never lowers your rank. Up to three wins a day count against the same opponent.
       </p>
+      <table>
+        <tbody>
+          <tr>
+            <th>1 win</th>
+            <td>Bronze</td>
+          </tr>
+          <tr>
+            <th>5 wins</th>
+            <td>Silver</td>
+          </tr>
+          <tr>
+            <th>10 wins</th>
+            <td>Watermelon</td>
+          </tr>
+          <tr>
+            <th>15 wins</th>
+            <td>Gold</td>
+          </tr>
+          <tr>
+            <th>25 wins</th>
+            <td>Earth</td>
+          </tr>
+          <tr>
+            <th>40 wins</th>
+            <td>Platinum</td>
+          </tr>
+          <tr>
+            <th>70 wins</th>
+            <td>8 Ball</td>
+          </tr>
+          <tr>
+            <th>100 wins</th>
+            <td>Diamond</td>
+          </tr>
+        </tbody>
+      </table>
 
       <h3>Playing a friend online</h3>
       <p>
