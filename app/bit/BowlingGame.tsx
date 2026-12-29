@@ -35,6 +35,8 @@ export function BowlingGame() {
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [pseudoFullscreen, setPseudoFullscreen] = useState(false);
   const fullscreenActive = isFullscreen || pseudoFullscreen;
+  const frameRef = useRef<HTMLIFrameElement>(null);
+  const [gameHasExit, setGameHasExit] = useState(false);
 
   useEffect(() => {
     function handleFullscreenChange() {
@@ -64,6 +66,26 @@ export function BowlingGame() {
     if (query.has("s") || query.has("room")) show("auto");
     return () => window.removeEventListener("message", onMessage);
   }, []);
+
+  // The way out of full screen is drawn by the game, where its own menu button goes,
+  // rather than floating over the lane. The game says "ml-full-hi" when it is up and
+  // "ml-full-ok" once it is showing the button; until then the page keeps its own.
+  useEffect(() => {
+    const say = () => frameRef.current?.contentWindow?.postMessage(fullscreenActive ? "ml-full-on" : "ml-full-off", location.origin);
+    const onMessage = (e: MessageEvent) => {
+      if (e.origin !== location.origin) return;
+      if (e.data === "ml-full-hi") say();
+      if (e.data === "ml-full-ok") setGameHasExit(true);
+      if (e.data === "ml-full-exit") {
+        setPseudoFullscreen(false);
+        if (document.fullscreenElement) void document.exitFullscreen();
+        else if (document.webkitFullscreenElement) document.webkitExitFullscreen?.();
+      }
+    };
+    window.addEventListener("message", onMessage);
+    say();
+    return () => window.removeEventListener("message", onMessage);
+  }, [fullscreenActive]);
 
   // The pseudo fullscreen pins the stage over the page, so the page under it
   // must not scroll away beneath a finger swinging the ball.
@@ -108,10 +130,10 @@ export function BowlingGame() {
   return (
     <section className="bwPanel" aria-label="BOWLING">
       <div ref={stageRef} className={`bwStage ${pseudoFullscreen ? "isPseudoFullscreen" : ""}`}>
-        <iframe className="bwFrame" src={PLAY_URL} title="BOWLING" allow="fullscreen; autoplay; web-share; clipboard-write" />
-        {fullscreenActive && (
+        <iframe ref={frameRef} className="bwFrame" src={PLAY_URL} title="BOWLING" allow="fullscreen; autoplay; web-share; clipboard-write" />
+        {fullscreenActive && !gameHasExit && (
           // Fullscreen shows only the stage's own subtree, so the button below
-          // it disappears; this one stays inside (its place: bowling.css).
+          // it disappears; this one stays inside, for as long as the game has none of its own.
           <button className="bwExitFullscreen" type="button" onClick={toggleFullscreen} aria-label={en ? "Exit full screen" : "全画面表示を終了"}>
             <svg viewBox="0 0 20 20" aria-hidden="true" focusable="false">
               <path d="M7 2v5H2M13 2v5h5M7 18v-5H2M13 18v-5h5" />
