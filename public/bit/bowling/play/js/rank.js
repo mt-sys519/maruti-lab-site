@@ -1,4 +1,4 @@
-// 対戦のランク。知らない人に勝った数で上がり、負けても下がらない。ランクも、間に入るネタの球も、そのまま使える球の柄になる(絵は prize.js、欄の小さい絵は card/<k>.webp)
+// 対戦のランク。知らない人に勝った数で上がり、負けても下がらない。ランクも、間に入るネタの柄も、そのまま使える球の柄になる(絵は prize.js、欄の小さい絵は card/<k>.webp)
 import { ja } from './i18n.js';
 export const RANKS = [{ k: 'w1', w: 1, n: ja('ブロンズ') }, { k: 'w2', w: 5, n: ja('シルバー') }, { k: 'w3', w: 15, n: ja('ゴールド') }, { k: 'w4', w: 40, n: ja('プラチナ') }, { k: 'w5', w: 100, n: ja('ダイヤ') }];
 // 次のランクまでが遠い所に、1つずつ
@@ -6,12 +6,12 @@ export const JOKES = [{ k: 'j1', w: 10, n: ja('スイカ') }, { k: 'j2', w: 25, 
 const ALL = [...RANKS, ...JOKES].sort((a, b) => a.w - b.w);
 export const rankAt = w => RANKS.filter(r => w >= r.w).pop() || null, nextAt = w => ALL.find(g => g.w > w) || null, lastAt = w => ALL.filter(g => g.w <= w).pop() || null;
 const isJoke = g => g.k[0] === 'j', pic = g => `<i style="background-image:url(card/${g.k}.webp)"></i>`;
-const goal = (w, x) => isJoke(x) ? ja`あと${x.w - w}勝で「${x.n}」の球` : ja`あと${x.w - w}勝で${x.n}`;
-// オンライン対戦の画面の一列: もらえる球の全部と、要る勝ち数。まだの球は暗く、次の球は輪で囲む
+const goal = (w, x) => isJoke(x) ? ja`あと${x.w - w}勝で「${x.n}」の柄` : ja`あと${x.w - w}勝で${x.n}`;
+// オンライン対戦の画面の一列: もらえる柄の全部と、要る勝ち数。まだの柄は暗く、次の柄は輪で囲む
 export function shelfHTML(w, played) { const r = rankAt(w), x = nextAt(w);
-  return `<section class="wsh"><p>${played ? `${r ? `<b>${r.n}</b>` : ''}<span>${ja`${w}勝`}</span>${x ? `<small>${goal(w, x)}</small>` : ''}` : `<span>${ja('相手を探して勝つともらえる球')}</span>`}</p><ul>${ALL.map(g => `<li class="${w >= g.w ? 'on' : g === x ? 'nx' : ''}" aria-label="${g.n} ${ja`${g.w}勝`}">${pic(g)}<b aria-hidden="true">${g.w}</b></li>`).join('')}</ul></section>`; }
+  return `<section class="wsh"><p>${played ? `${r ? `<b>${r.n}</b>` : ''}<span>${ja`${w}勝`}</span>${x ? `<small>${goal(w, x)}</small>` : ''}` : `<span>${ja('相手を探して勝つともらえる球の柄')}</span>`}</p><ul>${ALL.map(g => `<li class="${w >= g.w ? 'on' : g === x ? 'nx' : ''}" aria-label="${g.n} ${ja`${g.w}勝`}">${pic(g)}<b aria-hidden="true">${g.w}</b></li>`).join('')}</ul></section>`; }
 // いまのランクと、次までの棒。was: この試合の前の勝ち数(何かもらった時だけ、もらった物を大きく出す)。use: もらった柄を、ここで選べるか
 export function rankHTML(w, was = w, use = false) { const r = rankAt(w), x = nextAt(w), g = w > was && lastAt(w)?.w > was ? lastAt(w) : null, from = lastAt(w)?.w ?? 0;
   const bar = x ? `<u><s style="width:${Math.round(100 * (w - from) / (x.w - from))}%"></s></u><small>${goal(w, x)}</small>` : '';
-  if (g) return `<section class="wr up">${pic(g)}<div><b>${isJoke(g) ? ja`「${g.n}」の球をもらいました` : ja`${g.n}に上がりました`}</b>${use ? `<div class="b2"><button data-skin="${g.k}">${ja('この球にする')}</button><button class="keep">${ja('記録を保存')}</button></div>` : `<small>${ja('球の欄の「色」で選べます')}</small>`}</div></section>`;
+  if (g) return `<section class="wr up">${pic(g)}<div><b>${isJoke(g) ? ja`「${g.n}」の柄をもらいました` : ja`${g.n}に上がりました`}</b>${use ? `<div class="b2"><button data-skin="${g.k}">${ja('この柄にする')}</button><button class="keep">${ja('記録を保存')}</button></div>` : `<small>${ja('球の欄の「色」で選べます')}</small>`}</div></section>`;
   return `<section class="wr${r ? '' : ' no'}">${pic(r || x)}<div><p>${r ? `<b>${r.n}</b>` : ''}<span>${ja`${w}勝`}</span></p>${bar}</div></section>`; }

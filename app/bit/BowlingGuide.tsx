@@ -81,7 +81,7 @@ function GuideJa() {
         はじめの画面の「オンライン対戦」で<strong>「相手を探す」</strong>を押すと、同じように待っている人の中から、アベレージの近い人と1対1で対戦できます。待っている間は練習を投げられます。難しさは2人とも「ふつう」です。投げる時間は1投60秒で、残り20秒から秒読みが出ます。
       </p>
       <p>
-        勝った数でランクが上がり、球がもらえます。負けてもランクは下がりません。同じ相手からの勝ちは、1日3回まで数えます。
+        勝った数でランクが上がり、球の柄がもらえます。柄を変えても、転がり方は変わりません。負けてもランクは下がりません。同じ相手からの勝ちは、1日3回まで数えます。
       </p>
       <table>
         <tbody>
@@ -217,7 +217,7 @@ function GuideEn() {
         Choose Online match on the title screen and press <strong>Find an opponent</strong> to play one on one with someone else who is waiting, matched by average. You can throw practice balls while you wait. Both of you play on Normal. You have 60 seconds for each ball, with a countdown over the last 20.
       </p>
       <p>
-        Wins raise your rank and earn balls. Losing never lowers your rank. Up to three wins a day count against the same opponent.
+        Wins raise your rank and earn ball designs. A design changes only the look, not the roll. Losing never lowers your rank. Up to three wins a day count against the same opponent.
       </p>
       <table>
         <tbody>
