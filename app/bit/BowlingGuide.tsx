@@ -21,6 +21,11 @@ function GuideJa() {
         投げたあとは、なぞった線と球の通った道がレーンに残ります。右へ外れたら、次は放す位置か線の向きを少し左へ。一度に両方は変えず、1つずつ試してください。
       </p>
 
+      <h3>放すタイミングと球の速さ</h3>
+      <p>
+        指を前へ速く振るほど、球も速くなります。ファウルラインが強く光っているあいだに放すと<strong>「ぴったり」</strong>で、振った速さのまま転がります。早くても遅くても、外れた分だけ球は遅くなります。難しさを上げると、「ぴったり」の幅は狭く、遅くなる量は大きくなります。
+      </p>
+
       <h3>左投げ</h3>
       <p>
         はじめの画面の「設定」で、<strong>「右投げ」と「左投げ」</strong>を選べます。左投げでは、投げる人も手本の線も左右が反対になります。球の曲がり方とピンの倒れ方は、右投げと同じです。
@@ -81,7 +86,7 @@ function GuideJa() {
         はじめの画面の「オンライン対戦」で<strong>「相手を探す」</strong>を押すと、同じように待っている人の中から、アベレージの近い人と1対1で対戦できます。待っている間は練習を投げられます。難しさは2人とも「ふつう」です。投げる時間は1投60秒で、残り20秒から秒読みが出ます。
       </p>
       <p>
-        勝った数でランクが上がり、球の柄がもらえます。柄を変えても、転がり方は変わりません。負けてもランクは下がりません。ダイヤの先もあります。同じ相手からの勝ちは、1日3回まで数えます。「ランキングを見る」を押すと、今日、今週、通算の勝利数ランキングが開き、自分の順位も出ます。ランキングには、対戦で使っている名前が出ます。途中でやめると、負けが1つ付きます。相手が途中で抜けた時は、コンピューターを相手に最後まで投げられます。
+        勝った数でランクが上がり、球の柄がもらえます。柄を変えても、転がり方は変わりません。負けてもランクは下がりません。ダイヤの先もあります。同じ相手からの勝ちは、1日5回まで数えます。「ランキングを見る」を押すと、今日、今週、通算の勝利数ランキングが開き、自分の順位も出ます。ランキングには、対戦で使っている名前が出ます。途中でやめると、負けが1つ付きます。相手が途中で抜けた時は、コンピューターを相手に最後まで投げられます。
       </p>
       <table>
         <tbody>
@@ -162,6 +167,11 @@ function GuideEn() {
         After a throw, the line you drew and the path of the ball stay on the lane. If you missed to the right, move your release or your line a little to the left. Change one of the two at a time.
       </p>
 
+      <h3>Timing and ball speed</h3>
+      <p>
+        The faster you flick your finger forward, the faster the ball. Let go while the foul line is glowing brightly for a <strong>Perfect</strong> release, and the ball keeps all of that speed. Early or late, it slows down by how far off you were. Harder settings make the Perfect window shorter and the loss bigger.
+      </p>
+
       <h3>Left-handed</h3>
       <p>
         Under Settings on the title screen you can pick <strong>Right-handed or Left-handed</strong>. Left-handed mirrors the bowler and the guide line. The hook and the way the pins fall are the same.
@@ -222,7 +232,7 @@ function GuideEn() {
         Choose Online match on the title screen and press <strong>Find an opponent</strong> to play one on one with someone else who is waiting, matched by average. You can throw practice balls while you wait. Both of you play on Normal. You have 60 seconds for each ball, with a countdown over the last 20.
       </p>
       <p>
-        Wins raise your rank and earn ball designs. A design changes only the look, not the roll. Losing never lowers your rank, and there is more past Diamond. Up to three wins a day count against the same opponent. Tap Ranking to see the win ranking for today, this week and all time, with your own place in it. It shows the name you play under. Leaving a match counts as a loss. If your opponent leaves, you can play the rest against the computer.
+        Wins raise your rank and earn ball designs. A design changes only the look, not the roll. Losing never lowers your rank, and there is more past Diamond. Up to five wins a day count against the same opponent. Tap Ranking to see the win ranking for today, this week and all time, with your own place in it. It shows the name you play under. Leaving a match counts as a loss. If your opponent leaves, you can play the rest against the computer.
       </p>
       <table>
         <tbody>
