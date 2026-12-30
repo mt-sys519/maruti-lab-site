@@ -10,10 +10,14 @@ export function sayer(o) {
   const pillOff = () => { off('pill'); o.pill.hidden = true; o.pill.innerHTML = ''; }, bigOff = () => { off('big'); o.big.hidden = true; o.big.innerHTML = ''; o.big.className = ''; };
   // 球を見ている間は出さない。12秒待っても空かなければ、出さずに終わる
   const when = (k, f, n = 0) => { off(k); if (o.free()) return f(); if (n < 60) at(k, () => when(k, f, n + 1), 200); };
-  const pill = (k, small, side, f, tag = 'button') => { o.pill.innerHTML = `<${tag} class="${up(k) ? 'h' : ''}">${up(k) ? img(side === 'palm' ? o.foe() : o.me(), side) : ''}<b>${SAY[k]}</b><small>${small}</small></${tag}>`; o.pill.hidden = false; if (f) o.pill.firstChild.onclick = f; };
+  const fold = s => s.replace(/^(ナイス|さわると)/, '$1<wbr>');   // 小さい時に折ってよい所
+  const pill = (k, small, side, f, tag = 'button') => { o.pill.innerHTML = `<${tag} class="${up(k) ? 'h' : ''}">${up(k) ? img(side === 'palm' ? o.foe() : o.me(), side) : ''}<b>${fold(SAY[k])}</b><small>${fold(small)}</small></${tag}>`; fit(); o.pill.hidden = false; if (f) o.pill.firstChild.onclick = f; };
+  // 自分の番の間は小さくして、奥のピンと左上の図にかからない所へ移す(本人「プレイの邪魔になってないよね？」、2026-12-30)
+  const fit = () => o.pill.classList.toggle('sm', o.aim());
   function clap() { my = got = null; pillOff(); bigOff(); o.big.className = 'clap'; o.big.innerHTML = `<div>${img(o.foe(), 'palm')}${img(o.me(), 'back')}<svg viewBox="-100 -100 200 200" aria-hidden="true">${Array.from({ length: 12 }, (_, i) => `<path d="M0 ${i & 1 ? -66 : -60}V${i & 1 ? -82 : -96}" transform="rotate(${i * 30 + 8})"/>`).join('')}</svg></div>`; o.big.hidden = false; at('hit', o.hit, 170); at('big', bigOff, 1150); }
   const five = () => { if (!got) return; o.send({ t: 'five', n: got.n, i: got.i }); clap(); };
   return {
+    fit,
     load() { if (o.hands()) for (const f of ['m-palm', 'f-palm', o.me() + '-back']) new Image().src = `card/five-${f}.webp`; },
     // 相手の一投が終わった。i: 何投目か
     offer(n, i, k) { if (k == null || !(i >= 0)) return; my = { n, i, k }; pill(k, ja('相手に送る'), 'back', () => { if (!my || my.sent) return; my.sent = true; o.send({ t: 'say', n, i, k }); const b = o.pill.firstChild; b.classList.add('sent'); b.lastChild.textContent = ja('送りました'); at('pill', pillOff, 1600); }); at('pill', pillOff, 14000); },
@@ -28,4 +32,4 @@ export function sayer(o) {
     end() { my = got = null; for (const k in tm) off(k); pillOff(); bigOff(); },
   };
 }
-;(globalThis.__bf ??= {})['say.js'] = 'c610070210';
+;(globalThis.__bf ??= {})['say.js'] = '4633a98b82';
