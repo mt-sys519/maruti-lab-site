@@ -12,6 +12,8 @@ image: /og/blog/bowling-release.png
 
 <p class="postCta"><a href="/bit/bowling">BOWLINGで遊ぶ</a></p>
 
+この記事の文章と画像は、ニュースやブログ、SNSでの紹介に自由にお使いください。連絡はいりません。
+
 ![青と赤のマーブル模様の球が当たって、ピンが飛び散る瞬間](/blog/bowling-release-strike.webp)
 *ゲームの中で撮ったストライクの瞬間*
 
@@ -84,6 +86,8 @@ BOWLINGはAIと話しながら作っています。Xに届く感想や不具合�
 | <nobr>言語</nobr> | 日本語、英語 |
 | <nobr>制作</nobr> | Maruti Lab（個人開発） |
 
-<div class="point"><p class="pointTitle">紹介や配信をしてくださる方へ</p><ul><li>実況、配信、動画、スクリーンショットの投稿は自由です。収益化もOKで、連絡はいりません</li><li>ナイトモードの曲も、そのまま流せます</li><li>この記事の画像は、紹介記事などにお使いください</li><li>取材や素材のご相談は、<a href="/contact">お問い合わせフォーム</a>かX（@maruti_lab）へどうぞ</li></ul></div>
+<div class="point"><p class="pointTitle">紹介や配信をしてくださる方へ</p><ul><li>実況、配信、動画、スクリーンショットの投稿は自由です。収益化もOKで、連絡はいりません</li><li>ナイトモードの曲も、そのまま流せます</li><li>この記事の文章と画像も、紹介に自由にお使いください。大きいサイズの写真は、下のボタンからまとめて保存できます</li><li>取材や素材のご相談は、<a href="/contact">お問い合わせフォーム</a>かX（@maruti_lab）へどうぞ</li></ul></div>
+
+<p class="postCta"><a href="/blog/bowling-photos.zip" download>写真4枚を保存する（ZIP、1.7MB）</a></p>
 
 <p class="postCta"><a href="/bit/bowling">BOWLINGで遊ぶ</a></p>
