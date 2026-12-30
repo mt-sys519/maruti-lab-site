@@ -21,7 +21,7 @@ export default {
 
   // 対戦のランク(rank.js)
   'ブロンズ': 'Bronze', 'シルバー': 'Silver', 'ゴールド': 'Gold', 'プラチナ': 'Platinum', 'ダイヤ': 'Diamond', 'ダイヤ★1': 'Diamond ★1', 'ダイヤ★2': 'Diamond ★2', 'ダイヤ★3': 'Diamond ★3', 'ダイヤ★4': 'Diamond ★4', 'スイカ': 'Watermelon', '地球': 'Earth', '8番ボール': '8 Ball', '{0}勝': n => s(n, 'win'), 'あと{0}勝で{1}': (n, k) => `${s(n, 'more win')} to ${k}`, 'あと{0}勝で「{1}」の柄': (n, k) => `${s(n, 'more win')} for the ${k} design`, '{0}に上がりました': 'You reached {0}', '「{0}」の柄をもらいました': 'You won the {0} design', 'この柄にする': 'Use this design', 'この柄にしました': 'Design changed', '球の欄の「色」で選べます': 'Pick it under Color in the ball list',
-  '相手が退出しました。3フレームより前なので、勝ち数には入りません': 'Your opponent left before frame 3, so this win does not count',
+  '相手には、負けと途中で抜けた記録が付きます。ここでやめても、あなたの負けにはなりません': 'Your opponent takes a loss and a mark for leaving early. Stopping here is not a loss for you', '始まってすぐだったので、勝ち負けは付きません': 'The match had only just begun, so it does not count', '続きを投げる<small>コンピューターに勝てば1勝</small>': 'Play on<small>Beat the computer for a win</small>', '勝てば1勝': 'Win it and it counts', '続きを投げて勝ったので、1勝が付きました': 'You played on and won, so this counts as a win', '勝てなかったので、勝ち数には入りません。負けも付きません': 'No win this time, and no loss either',
   '青': 'Blue', '赤': 'Red', '翠': 'Jade', '黒': 'Black', '琥珀': 'Amber', '桜': 'Sakura', '白磁': 'Porcelain', '夜光': 'Glow', '金箔': 'Gold Leaf',
   'メダル {0}個。あと{1}個で「{2}」': (m, n, c) => `${s(m, 'medal')}. ${n} more for ${c}`,
   '<button data-o="bag" class="bg"><canvas></canvas><span>{0}<small>{1}ポンド・{2}</small></span></button><button data-o="spare" aria-pressed="{3}"{4}>スペア用</button>': '<button data-o="bag" class="bg"><canvas></canvas><span>{0}<small>{1} lb · {2}</small></span></button><button data-o="spare" aria-pressed="{3}"{4}>Spare ball</button>',
@@ -91,4 +91,4 @@ export default {
   '画面の「…」から「共有」を押して、「ホーム画面に追加」を選びます。「共有」（□に↑）が見えている時は、そこからです。': 'Tap … on the screen, then Share, and choose Add to Home Screen. If you see a Share button (a box with an arrow), start there.',
   'アプリの記録は最初からになります。先に記録を保存して、アプリの設定で読み込んでください。': 'The app starts with new records. Save yours first, then load them in the app\'s Settings.',
 };
-;(globalThis.__bf ??= {})['en.js'] = '7fba3666f0';
+;(globalThis.__bf ??= {})['en.js'] = 'b233fa6098';

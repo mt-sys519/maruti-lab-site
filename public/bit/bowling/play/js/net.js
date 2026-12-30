@@ -25,4 +25,6 @@ export class Link {
   send(o) { if (this.ws?.readyState !== 1) return false; this.ws.send(JSON.stringify(o)); return true; }
   close(bye) { if (this.dead) return; if (bye) this.send({ t: 'bye', ...bye.late ? { late: 1 } : {} }); this.dead = true; clearTimeout(this.rt); clearInterval(this.beat); document.removeEventListener('visibilitychange', this.wake); removeEventListener('online', this.wake); removeEventListener('pageshow', this.wake); const ws = this.ws; this.ws = null; try { ws?.close(1000); } catch { } }
 }
-;(globalThis.__bf ??= {})['net.js'] = 'a08bfdc43a';
+// 相手が早く抜けた後、続きを投げて勝った(main.js の netOver)。もう終わった部屋に、それだけを伝える。電波が切れていたら、つながるまで試す
+export function tellWin(code, id, n) { const k = new Link(code, () => ({ t: 'join', id, won: n }), m => { if (m.t !== 'down') k.close(); }); }
+;(globalThis.__bf ??= {})['net.js'] = 'd54025b476';
