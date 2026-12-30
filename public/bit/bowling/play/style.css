@@ -286,4 +286,6 @@ html[lang=en] #endG .new::after{content:"New"}
 /* 自分の番の間は、奥のピンと左上の図にかからない所に小さく出す(say.js の fit) */
 #say.sm>*{min-height:44px;max-width:86px;padding:5px 7px;border-radius:11px;gap:1px 4px;white-space:normal;word-break:keep-all;animation:none}#say.sm>.h{grid-template:"b" auto "s" auto/auto}#say.sm b{font-size:13px;line-height:1.2;font-feature-settings:"palt"}#say.sm small{font-size:11px;line-height:1.2;font-feature-settings:"palt"}#say.sm div small{max-width:70px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#say.sm img{display:none}
 @media (orientation:portrait){#hud #say.sm{top:348px}}@media (orientation:landscape){#hud #say.sm{left:calc(max(8px,env(safe-area-inset-left)) + 84px)}}
-html{--b:"0f8c93b4ca"}
+/* アプリの「招待のリンクで入る」は、上の2つのボタンと同じ形 */
+#netApp.j{margin:-1px 0 10px}#netApp.j #appB{display:block;min-height:60px;text-align:center;border-color:var(--line)}#netApp.j small{color:inherit}#netApp.j div{padding-bottom:4px}
+html{--b:"72d8c4dcb0"}
