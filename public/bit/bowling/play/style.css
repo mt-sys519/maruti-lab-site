@@ -278,4 +278,9 @@ html[lang=en] #endG .new::after{content:"New"}
 @media (max-width:350px),(orientation:landscape) and (max-height:520px){.mc .lf{padding:3px 7px 4px}.mc .lf b{font-size:12.5px}.mc .lf small{font-size:11px}}
 @media (orientation:landscape) and (max-height:520px){.mc:has(.lf) .vs{top:15%;width:78px}}
 #netP .wsh p{flex-wrap:wrap;gap:1px 8px}.wsh p b,.wsh p small,.wsh p span:not(:only-child){white-space:nowrap}
-html{--b:"ccfe12c549"}
+/* 離れた相手のカードにだけ出る3つ目のボタン */
+#mat .do.n3{grid-template-columns:1fr 1fr}#mat .do.n3 p,#mat .do.n3 .go{grid-column:1/-1}#mat .do.n3 button:not(.go){padding:4px 6px;font-size:min(15px,4.1vw);line-height:1.25;text-wrap:balance;word-break:keep-all}#mat .do #matNear small{display:block;margin-top:1px;font-size:12px;font-weight:600;color:var(--dim);white-space:nowrap}
+@media (orientation:landscape) and (max-height:520px){#mat .do.n3{grid-template-columns:1.2fr 1fr 1fr;max-width:760px}#mat .do.n3 .go{grid-column:auto}}
+@media (max-width:350px){#mat .go.ok span{font-size:14.5px;white-space:nowrap}}
+#hint:has(button){white-space:pre-line}
+html{--b:"cd03e40907"}
