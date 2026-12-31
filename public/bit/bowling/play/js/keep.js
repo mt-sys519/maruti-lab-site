@@ -4,7 +4,7 @@ import { ja } from './i18n.js';
 import { STAGES } from './solo.js';
 const HEAD = 'BOWL1', RID = /^[0-9a-f]{32}$/, enc = new TextEncoder(), dec = new TextDecoder();
 const int = (v, a, b, d = 0) => Number.isInteger(v) && v >= a && v <= b ? v : d, list = (v, n, a, b) => Array.isArray(v) ? v.slice(0, n).map(x => int(x, a, b)) : [], obj = v => v && typeof v === 'object' && !Array.isArray(v) ? v : {}, pick = (v, all, d) => all.includes(v) ? v : d;
-const count = v => { const o = obj(v); return { w: int(o.w, 0, 99999), l: int(o.l, 0, 99999), d: int(o.d, 0, 99999) }; }, online = v => { const q = obj(v).q; return { ...count(v), ...(typeof q === 'string' && /^[01]{1,20}$/.test(q) ? { q } : {}), ...(obj(v).v === 1 ? { v: 1 } : {}) }; };
+const count = v => { const o = obj(v); return { w: int(o.w, 0, 99999), l: int(o.l, 0, 99999), d: int(o.d, 0, 99999) }; }, online = v => { const q = obj(v).q; return { ...count(v), ...(typeof q === 'string' && /^[01]{1,20}$/.test(q) ? { q } : {}), ...(obj(v).v === 1 ? { v: 1 } : {}), ...(Array.isArray(obj(v).a) ? { a: list(obj(v).a, 10, 0, 300) } : {}) }; };
 const top = v => { const o = obj(v), r = list(o.r, 21, 0, 10); return { s: int(o.s, 0, 300), ...(r.length ? { r } : {}) }; };
 // 読み込むファイルは、人が作った物かもしれない。決まった形の数だけを通す
 const SHAPE = {
@@ -35,4 +35,4 @@ export const anew = store => { store.set('on', { w: 0, l: 0, d: 0 }); const b = 
 // ブラウザに、勝手に消さないように頼む(画面には何も出ない。Firefox は聞いてくるので頼まない)
 export const hold = () => { try { if (!/Firefox/.test(navigator.userAgent)) navigator.storage?.persist?.().catch(() => { }); } catch { } };
 export const dayOf = day;
-;(globalThis.__bf ??= {})['keep.js'] = 'fa562bb608';
+;(globalThis.__bf ??= {})['keep.js'] = '33b0a7753e';

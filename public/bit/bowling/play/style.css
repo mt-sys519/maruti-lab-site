@@ -288,4 +288,5 @@ html[lang=en] #endG .new::after{content:"New"}
 @media (orientation:portrait){#hud #say.sm{top:348px}}@media (orientation:landscape){#hud #say.sm{left:calc(max(8px,env(safe-area-inset-left)) + 84px)}}
 /* アプリの「招待のリンクで入る」は、上の2つのボタンと同じ形 */
 #netApp.j{margin:-1px 0 10px}#netApp.j #appB{display:block;min-height:60px;text-align:center;border-color:var(--line)}#netApp.j small{color:inherit}#netApp.j div{padding-bottom:4px}
-html{--b:"72d8c4dcb0"}
+#netP .wsh p.oa{align-items:center;justify-content:space-between;margin:-2px 0 9px}.wsh p.oa b{font-size:18px;font-variant-numeric:tabular-nums}
+html{--b:"dabe59e5ee"}
