@@ -289,4 +289,6 @@ html[lang=en] #endG .new::after{content:"New"}
 /* アプリの「招待のリンクで入る」は、上の2つのボタンと同じ形 */
 #netApp.j{margin:-1px 0 10px}#netApp.j #appB{display:block;min-height:60px;text-align:center;border-color:var(--line)}#netApp.j small{color:inherit}#netApp.j div{padding-bottom:4px}
 #netP .wsh p.oa{align-items:center;justify-content:space-between;margin:-2px 0 9px}.wsh p.oa b{font-size:18px;font-variant-numeric:tabular-nums}
-html{--b:"dabe59e5ee"}
+.gf:not(small){display:grid;grid-template-columns:auto 1fr auto;gap:11px;align-items:center;text-align:left;width:min(calc(100vw - 40px),380px);box-sizing:border-box;margin:9px auto 0;padding:8px 11px;background:var(--glass);border:1px solid #ffd267;border-radius:12px;color:var(--ink)}.gf>i{width:50px;height:50px;border-radius:50%;background:center/100% no-repeat}.gf>div small{display:block;font-size:13px;color:#ffd267;font-weight:600}.gf>div b{display:block;font-size:15px;line-height:1.35;font-weight:700;text-wrap:balance}#end .gf button{width:auto;min-height:44px;margin:0;padding:0 12px;font-size:14px;white-space:nowrap}
+@media (orientation:landscape) and (max-height:520px){#end .in>.gf{grid-area:1/2;width:auto;margin:0;padding:6px 11px}.gf>i{width:42px;height:42px}#end .gf button{min-height:40px}#end .gf~#endKeep{display:none}}@media (max-width:370px){.gf:not(small){gap:8px;padding:8px 9px}.gf>i{width:44px;height:44px}#end .gf button{padding:0 9px;font-size:13px}}
+html{--b:"aba93c2b4f"}
