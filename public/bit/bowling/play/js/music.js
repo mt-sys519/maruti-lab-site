@@ -11,17 +11,18 @@ export const SONGS = [{ n: 'Neon Night Arcade', f: 'night_song1.m4a', e: '666777
 const LEVEL = .5, TAIL = 1.3, AHEAD = .2;   // ファイルは、流す大きさの2倍で入れてある。最後の TAIL 秒は響きの余韻だけ
 const GAP = 1.6, EARLY = 30;      // 終わってから頭に戻るまでの間(秒)と、次の回を予約する残り時間(秒)
 // 曲の音量のつまみ。0〜100、60 が元の大きさ。その上は、目盛り1つごとに同じだけ大きく聞こえるように上げる(2026-12-29、「MAX音量ちっさ」)
-// 曲とピンの音は別の出口から出て、端末の中で足される。割れないように、曲の山は TOP で抑え(元の大きさまでは、何も変わらない)、ピンが弾ける間だけ曲を引く(hush)
-export const VOL = 60, MAX = 5, TOP = .58, DIP = .34; export const loud = v => v <= VOL ? (v / VOL) ** 1.6 : MAX ** ((v - VOL) / (100 - VOL));
-export function stage(C) { const i = C.createGain(), q = C.createDynamicsCompressor(), m = C.createGain(), w = C.createWaveShaper(), h = C.createGain(), cv = new Float32Array(4097), T = 20 * Math.log10(TOP) - 2, k = TOP * .85, r = TOP - k;
+// 曲とピンの音は別の出口から出て、端末の中で足される。割れないように、曲の山は TOP で抑え、60 より上げたぶんだけ、場内の音(ピン、球、拍手)の方を控える(under)。
+// 曲は、ピンが弾けても引かない(2027-01-01、「小さくなるべきなのはリアルならピンの音の方だろ」。前は最大で3分の1まで引いていた)。.6 は、100 で割れない大きさ。測り方は bowling-cm/online/pinback.mjs
+export const VOL = 60, MAX = 5, TOP = .58; export const under = v => v <= VOL ? 1 : .6 ** ((v - VOL) / (100 - VOL)); export const loud = v => v <= VOL ? (v / VOL) ** 1.6 : MAX ** ((v - VOL) / (100 - VOL));
+export function stage(C) { const i = C.createGain(), q = C.createDynamicsCompressor(), m = C.createGain(), w = C.createWaveShaper(), cv = new Float32Array(4097), T = 20 * Math.log10(TOP) - 2, k = TOP * .85, r = TOP - k;
   for (const [n, v] of [['threshold', T], ['knee', 0], ['ratio', 20], ['attack', .001], ['release', .15]]) q[n].value = v; m.gain.value = Math.pow(10, .6 * .95 * T / 20);   // 抑える回路が自分で足すぶんを、戻す
-  for (let j = 0; j < 4097; j++) { const x = (j - 2048) / 2048, a = Math.abs(x); cv[j] = Math.sign(x) * (a < k ? a : k + r * Math.tanh((a - k) / r)); } w.curve = cv; i.connect(q).connect(m).connect(w).connect(h); return { in: i, hush: h }; }
+  for (let j = 0; j < 4097; j++) { const x = (j - 2048) / 2048, a = Math.abs(x); cv[j] = Math.sign(x) * (a < k ? a : k + r * Math.tanh((a - k) / r)); } w.curve = cv; i.connect(q).connect(m).connect(w); return { in: i, out: w }; }
 export class Music {
   // on: いま曲を流す場面か。出口は触った時に開く(iPhone は、触った時しか開けない)
   constructor(snd, store, on) { Object.assign(this, { snd, store, on, C: null, i: null, from: null, chg: 0, buf: null, src: null, nx: null, busy: false, want: false, turn: 0, bad: new Set() }); for (const e of ['pointerup', 'touchend', 'click']) addEventListener(e, () => this.open()); document.addEventListener('visibilitychange', () => { if (document.hidden) this.C?.suspend(); else this.open(); }); }
   open() { if (!this.on() || !this.snd.lim || document.hidden) return; this.C ??= new (window.AudioContext || window.webkitAudioContext)({ latencyHint: AHEAD }); if (this.C.state !== 'running') this.C.resume().catch(() => { }); }
   get vol() { const v = this.store?.get('songv', VOL); return Number.isInteger(v) && v >= 0 && v <= 100 ? v : VOL; }
-  set vol(v) { this.store?.set('songv', v); if (this.out) this.out.gain.setTargetAtTime(loud(v), this.C.currentTime, .03); }
+  set vol(v) { this.store?.set('songv', v); if (this.want) this.snd.soft(under(v)); if (this.out) this.out.gain.setTargetAtTime(loud(v), this.C.currentTime, .03); }
   get first() { const n = this.store?.get('song', -1); return Number.isInteger(n) && SONGS[n] && !this.bad.has(n) ? n : this.after(-1); }   // 開いて最初の曲。前に流していた曲
   after(i) { for (let k = 1; k <= SONGS.length; k++) { const j = (i + k) % SONGS.length; if (!this.bad.has(j)) return j; } return null; }
   async read(i) { try { const r = await fetch('snd/' + SONGS[i].f); if (!r.ok) throw new Error(SONGS[i].f); return await this.C.decodeAudioData(await r.arrayBuffer()); } catch (e) { this.bad.add(i); console.warn(ja('曲を読み込めませんでした'), e); return null; } }
@@ -43,11 +44,9 @@ export class Music {
   mark(i, b) { this.i = i; this.buf = b; }
   play(i, b, t0) {
     const C = this.C, s = C.createBufferSource(), g = C.createGain(); s.buffer = b; g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(LEVEL, t0 + .6);
-    if (!this.out) { const e = stage(C); this.out = e.in; this.low = e.hush.gain; this.out.gain.value = loud(this.vol); e.hush.connect(C.destination); } s.connect(g).connect(this.out); s.start(t0); return { i, s, g, t0, end: t0 + b.duration - TAIL };
+    if (!this.out) { const e = stage(C); this.out = e.in; this.out.gain.value = loud(this.vol); e.out.connect(C.destination); } this.snd.soft(under(this.vol)); s.connect(g).connect(this.out); s.start(t0); return { i, s, g, t0, end: t0 + b.duration - TAIL };
   }
-  // s 秒後にピンが弾ける。曲は、ためてあるぶん遅れて聞こえるので、その分だけ先に引いておく。引いたら true。元の大きさより小さい時は、引かなくても割れない
-  hush(s, len = .62) { const C = this.C, k = loud(this.vol); if (!this.src || !this.low || C.state !== 'running' || k <= 1) return true; const lag = C.outputLatency || C.baseLatency || 0; if (s > lag + .12) return false; const t = C.currentTime + Math.max(0, s - lag - .03); this.low.cancelScheduledValues(t); this.low.setTargetAtTime(Math.max(DIP, 1 / k), t, .01); this.low.setTargetAtTime(1, t + len, .18); return true; }
-  stop() { this.want = false; this.from = null; this.turn++; const t = this.C?.currentTime; for (const q of [this.src, this.nx]) if (q) { q.g.gain.cancelScheduledValues(t); q.g.gain.setTargetAtTime(0, t, .15); q.s.stop(t + 1); } this.src = this.nx = null; setTimeout(() => { if (!this.want) this.C?.suspend(); }, 1500); }
+  stop() { this.want = false; this.from = null; this.turn++; this.snd.soft(1); const t = this.C?.currentTime; for (const q of [this.src, this.nx]) if (q) { q.g.gain.cancelScheduledValues(t); q.g.gain.setTargetAtTime(0, t, .15); q.s.stop(t + 1); } this.src = this.nx = null; setTimeout(() => { if (!this.want) this.C?.suspend(); }, 1500); }
   // いま耳に届いている所(曲の時計、秒)。C.currentTime は、ためる量(AHEAD)ごとに飛び飛びにしか進まない(1秒に6回ほど)。そのまま使うと、盤も拍の光もコマ送りになるので、ふつうの時計で進めて、ずれを少しずつ合わせる
   get heard() { const C = this.C, p = performance.now() / 1000, r = C.currentTime - (C.outputLatency || C.baseLatency || 0) - p; if (this.off == null || Math.abs(r - this.off) > .5) this.off = r; else this.off += (r - this.off) * (1 - Math.exp((this.offP - p) / .8)); this.offP = p; return p + this.off; }
   // 盤と照明に使う、いまの様子。{ i 出ている盤, n 次の盤, sw 入れ替えの進み 0〜1, lit 照明 0〜1 }。選び直した時は暗くなり、新しい曲の頭で点く。同じ曲が頭に戻る時は、暗くしない
@@ -62,4 +61,4 @@ export class Music {
   // いま聞こえている拍の番号(小数)。曲が鳴っていない時は、ふつうの時計で同じ速さに進む
   get beat() { const q = this.src, C = this.C, m = SONGS[q ? q.i : this.i ?? 0]; if (!q || C.state !== 'running') return performance.now() / 1000 * m.bpm / 60; const t = Math.max(0, this.heard - q.t0); if (m.map) { const M = m.map; let i = 1; while (i < M.length - 1 && M[i][0] < t) i++; const [a, x] = M[i - 1], [b, y] = M[i]; return x + (y - x) * (t - a) / (b - a); } return (t - m.head) * m.bpm / 60 + 1; }
 }
-;(globalThis.__bf ??= {})['music.js'] = 'ae193cdd93';
+;(globalThis.__bf ??= {})['music.js'] = 'e318cf75e3';

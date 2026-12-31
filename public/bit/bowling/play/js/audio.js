@@ -24,7 +24,7 @@ export class Sound {
     this.rollA = this.loop('roll', 0, true); this.rollB = this.loop('rollbody', 0, true);
   }
   wire(C) { this.ctx = C; const comp = C.createDynamicsCompressor(); comp.threshold.value = -7; comp.knee.value = 5; comp.ratio.value = 14; comp.attack.value = .001; comp.release.value = .09;   // 割れを止めるだけ。ふだんの大小には触らない
-    this.out = C.createGain(); this.out.gain.value = this.on ? PRE : 0; const lim = C.createWaveShaper(), cv = new Float32Array(4097); for (let i = 0; i < 4097; i++) { const x = (i - 2048) / 1024, a = Math.abs(x); cv[i] = Math.sign(x) * (a < .7 ? a : .7 + .28 * Math.tanh((a - .7) / .28)); } lim.curve = cv; lim.oversample = '2x'; const pre = C.createGain(); pre.gain.value = .5; this.out.connect(comp).connect(pre).connect(lim).connect(C.destination); this.lim = lim; this.rev = C.createConvolver(); this.rev.buffer = this.ir; const rg = C.createGain(); rg.gain.value = .5; this.rev.connect(rg).connect(this.out); }
+    this.out = C.createGain(); this.out.gain.value = this.on ? PRE : 0; const lim = C.createWaveShaper(), cv = new Float32Array(4097); for (let i = 0; i < 4097; i++) { const x = (i - 2048) / 1024, a = Math.abs(x); cv[i] = Math.sign(x) * (a < .7 ? a : .7 + .28 * Math.tanh((a - .7) / .28)); } lim.curve = cv; lim.oversample = '2x'; const pre = C.createGain(); pre.gain.value = .5; this.out.connect(comp).connect(pre).connect(lim); this.back = C.createGain(); lim.connect(this.back).connect(C.destination); this.lim = lim; this.rev = C.createConvolver(); this.rev.buffer = this.ir; const rg = C.createGain(); rg.gain.value = .5; this.rev.connect(rg).connect(this.out); }
   // 球が転がっている間に、同じ回路で先に一度鳴らして(音は出さない)大きさを測り、狙いの大きさへ合わせる。間に合わなければ見積もりのまま鳴る
   // 測り終えた回路は、すぐ手放す(drop)。響きの部品は1つで数MBあり、一投ごとに2つ作るので、片づけをブラウザに任せると、対戦の間に200MBほど積み上がっていた(2026-12-30)
   async tune(plan) {
@@ -32,6 +32,7 @@ export class Sound {
     try { for (let i = 0; i < 2; i++) { const C = new O(2, sr * 1.1 | 0, sr), q = Object.create(this); q.on = true; q.lz = -18.288 + 7.4; q.wire(C); for (const p of plan) if (p.t - t0 < .9) q.play(p.n, { ...p, at: .02 + p.t - t0 }); const k = Math.pow(10, Math.max(-6, Math.min(6, goal - loudness(await C.startRendering().finally(() => drop(q))))) / 20); if (plan.used) return; for (const p of plan) { p.g *= k; } if (Math.abs(k - 1) < .03) return; } } catch { }
   }
   get lead() { return Math.max(0, Math.min(.1, (this.ctx?.baseLatency || 0) - USUAL)); }
+  soft(g) { if (this.back) this.back.gain.setTargetAtTime(g, this.ctx.currentTime, .15); }   // 曲を大きくしたぶん、場内の音を控える(music.js の under)
   mute(v) { this.on = !v; if (this.out) this.out.gain.setTargetAtTime(this.on ? PRE : 0, this.ctx.currentTime, .03); }
   // 遠くのレーンの一投。球が落ちて、2.4〜3.2秒でピンに届く。間も、左右も、大きさも、音の種類もそのつど変わる。自分の球が転がっている間は、新しい一投を始めない
   hall(dt, busy) {
@@ -88,7 +89,7 @@ const VOICE = { bp: { g: .51, p: 1.15 }, pp: { g: .85, p: .95 }, kick: { g: .5, 
 const WASH = { g: .84, p: 1.4 }, PRE = .74, FALL = 1.7;
 
 // 聞こえ方に近い重みをかけた、いちばん大きい50ミリ秒の大きさ(dB)
-const drop = q => { try { q.rev.buffer = null; } catch { } for (const n of [q.rev, q.out, q.lim]) try { n.disconnect(); } catch { } };
+const drop = q => { try { q.rev.buffer = null; } catch { } for (const n of [q.rev, q.out, q.lim, q.back]) try { n.disconnect(); } catch { } };
 export function loudness(b) { const L = b.getChannelData(0), R = b.getChannelData(1), sr = b.sampleRate, n = sr * .05 | 0, e = new Float32Array(L.length), a1 = Math.exp(-2 * Math.PI * 60 / sr), a2 = Math.exp(-2 * Math.PI * 1500 / sr); let x1 = 0, y1 = 0, y2 = 0, h1 = 0, h = 0, h2 = 0, s = 0, m = 0; for (let i = 0; i < L.length; i++) { const x = (L[i] + R[i]) / 2; y1 = a1 * (y1 + x - x1); x1 = x; const u = y1; y2 = a1 * (y2 + u - h1); h1 = u; h = a2 * (h + y2 - h2); h2 = y2; const v = y2 + .58 * h; s += e[i] = v * v; if (i >= n) s -= e[i - n]; m = Math.max(m, s); } return 10 * Math.log10(m / n + 1e-12); }
 const REAL = { a: 1.04, b: -4.5 };   // 見積もりの大きさと、回路を通した後の大きさの関係(137投で測った)
 
@@ -106,4 +107,4 @@ export function crowdPlan(hits, frames) {
   plan.sort((a, b) => a.t - b.t); plan.want = top; return plan;
 }
 const HZ = -18.288;
-;(globalThis.__bf ??= {})['audio.js'] = '82e4033237';
+;(globalThis.__bf ??= {})['audio.js'] = 'c7ff63ea14';
