@@ -25,7 +25,7 @@ import { avgOn, markHTML, noteAvg, onAvg, rankHTML, shelfHTML } from './rank.js'
 import * as KP from './keep.js';
 import { board, stale, SPANS, lineHTML, listHTML, nowin } from './board.js';
 import { ja, EN, LANG, choose, page } from './i18n.js';
-import { whole } from './build.js'; whole('bc3a431dd7');
+import { whole } from './build.js'; whole('73787ca2ac');
 const { V, INK } = W, POWER = K.POWER, SEED = 7; // SEED: ピンの計算の種。いつも同じなので、同じ球なら同じ倒れ方になる
 const LIGHTS = { day: ja('通常'), night: ja('ナイト') };  // 場内の光
 // 難しさ。球の出方は、どれも同じ。変わるのは、見える線と助言、オイルの減る早さだけ
@@ -574,7 +574,7 @@ function netUI() { $('bdK').innerHTML = SPANS.map(([k, n]) => `<button type="but
 
 // ── 相手探し ── 「相手を探す」で、待っている人と自動で当たる。待つ間は練習を投げられる。2人とも「対戦する」を押すと2人だけの部屋ができ、その先は友だちとの対戦と同じ
 // find: { s: 待機所との線, t: 探し始めた時刻, end: カードに返事をする締め切り, ok: 自分は押した, mute: 相手の名前を隠す }
-let find = null; const FIND = 'find', findURL = () => `${HOME.origin}${HOME.pathname}?${FIND}=1${EN ? '&l=en' : ''}`;
+let find = null; const FIND = 'find', findURL = () => `${HOME.origin}${HOME.pathname}?${FIND}=2${EN ? '&l=en' : ''}`;
 async function findStart() { snd.start(); if (net) netEnd(true); owed(); findEnd(); const my = find = { s: null, t: Date.now() }; netPane('ready'); try { await getPass(myId(), $('netBox')); } catch (e) { console.warn(e); if (find !== my) return; find = null; return netPane(e.status === 503 ? 'shut' : 'pass'); } if (find !== my) return; my.t = Date.now(); seek(my); practice(); hudGame(); my.tk = setInterval(() => { if (find !== my) return clearInterval(my.tk); const e = $('seekT'); if (!e) return; if (my.near && !nearLeft(my)) { my.near = 0; return hudGame(); } e.textContent = seekText(my); }, 500); }
 const seekText = my => nearLeft(my) ? ja`あと${nearLeft(my)}秒` : clockText(my.t);
 const clockText = t => { const s = Math.max(0, Math.floor((Date.now() - t) / 1000)); return `${s / 60 | 0}:${String(s % 60).padStart(2, '0')}`; };

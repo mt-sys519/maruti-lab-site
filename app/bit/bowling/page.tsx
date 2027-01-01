@@ -32,11 +32,11 @@ export const metadata: Metadata = {
     description,
     url: "/bit/bowling",
     images: [
-      { url: "/og/bit/bowling.png", width: 1200, height: 630, alt: "MarutiBit BOWLING" },
+      { url: "/og/bit/bowling-v2.png", width: 1200, height: 630, alt: "MarutiBit BOWLING" },
       { url: "/og/bit/bowling-square.png", width: 630, height: 630, alt: "MarutiBit BOWLING" },
     ],
   },
-  twitter: { card: "summary_large_image", title, description, images: ["/og/bit/bowling.png"] },
+  twitter: { card: "summary_large_image", title, description, images: ["/og/bit/bowling-v2.png"] },
 };
 
 export const viewport: Viewport = { themeColor: "#05080e" };
