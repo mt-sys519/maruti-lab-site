@@ -1,16 +1,16 @@
 <!DOCTYPE html>
-<html data-b="f46b706e9a" lang="ja"><head><meta charset="utf-8"><title>BOWLING</title>
+<html data-b="ba6aeb51dc" lang="ja"><head><meta charset="utf-8"><title>BOWLING</title>
 <meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><link rel="stylesheet" href="style.css"></head>
 <body>
 <canvas id="c" aria-label="ボウリングのレーン"></canvas><canvas id="o" aria-hidden="true"></canvas><div id="vig"></div><div id="dip"></div>
 <div id="hud" hidden>
   <div id="sheet"></div>
-  <div id="side"><canvas id="chart" width="132" height="420"></canvas><div id="data"></div></div>
-  <div id="rack"><svg viewBox="0 0 100 84" id="tri"></svg><b id="left"></b><small id="oilT"></small><button id="shr" hidden aria-label="この一投をシェア"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3.500M7.500 8L12 3.500L16.500 8M5 12V19.500H19V12"/></svg>シェア</button></div>
+  <div id="side" class="w"><canvas id="chart" width="132" height="420"></canvas><div id="data"></div></div>
+  <div id="rack" class="w"><svg viewBox="0 0 100 84" id="tri"></svg><b id="left"></b><small id="oilT"></small><button id="shr" hidden aria-label="この一投をシェア"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3.500M7.500 8L12 3.500L16.500 8M5 12V19.500H19V12"/></svg>シェア</button></div>
   <div id="vs" hidden></div>
   <div id="balls" role="group" aria-label="球"></div>
-  <button id="menuB" aria-label="メニュー"><i></i><i></i><i></i></button>
+  <button id="menuB" aria-label="メニュー"><i></i><i></i><i></i></button><button id="redoB" aria-label="1フレーム目からやり直す" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.2 8.200A8 8 0 1 1 4 12.800M4.600 3.600V8.600H9.600"/></svg></button>
   <div id="tag"></div>
   <div id="hint"></div>
   <div id="say" hidden></div>
@@ -61,6 +61,7 @@
   <button id="netBack" hidden>前の対戦に戻る</button><p id="netN" aria-live="polite"></p><button id="netX" class="tx" hidden>やめる</button>
   <p id="netH"></p></div></div>
 <div id="recP" class="pane" role="dialog" aria-label="記録" hidden><div class="in"><div class="hd"><b id="recT"></b><button class="x">閉じる</button></div><div id="recB"></div></div></div>
+<div id="redoP" class="pane" role="dialog" aria-label="1フレーム目からやり直す" hidden><div class="in"><div class="hd"><b>1フレーム目からやり直しますか</b></div><div class="yn"><button id="redoGo">はい</button><button id="redoX">いいえ</button></div></div></div>
 <div id="quitP" class="pane" role="dialog" aria-label="対戦をやめる" hidden><div class="in"><div class="hd"><b>対戦をやめますか</b></div><p id="quitT">やめると、この対戦は終わります。相手の画面にも、退出したことが出ます。</p><button id="quitX" class="go">続ける</button><button id="quitM" hidden></button><button id="quitF" hidden>全画面を終わる</button><button id="quitGo">対戦をやめる</button></div></div>
 <div id="end" hidden><div class="in"><h2 id="endT"></h2><strong id="endS"></strong><div id="endSheet"></div><div id="endG"></div><p id="endN"></p><button id="endKeep" class="tx" hidden>記録を保存</button><button class="go" id="again">もう1ゲーム</button><button id="endShr" hidden>シェア</button><button id="endNext" hidden>次の相手を探す</button><button id="toMenu">メニューへ</button><aside id="adE" class="adl" aria-label="広告" hidden></aside></div></div>
 <div id="mat" role="dialog" aria-label="対戦相手" hidden></div>
