@@ -73,12 +73,12 @@ function GuideJa() {
 
       <h3>遊べるモード</h3>
       <p>
-        シングルは、10級の70点からマスターの225点まで、段ごとの合格点に挑みます。段ごとにメダルが3個あり、合格で1個、2つの課題で1個ずつもらえます。集めると、選べる球の色が増えます。大会は、一回戦の久我から決勝の鷹野まで、投げ方の違う4人との勝ち抜きです。どちらも、途中でやめても続きから投げられます。チャレンジでは、離れて残ったピンをねらうスプリット、レーンの上の壁をよけてピンを倒す壁、両方を合わせたスプリット＋壁が10問ずつあります。どれも3投までで、1投目で取れば星が3つ付きます。壁の問題は、1つ取ると次が開きます。100ピンは、広いレーンに並んだ100本を倒す1ゲームで、満点は3000点です。
+        ボウリング検定は、10級の70点からマスターの225点まで、段ごとの合格点に挑みます。段ごとにメダルが3個あり、合格で1個、2つの課題で1個ずつもらえます。集めると、選べる球の色が増えます。大会は、一回戦の久我から決勝の鷹野まで、投げ方の違う4人との勝ち抜きです。どちらも、途中でやめても続きから投げられます。チャレンジでは、離れて残ったピンをねらうスプリット、レーンの上の壁をよけてピンを倒す壁、両方を合わせたスプリット＋壁が10問ずつあります。どれも3投までで、1投目で取れば星が3つ付きます。壁の問題は、1つ取ると次が開きます。100ピンは、広いレーンに並んだ100本を倒す1ゲームで、満点は3000点です。
       </p>
 
       <h3>プロモード</h3>
       <p>
-        シングルのメダルを36個すべて集めると、<strong>「プロモード」</strong>が開きます。1級、三段、五段、マスターの4段を、狙いの目印とヒントなしでもう一度登り、最後にパーフェクトの300点に挑みます。難しさは全員「ふつう」です。開いた時に「モダンウレタン」、1つ合格すると「フリップ」、3つで「グリット」、300点で「クリスタル」の球がもらえます。
+        ボウリング検定のメダルを36個すべて集めると、<strong>「プロモード」</strong>が開きます。1級、三段、五段、マスターの4段を、狙いの目印とヒントなしでもう一度登り、最後にパーフェクトの300点に挑みます。難しさは全員「ふつう」です。開いた時に「モダンウレタン」、1つ合格すると「フリップ」、3つで「グリット」、300点で「クリスタル」の球がもらえます。
       </p>
 
       <h3>相手を探して対戦する</h3>
@@ -219,12 +219,12 @@ function GuideEn() {
 
       <h3>Modes</h3>
       <p>
-        Single has a score to pass for each rank, from 70 at Kyu 10 to 225 at Master. Each rank has three medals, one for passing and one for each of its two goals, and collecting them unlocks new ball colors. Tournament is a knockout against four bowlers with different styles, from Kuga in round 1 to Takano in the final. You can leave either one and pick it up later. Challenge has three sets of 10: splits, walls to steer the ball around, and splits behind walls. You get three balls for each, with three stars for clearing it on the first. In the wall sets, clearing one opens the next. 100 Pins is one game against 100 pins on a wide lane, where a perfect score is 3000.
+        The Rank Test has a score to pass for each rank, from 70 at Kyu 10 to 225 at Master. Each rank has three medals, one for passing and one for each of its two goals, and collecting them unlocks new ball colors. Tournament is a knockout against four bowlers with different styles, from Kuga in round 1 to Takano in the final. You can leave either one and pick it up later. Challenge has three sets of 10: splits, walls to steer the ball around, and splits behind walls. You get three balls for each, with three stars for clearing it on the first. In the wall sets, clearing one opens the next. 100 Pins is one game against 100 pins on a wide lane, where a perfect score is 3000.
       </p>
 
       <h3>Pro Mode</h3>
       <p>
-        Collect all 36 medals in Single to open <strong>Pro Mode</strong>. You climb four of the ranks again without the aiming guide or hints, and then try for a perfect 300. Everyone plays it on Normal. You get the Modern Urethane ball when it opens, Flip for passing one rank, Grit for three, and Crystal for the 300.
+        Collect all 36 medals in the Rank Test to open <strong>Pro Mode</strong>. You climb four of the ranks again without the aiming guide or hints, and then try for a perfect 300. Everyone plays it on Normal. You get the Modern Urethane ball when it opens, Flip for passing one rank, Grit for three, and Crystal for the 300.
       </p>
 
       <h3>Finding an opponent</h3>

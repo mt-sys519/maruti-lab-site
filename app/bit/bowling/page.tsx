@@ -17,7 +17,7 @@ import { PrAds } from "../../PrAds";
 
 const title = "ボウリングのブラウザゲーム｜BOWLING";
 const description =
-  "指でなぞって投げる、リアル志向の3Dボウリング。カーブもかけられます。シングル、大会、100ピン、ナイトモードのほか、リンクを送って友だちとオンライン対戦もできます。無料、登録不要。";
+  "指でなぞって投げる、リアル志向の3Dボウリング。カーブもかけられます。ボウリング検定、大会、100ピン、ナイトモードのほか、リンクを送って友だちとオンライン対戦もできます。無料、登録不要。";
 
 export const metadata: Metadata = {
   title: { absolute: title },
@@ -89,7 +89,7 @@ export default function BowlingPage() {
         rulesLead={<T ja={<>10フレームで、<strong>満点は300点</strong>。</>} en={<>10 frames, and <strong>300 is a perfect game</strong>.</>} />}
         rulesSub={<T ja="1フレームに2投。1投目で全部倒せばストライク、2投目で残りを倒せばスペアです。ストライクには次の2投、スペアには次の1投の本数が足されるので、続けて取るほど点が伸びます。" en="You get two balls a frame. Knock everything down with the first for a strike, or clear the rest with the second for a spare. A strike adds the pins of your next two balls and a spare those of the next one, so runs of them score high." />}
         chips={([
-          ["シングル：10級からマスターまで、12段の合格点", "Single: 12 ranks to pass, Kyu 10 to Master"],
+          ["ボウリング検定：10級からマスターまで、12段の合格点", "Rank Test: 12 ranks to pass, Kyu 10 to Master"],
           ["プロモード：メダル36個で開く、ヒントなしの5段", "Pro Mode: five ranks without hints, opened by 36 medals"],
           ["大会：4人の相手と、1対1の勝ち抜き", "Tournament: four opponents, one at a time"],
           ["チャレンジ：スプリット、壁、スプリット＋壁が10問ずつ / 連続ストライク", "Challenge: 10 splits, 10 walls, 10 of both / strike streak"],

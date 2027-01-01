@@ -13,7 +13,8 @@ function view(z, h, f, hy, near) { const { W, H } = V, half = Math.max(hy, H - h
 // 欄で隠れていない所(幅 w、高さ h の左上)の真ん中に写す
 export function lookIn(p, l, f, w, h) { const cam = st.cam; cam.near = .1; cam.far = 60; cam.aspect = w / h; cam.setViewOffset(w, h, 0, 0, V.W, V.H); st.aim({ x: p[0], y: p[1], z: p[2] }, { x: l[0], y: l[1], z: l[2] }, f); }
 // ふつうのカメラ(題字の後ろ、リプレイ)
-export function look(p, l, f) { const cam = st.cam; cam.clearViewOffset(); cam.near = .1; cam.far = 60; cam.aspect = V.W / V.H; st.aim({ x: p[0], y: p[1], z: p[2] }, { x: l[0], y: l[1], z: l[2] }, f); }
+// down: 画面の高さのうち、どれだけ下へずらして写すか(最初の画面で、題名の下に人物が来るように)
+export function look(p, l, f, down = 0) { const cam = st.cam; if (down) cam.setViewOffset(V.W, V.H, 0, -Math.round(V.H * down), V.W, V.H); else cam.clearViewOffset(); cam.near = .1; cam.far = 60; cam.aspect = V.W / V.H; st.aim({ x: p[0], y: p[1], z: p[2] }, { x: l[0], y: l[1], z: l[2] }, f); }
 const lensAt = s => { const { W, H, G, wide, hd } = V, k = ease(clamp(s, 0, 1)), fe = hd ? Math.min(3.7 * W, 2.9 * H) : Math.min(4.3 * W, 3.6 * H); return { z: lerp(K.CAM.d, HEAD_Z + (hd ? 5.9 - .7 * ease(V.push) : 7.4), k), h: lerp(K.CAM.h, hd ? 2.16 - .06 * ease(V.push) : 1.8, k), f: Math.exp(lerp(Math.log(G.f), Math.log(fe), k)), hy: lerp(G.hy, hd ? (wide ? H * -.34 : H * .07) : wide ? H * -.06 : H * .03, k) }; };
 // 投げる人が立っている間は、後ろの高い所から見る(b: 1=構え、0=投げる所)。人は画面の下に小さく収まり、狙うピンは頭の上に見える。
 // ピンの足もとの高さと横の位置は、どの b でも画面の同じ所に止めてある。だから、指でなぞる先のピンは歩いている間も動かない
@@ -39,4 +40,4 @@ export function pathPx(s, path, at) { const o = [lanePx(s.x, s.z)]; for (const p
 export const onLane = P => P.map(p => { const [u, q] = toU(p[0], p[1]), z = K.zOf(Math.min(q, K.Q_PIN)); P3.set(K.xOf(u, Math.min(q, K.Q_PIN)), 0, z).project(st.cam); return [(P3.x + 1) / 2 * V.W, (1 - P3.y) / 2 * V.H]; });
 // 置いてある線は今のカメラのレーンの上に、指がなぞる間は、なぞる通りの画面の位置に描く(w: 1=画面の位置)
 export const mixLane = (P, w) => { if (w >= 1) return P; const L = onLane(P); return w <= 0 ? L : P.map((p, i) => [lerp(L[i][0], p[0], w), lerp(L[i][1], p[1], w)]); };
-;(globalThis.__bf ??= {})['view.js'] = 'c391457357';
+;(globalThis.__bf ??= {})['view.js'] = '08346fb4ff';

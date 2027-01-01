@@ -10,6 +10,7 @@ export const rankAt = w => [...RANKS, ...STARS].filter(r => w >= r.w).pop() || n
 // 対戦中、相手の名前の横に付ける印。勝ちがまだなら何も付けない
 export const markHTML = w => { const r = rankAt(w || 0); return r ? `<small class="mk ${r.k}"><i style="background-image:url(card/${r.k}.webp)"></i>${r.n}</small>` : ''; };
 const isJoke = g => g.k[0] === 'j', pic = g => `<i style="background-image:url(card/${g.k}.webp)"></i>`;
+export const goalText = (w, x) => goal(w, x);
 const goal = (w, x) => isJoke(x) ? ja`あと${x.w - w}勝で「${x.n}」の柄` : ja`あと${x.w - w}勝で${x.n}`;
 // 対戦アベレージ: 知らない人との対戦で、最後まで投げた直近10試合の平均。3試合投げるまでは 0(まだなし)。2027年1月1日の0時(日本)に、全員そろって始まる
 export const ONAVG = Date.UTC(2026, 11, 31, 15), avgOn = () => Date.now() >= ONAVG, LEAST = 3;
@@ -17,10 +18,10 @@ export const onAvg = o => { const a = o.a || []; return a.length < LEAST ? 0 : M
 export const noteAvg = (o, s) => { if (o && avgOn()) o.a = [...(o.a || []), s].slice(-10); };
 // オンライン対戦の画面の一列: 知らない人との勝ち負け(やめた時の負けも、ここに付く)と、もらえる柄の全部。まだの柄は暗く、次の柄は輪で囲む
 export function shelfHTML({ w, l, d, a }) { const played = w + l + d > 0, r = rankAt(w), x = nextAt(w), v = onAvg({ a }), left = LEAST - (a?.length || 0);
-  return `<section class="wsh"><p>${played ? `${r ? `<b>${r.n}</b>` : ''}<span>${ja`${w}勝${l}敗`}${d ? ja`${d}分` : ''}</span>${x ? `<small>${goal(w, x)}</small>` : ''}` : `<span>${ja('相手を探して勝つともらえる球の柄')}</span>`}</p>${avgOn() ? `<p class="oa"><span>${ja('対戦アベレージ')}</span>${v ? `<b>${v}</b>` : `<small>${ja`あと${left}試合で出ます`}</small>`}</p>` : ''}<ul${w >= TOP ? ' class="more"' : ''}>${(w >= TOP ? ALL : BASE).map(g => `<li class="${w >= g.w ? 'on' : g === x ? 'nx' : ''}" aria-label="${g.n} ${ja`${g.w}勝`}">${pic(g)}<b aria-hidden="true">${g.w}</b></li>`).join('')}</ul></section>`; }
+  return `<section class="wsh"><div class="gl">${pic(x || r)}<div><b>${x ? goal(w, x).replace('「', '<wbr>「') : r.n}</b>${x ? `<u><s style="width:${Math.round(100 * w / x.w)}%"></s></u>` : ''}<p>${played ? `<span>${r ? r.n : ''}</span><span>${x ? ja`${w} / ${x.w}勝` : ja`${w}勝`}</span>` : `<span>${ja('相手を探して勝つともらえる球の柄')}</span>`}</p></div></div><ul${w >= TOP ? ' class="more"' : ''}>${(w >= TOP ? ALL : BASE).map(g => `<li class="${w >= g.w ? 'on' : g === x ? 'nx' : ''}" aria-label="${g.n} ${ja`${g.w}勝`}">${pic(g)}<b aria-hidden="true">${g.w}</b></li>`).join('')}</ul>${played ? `<p class="oa"><span>${ja`${w}勝${l}敗`}${d ? ja`${d}分` : ''}</span>${avgOn() ? `<span>${ja('対戦アベレージ')} ${v ? `<b>${v}</b>` : `<small>${ja`あと${left}試合で出ます`}</small>`}</span>` : ''}</p>` : ''}</section>`; }
 // いまのランクと、次までの棒。was: この試合の前の勝ち数(何かもらった時だけ、もらった物を大きく出す)。use: もらった柄を、ここで選べるか
 export function rankHTML(w, was = w, use = false) { const r = rankAt(w), x = nextAt(w), g = w > was && lastAt(w)?.w > was ? lastAt(w) : null, from = lastAt(w)?.w ?? 0;
   const bar = x ? `<u><s style="width:${Math.round(100 * (w - from) / (x.w - from))}%"></s></u><small>${goal(w, x)}</small>` : '';
   if (g) return `<section class="wr up">${pic(g)}<div><b>${isJoke(g) ? ja`「${g.n}」の柄をもらいました` : ja`${g.n}に上がりました`}</b>${use ? `<div class="b2"><button data-skin="${g.k}">${ja('この柄にする')}</button><button class="keep">${ja('記録を保存')}</button></div>` : `<small>${ja('球の欄の「色」で選べます')}</small>`}</div></section>`;
   return `<section class="wr${r ? '' : ' no'}">${pic(r || x)}<div><p>${r ? `<b>${r.n}</b>` : ''}<span>${ja`${w}勝`}</span></p>${bar}</div></section>`; }
-;(globalThis.__bf ??= {})['rank.js'] = '6350e1c53f';
+;(globalThis.__bf ??= {})['rank.js'] = 'a1082244a4';
