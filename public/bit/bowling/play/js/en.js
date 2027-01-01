@@ -5,7 +5,7 @@ export default {
   // 場内、難しさ、投げる人
   '通常': 'Day', 'ナイト': 'Night', 'やさしい': 'Easy', 'ふつう': 'Normal', 'プロ': 'Pro', '男性': 'Man', '女性': 'Woman', '右投げ': 'Righty', '左投げ': 'Lefty',
   '2人とも「やさしい」。手本の線が出て、オイルは減りません。': 'Easy for both. A model line is shown and the oil never wears.', '2人とも「ふつう」。前の線が出て、オイルは少しずつ減ります。': 'Normal for both. Your last line is shown and the oil wears slowly.', '2人とも「プロ」。線も助言も出ず、オイルは早く減ります。': 'Pro for both. No lines or advice, and the oil wears fast.', 'それぞれの設定のまま。相手の難しさは、名前の横に出ます。': 'Your own settings. Theirs is shown next to their name.', '各自': 'Own', '相手は「{0}」　': 'They play on {0}. ',
-  'ボウリングシャツ': 'Bowling shirt', '紺': 'Navy', '白': 'White', '赤': 'Red', '黒': 'Black', '緑': 'Green', 'ユニフォーム': 'Uniform', 'ユニフォーム({0})': 'Uniform ({0})', '服': 'Outfit', '服の色': 'Outfit color', 'ボウリングシャツ({0})': 'Bowling shirt ({0})', '黄': 'Yellow', 'ジュークボックス': 'Jukebox', 'ユーロビート': 'Eurobeat', 'ディスコ': 'Disco', 'Y2K': 'Y2K', 'EDM': 'EDM', 'アニソン': 'Anime', 'テクノ': 'Techno',
+  'ボウリングシャツ': 'Bowling shirt', '紺': 'Navy', '白': 'White', '赤': 'Red', '黒': 'Black', '緑': 'Green', 'ユニフォーム': 'Uniform', 'ユニフォーム({0})': 'Uniform ({0})', '服': 'Outfit', '服の色': 'Outfit color', 'ボウリングシャツ({0})': 'Bowling shirt ({0})', '黄': 'Yellow', 'ジュークボックス': 'Jukebox', 'シャッフル': 'Shuffle', 'ユーロビート': 'Eurobeat', 'ディスコ': 'Disco', 'Y2K': 'Y2K', 'EDM': 'EDM', 'アニソン': 'Anime', 'テクノ': 'Techno',
   // オイルと球
   'ハウス': 'House', '真ん中が濃く、外は薄い。外へ外れても戻ってくる': 'Heavy in the middle, light outside. A ball sent too wide comes back.',
   'ショート': 'Short', '油が短い。早く乾き、同じ線でも大きく曲がる': 'A short coat. The lane dries early, so the same line hooks more.',
@@ -95,4 +95,4 @@ export default {
   '画面の「…」から「共有」を押して、「ホーム画面に追加」を選びます。「共有」（□に↑）が見えている時は、そこからです。': 'Tap … on the screen, then Share, and choose Add to Home Screen. If you see a Share button (a box with an arrow), start there.',
   'アプリの記録は最初からになります。先に記録を保存して、アプリの設定で読み込んでください。': 'The app starts with new records. Save yours first, then load them in the app\'s Settings.',
 };
-;(globalThis.__bf ??= {})['en.js'] = '48948fc19e';
+;(globalThis.__bf ??= {})['en.js'] = '44b08afa70';
