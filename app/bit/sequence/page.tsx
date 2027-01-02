@@ -1,3 +1,4 @@
+import { AutoAds } from "../../AdSense";
 import type { Metadata } from "next";
 import type { CSSProperties } from "react";
 import { SequenceGame } from "../SequenceGame";
@@ -8,7 +9,6 @@ import { BitHowToPlay } from "../BitHowToPlay";
 import { SequenceGuide } from "../SequenceGuide";
 import { BitSeriesNav } from "../BitSeriesNav";
 import { WorkNotes } from "../../blog/NoteWork";
-import { PrAds } from "../../PrAds";
 
 export const metadata: Metadata = {
   title: { absolute: "数列の規則を当てるパズル｜SEQUENCE" },
@@ -50,8 +50,8 @@ export default function SequencePage() {
         rulesSub="時間制限なし。答えはすべて正の整数。"
         chips={["初級：等間隔", "中級：交互", "上級：2系列"]}
       />
+      <AutoAds />
       <SequenceGuide />
-      <PrAds kind="a8" />
 
       <BitCartridgeNav current="sequence" />
       <WorkNotes href="/bit/sequence" />

@@ -1,3 +1,4 @@
+import { AutoAds } from "../../AdSense";
 import { FramePlayCounter } from "../PlayCounter";
 import type { Metadata } from "next";
 import type { CSSProperties } from "react";
@@ -10,7 +11,6 @@ import { BitHowToPlay } from "../BitHowToPlay";
 import { BitSeriesNav } from "../BitSeriesNav";
 import "../airHockey.css";
 import { WorkNotes } from "../../blog/NoteWork";
-import { PrAds } from "../../PrAds";
 
 const title = "エアホッケーのブラウザゲーム｜AIR HOCKEY";
 const description =
@@ -76,8 +76,8 @@ export default function AirHockeyPage() {
         note={<><strong>速いパックを目で追い続けるので、目が疲れやすいゲームです。</strong>長い時間続けて遊ばず、ときどき目を休めてください。</>}
       />
 
+      <AutoAds />
       <AirHockeyGuide />
-      <PrAds kind="a8" />
 
       <BitCartridgeNav current="airhockey" />
       <WorkNotes href="/bit/airhockey" />

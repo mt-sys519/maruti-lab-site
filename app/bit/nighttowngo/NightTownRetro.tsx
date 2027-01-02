@@ -1,6 +1,7 @@
 "use client";
 
 /* eslint-disable @next/next/no-img-element -- small fixed pixel-art screenshots, served as is */
+import { AutoAds } from "../../AdSense";
 import { NightTownGame } from "../NightTownGame";
 import { NightTownGuide } from "../NightTownGuide";
 import { RetroBar, RetroFooter } from "../retro/RetroBar";
@@ -9,7 +10,6 @@ import { RetroShelf } from "../retro/RetroShelf";
 import { useRetroLang } from "../retro/retroLang";
 import { ShareButton } from "../shared/ShareButton";
 import { XShareButton } from "../shared/XShareButton";
-import { PrAds } from "../../PrAds";
 import { WorkNotes } from "../../blog/NoteWork";
 
 const LABEL = "/bit/retro/nighttowngo-label.jpg";
@@ -125,7 +125,7 @@ export function NightTownRetro() {
       <RetroShelf here="nighttowngo" lang={lang} />
 
       <NightTownGuide />
-      <PrAds kind="a8" />
+      <AutoAds />
       <WorkNotes href="/bit/nighttowngo" className="rtNotes" />
       <RetroFooter />
     </main>

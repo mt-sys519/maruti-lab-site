@@ -3,7 +3,6 @@ import styles from "./FourTrackPage.module.css";
 import { SiteFooter } from "../SiteFooter";
 import { FourTrackMark } from "../icons";
 import { ToolBrand } from "../SiteHeader";
-import { PrAds } from "../PrAds";
 
 const title = "4TRACK CASSETTE SAMPLER";
 const description = "音を切る、並べる、録る。ブラウザだけで使える4トラック・カセットサンプラー。";
@@ -163,7 +162,6 @@ export default function FourTrackPage() {
         </ol>
       </section>
 
-      <PrAds kind="rakuten" />
       <SiteFooter className={styles.footer} />
 
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }} />

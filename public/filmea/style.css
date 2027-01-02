@@ -369,12 +369,6 @@ input[type="range"]::-moz-range-thumb { width: 16px; height: 16px; border-radius
 
 .credits { font-size: 11px; color: var(--faint); line-height: 1.7; padding: 16px 18px 26px; }
 .credits:empty { display: none; }
-.pr { padding: 18px 18px 4px; text-align: center; }
-.pr[hidden] { display: none; }
-.pr-k { font: 500 10px "DM Mono", monospace; letter-spacing: .24em; color: var(--faint); margin-bottom: 8px; }
-.pr-w { height: 250px; }
-.pr-w iframe { display: block; margin: 0 auto; border: 0; }
-.pr-note { padding: 0 18px calc(22px + env(safe-area-inset-bottom, 0px)); font-size: 10.5px; line-height: 1.7; color: var(--faint); }
 .info-links { display: flex; flex-wrap: wrap; gap: 4px 14px; padding: 0 18px 10px; font-size: 11.5px; }
 .info-links a { color: var(--sub); text-underline-offset: 3px; }
 

@@ -1,3 +1,4 @@
+import { AutoAds } from "../../AdSense";
 import { PlayCounter } from "../PlayCounter";
 import type { Metadata } from "next";
 import type { CSSProperties } from "react";
@@ -8,7 +9,6 @@ import { BitHowToPlay } from "../BitHowToPlay";
 import { BitSeriesNav } from "../BitSeriesNav";
 import { RainChimeGame } from "../RainChimeGame";
 import { WorkNotes } from "../../blog/NoteWork";
-import { PrAds } from "../../PrAds";
 import { AvenueGuide } from "../AvenueGuide";
 
 const title = "雨音とチャイムのヒーリングアンビエント｜AVENUE";
@@ -61,8 +61,8 @@ export default function AvenuePage() {
         rulesLead={<>音は<strong>毎回変化</strong>する生成アンビエント。</>}
         rulesSub="決まったループはありません。"
       />
+      <AutoAds />
       <AvenueGuide />
-      <PrAds kind="a8" />
 
       <BitCartridgeNav current="avenue" />
       <WorkNotes href="/bit/avenue" />

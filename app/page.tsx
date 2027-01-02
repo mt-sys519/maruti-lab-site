@@ -3,7 +3,6 @@ import type { Metadata } from "next";
 import type { CSSProperties, ReactNode } from "react";
 import { bitGames, newestRelease, retroGames } from "./bit/games";
 import { formatDate, postBySlug } from "./blog/posts";
-import { PrAds } from "./PrAds";
 import { SiteFooter } from "./SiteFooter";
 import type { Ranked } from "@/lib/usageCounter";
 import { Compare } from "./home/Compare";
@@ -267,7 +266,6 @@ export default async function Home() {
           <a className={s.coffeeBtn} href="https://buymeacoffee.com/marutilab" target="_blank" rel="noreferrer">コーヒーをおごる</a>
         </section>
       </div>
-      <PrAds kind="rakuten" />
       <div className={s.wrap}>
         <div className={s.links} id="link">
           <div className={s.bh}><span>LINK{"　"}当サイトはリンクフリーです。バナーはご自由にお持ち帰りください</span></div>

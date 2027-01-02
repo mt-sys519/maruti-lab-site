@@ -1,6 +1,7 @@
 "use client";
 
 /* eslint-disable @next/next/no-img-element -- small fixed pixel-art screenshots, served as is */
+import { AutoAds } from "../../AdSense";
 import { HyperPropGame } from "../HyperPropGame";
 import { RetroBar, RetroFooter } from "../retro/RetroBar";
 import { WorkNotes } from "../../blog/NoteWork";
@@ -9,7 +10,6 @@ import { RetroShelf } from "../retro/RetroShelf";
 import { useRetroLang } from "../retro/retroLang";
 import { ShareButton } from "../shared/ShareButton";
 import { XShareButton } from "../shared/XShareButton";
-import { PrAds } from "../../PrAds";
 import { HyperPropGuide } from "../HyperPropGuide";
 
 const LABEL = "/bit/retro/hyperprop-label.jpg";
@@ -123,7 +123,7 @@ export function HyperPropRetro() {
       <RetroShelf here="hyperprop" lang={lang} />
 
       <HyperPropGuide />
-      <PrAds kind="a8" />
+      <AutoAds />
       <WorkNotes href="/bit/hyperprop" className="rtNotes" />
       <RetroFooter />
     </main>

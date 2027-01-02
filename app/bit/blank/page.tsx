@@ -1,3 +1,4 @@
+import { AutoAds } from "../../AdSense";
 import type { Metadata } from "next";
 import type { CSSProperties } from "react";
 import { BlankGame } from "../BlankGame";
@@ -8,7 +9,6 @@ import { BitHowToPlay } from "../BitHowToPlay";
 import { BlankGuide } from "../BlankGuide";
 import { BitSeriesNav } from "../BitSeriesNav";
 import { WorkNotes } from "../../blog/NoteWork";
-import { PrAds } from "../../PrAds";
 
 export const metadata: Metadata = {
   title: { absolute: "四則演算の穴埋めパズル｜BLANK" },
@@ -61,8 +61,8 @@ export default function BlankPage() {
         rulesSub="時間制限なし。答えはすべて正の整数。"
         chips={["初級：四則演算", "中級：計算順序", "上級：括弧あり"]}
       />
+      <AutoAds />
       <BlankGuide />
-      <PrAds kind="a8" />
 
       <BitCartridgeNav current="blank" />
       <WorkNotes href="/bit/blank" />

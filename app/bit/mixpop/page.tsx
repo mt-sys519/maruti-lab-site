@@ -1,3 +1,4 @@
+import { AutoAds } from "../../AdSense";
 import type { Metadata } from "next";
 import type { CSSProperties } from "react";
 import { BitCartridgeNav } from "../BitCartridgeNav";
@@ -9,7 +10,6 @@ import { MixPopGame } from "../MixPopGame";
 import { MixPopGuide } from "../MixPopGuide";
 import "../mixPop.css";
 import { WorkNotes } from "../../blog/NoteWork";
-import { PrAds } from "../../PrAds";
 
 const title = "ドリンクバーを混ぜるゲーム｜MIX POP";
 const description =
@@ -91,12 +91,12 @@ export default function MixPopPage() {
         rulesSub="できた一杯には名前がつき、カードにしてシェアできます。"
       />
 
+      <AutoAds />
       <MixPopGuide />
 
 
 
 
-      <PrAds kind="a8" />
 
       <BitCartridgeNav current="mixpop" />
       <WorkNotes href="/bit/mixpop" />

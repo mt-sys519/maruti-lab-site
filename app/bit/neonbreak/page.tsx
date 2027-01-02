@@ -6,7 +6,6 @@ import { BitHeader } from "../BitHeader";
 import { BitHowToPlay } from "../BitHowToPlay";
 import { BitSeriesNav } from "../BitSeriesNav";
 import { NeonBreakGame } from "../NeonBreakGame";
-import { PrAds } from "../../PrAds";
 import { NeonBreakGuide } from "../NeonBreakGuide";
 
 const title = "ブラウザで遊べるナインボール｜NEON BREAK";
@@ -65,7 +64,6 @@ export default function NeonBreakPage() {
         ]}
       />
       <NeonBreakGuide />
-      <PrAds kind="a8" />
 
       <BitCartridgeNav current="neonbreak" />
       <BitFooter label="MARUTIBIT / GAME 008" />

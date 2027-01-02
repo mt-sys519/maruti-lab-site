@@ -1,3 +1,4 @@
+import { AutoAds } from "../../AdSense";
 import { PlayCounter } from "../PlayCounter";
 import type { Metadata } from "next";
 import type { CSSProperties } from "react";
@@ -9,7 +10,6 @@ import { BitHowToPlay } from "../BitHowToPlay";
 import { BitNotes } from "../BitNotes";
 import { BitSeriesNav } from "../BitSeriesNav";
 import { WorkNotes } from "../../blog/NoteWork";
-import { PrAds } from "../../PrAds";
 import { LiltOrbGuide } from "../LiltOrbGuide";
 
 export const metadata: Metadata = {
@@ -91,8 +91,8 @@ export default function LiltOrbPage() {
       />
 
 
+      <AutoAds />
       <LiltOrbGuide />
-      <PrAds kind="a8" />
 
       <BitCartridgeNav current="liltorb" />
       <WorkNotes href="/bit/liltorb" />

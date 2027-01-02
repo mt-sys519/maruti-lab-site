@@ -1,3 +1,4 @@
+import { AutoAds } from "../../AdSense";
 import { FramePlayCounter } from "../PlayCounter";
 import type { Metadata } from "next";
 import type { CSSProperties } from "react";
@@ -10,7 +11,6 @@ import { BitHowToPlay } from "../BitHowToPlay";
 import { BitSeriesNav } from "../BitSeriesNav";
 import "../billiards.css";
 import { WorkNotes } from "../../blog/NoteWork";
-import { PrAds } from "../../PrAds";
 
 const title = "ビリヤードのブラウザゲーム｜BILLIARDS";
 const description =
@@ -73,8 +73,8 @@ export default function BilliardsPage() {
         ]}
       />
 
+      <AutoAds />
       <BilliardsGuide />
-      <PrAds kind="a8" />
 
       <BitCartridgeNav current="billiards" />
       <WorkNotes href="/bit/billiards" />

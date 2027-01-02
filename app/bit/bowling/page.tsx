@@ -10,10 +10,9 @@ import { BowlingGame } from "../BowlingGame";
 import { BowlingGuide } from "../BowlingGuide";
 import { BowlingMain, LangSwitch, T } from "./BowlingLang";
 import { HomeIcon } from "./HomeIcon";
-import { AdLine, AudibleNote } from "./AdLine";
 import "../bowling.css";
 import { WorkNotes } from "../../blog/NoteWork";
-import { PrAds } from "../../PrAds";
+import { AutoAds } from "../../AdSense";
 
 const title = "ボウリングのブラウザゲーム｜BOWLING";
 const description =
@@ -77,7 +76,6 @@ export default function BowlingPage() {
       </section>
 
       <BowlingGame />
-      <AdLine />
       <HomeIcon />
 
       <BitHowToPlay
@@ -103,13 +101,11 @@ export default function BowlingPage() {
         ]).map(([ja, en]) => <T key={en} ja={ja} en={en} />)}
       />
 
-      {/* on here while the rest of the site waits for the AdSense review; the shops are in Japan */}
-      <T ja={<PrAds kind="rakuten" always />} en={null} />
+      <AutoAds />
       <BowlingGuide />
 
       <BitCartridgeNav current="bowling" />
       <WorkNotes href="/bit/bowling" />
-      <T ja={<><PrAds kind="a8" always /><AudibleNote /></>} en={null} />
       <BitFooter label="MARUTIBIT / GAME 013" />
     </BowlingMain>
   );

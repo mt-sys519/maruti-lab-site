@@ -1,3 +1,4 @@
+import { AutoAds } from "../../AdSense";
 import { PlayCounter } from "../PlayCounter";
 import type { Metadata } from "next";
 import type { CSSProperties } from "react";
@@ -9,7 +10,6 @@ import { BitHowToPlay } from "../BitHowToPlay";
 import { BitNotes } from "../BitNotes";
 import { BitSeriesNav } from "../BitSeriesNav";
 import { WorkNotes } from "../../blog/NoteWork";
-import { PrAds } from "../../PrAds";
 import { PakuGuide } from "../PakuGuide";
 
 export const metadata: Metadata = {
@@ -89,8 +89,8 @@ export default function PakuPage() {
         footnote="上層と中層の魚は、沈みきった餌をある深さより下までは追いません。底に落ちたぶんはコリドラスの取り分になります。"
       />
 
+      <AutoAds />
       <PakuGuide />
-      <PrAds kind="a8" />
 
       <BitCartridgeNav current="paku" />
       <WorkNotes href="/bit/paku" />

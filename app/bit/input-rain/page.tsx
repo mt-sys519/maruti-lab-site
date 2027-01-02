@@ -1,3 +1,4 @@
+import { AutoAds } from "../../AdSense";
 import type { Metadata } from "next";
 import type { CSSProperties } from "react";
 import { BitCartridgeNav } from "../BitCartridgeNav";
@@ -7,7 +8,6 @@ import { BitHowToPlay } from "../BitHowToPlay";
 import { BitSeriesNav } from "../BitSeriesNav";
 import { InputRainGame } from "../InputRainGame";
 import { WorkNotes } from "../../blog/NoteWork";
-import { PrAds } from "../../PrAds";
 import { InputRainGuide } from "../InputRainGuide";
 
 export const metadata: Metadata = {
@@ -54,8 +54,8 @@ export default function InputRainPage() {
         rulesSub="入力方式は端末に記憶されます。"
         chips={["初級：20秒", "中級：40秒", "上級：60秒", "PRO：180秒"]}
       />
+      <AutoAds />
       <InputRainGuide />
-      <PrAds kind="a8" />
 
       <BitCartridgeNav current="input-rain" />
       <WorkNotes href="/bit/input-rain" />

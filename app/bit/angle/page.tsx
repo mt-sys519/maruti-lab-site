@@ -1,3 +1,4 @@
+import { AutoAds } from "../../AdSense";
 import type { Metadata } from "next";
 import type { CSSProperties } from "react";
 import { AngleGame } from "../AngleGame";
@@ -8,7 +9,6 @@ import { BitHowToPlay } from "../BitHowToPlay";
 import { AngleGuide } from "../AngleGuide";
 import { BitSeriesNav } from "../BitSeriesNav";
 import { WorkNotes } from "../../blog/NoteWork";
-import { PrAds } from "../../PrAds";
 
 const title = "角度当てゲーム｜ANGLE";
 const description = "三角形の角度を順番に解く角度当てゲーム。全5問の図形パズル、初級・中級・上級の3段階。";
@@ -53,8 +53,8 @@ export default function AnglePage() {
         rulesSub="時間制限なし。"
         chips={["初級：内角の和", "中級：対頂角", "上級：三角形3つ"]}
       />
+      <AutoAds />
       <AngleGuide />
-      <PrAds kind="a8" />
 
       <BitCartridgeNav current="angle" />
       <WorkNotes href="/bit/angle" />
