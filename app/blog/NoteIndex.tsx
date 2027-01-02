@@ -1,4 +1,5 @@
 /* eslint-disable @next/next/no-html-link-for-pages -- vinext requires a document navigation for local routes */
+import { AutoAds } from "../AdSense";
 import { formatDate, pageCount, pagePath, postsOnPage } from "./posts";
 import { SiteFooter } from "../SiteFooter";
 import { SiteHeader } from "../SiteHeader";
@@ -79,6 +80,7 @@ export function NoteIndex({ page }: { page: number }) {
           )}
         </div>
       </div>
+      <AutoAds />
       <SiteFooter />
     </main>
   );

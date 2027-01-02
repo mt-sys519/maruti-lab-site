@@ -1,4 +1,5 @@
 /* eslint-disable @next/next/no-html-link-for-pages -- vinext requires document navigation for local routes */
+import { AutoAds } from "../AdSense";
 import type { Metadata } from "next";
 import styles from "../swiftcrop/SwiftCropPage.module.css";
 import { SiteFooter } from "../SiteFooter";
@@ -144,6 +145,7 @@ export default function ColorRefinePage() {
         </p>
       </section>
 
+      <AutoAds />
       <SiteFooter extra={[{ href: "/color-refine/licenses", label: "Licenses" }]} />
     </main>
   );

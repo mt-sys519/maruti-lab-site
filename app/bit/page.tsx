@@ -1,3 +1,4 @@
+import { AutoAds } from "../AdSense";
 import type { Metadata } from "next";
 import { BitFooter } from "./BitFooter";
 import { BitHeader } from "./BitHeader";
@@ -23,6 +24,7 @@ export default function MarutiBitPage() {
       <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DotGothic16&family=Press+Start+2P&display=swap" />
       <BitHeader />
       <BitHub />
+      <AutoAds />
       <BitFooter />
     </main>
   );

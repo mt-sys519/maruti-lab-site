@@ -1,4 +1,5 @@
 /* eslint-disable @next/next/no-html-link-for-pages, @next/next/no-img-element -- vinext requires a document navigation for local routes */
+import { AutoAds } from "./AdSense";
 import type { Metadata } from "next";
 import type { CSSProperties, ReactNode } from "react";
 import { bitGames, newestRelease, retroGames } from "./bit/games";
@@ -278,6 +279,7 @@ export default async function Home() {
           <div className={s.foot2}><span>SINCE 2026{"　/　"}最終更新 {news[0].date.replaceAll("-", ".")}</span><span>© 2026 Maruti Lab</span></div>
         </div>
       </div>
+      <AutoAds />
       <SiteFooter />
     </main>
   );

@@ -392,8 +392,7 @@ test("YURAMEKI's support link points at the page that exists", async () => {
   }
 });
 
-test("the studio carries no advertising or second analytics", async () => {
+test("the studio carries no second analytics", async () => {
   const html = await (await render("/yurameki")).text();
-  assert.doesNotMatch(html, /googlesyndication|adsbygoogle/);
   assert.doesNotMatch(html, /G-XGDEFLVL8W/);
 });

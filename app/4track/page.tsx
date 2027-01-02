@@ -1,3 +1,4 @@
+import { AutoAds } from "../AdSense";
 import type { Metadata } from "next";
 import styles from "./FourTrackPage.module.css";
 import { SiteFooter } from "../SiteFooter";
@@ -162,6 +163,7 @@ export default function FourTrackPage() {
         </ol>
       </section>
 
+      <AutoAds />
       <SiteFooter className={styles.footer} />
 
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }} />
